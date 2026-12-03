@@ -1472,7 +1472,7 @@
   }
   var initialTutDone = readTutDone();
   var tutorial = {
-    active: !initialTutDone,
+    active: false,
     done: initialTutDone,
     usedSearFast: false,
     bastedOnce: false,
@@ -3761,6 +3761,8 @@
 
     regHit('menu_pan_play', 140, stageY - 170, 420, 340, function () {
       playSfx('tap');
+      tutorial.active = false;
+      tutorial.justFinished = false;
       titleView = 'setup';
     });
 
@@ -3774,6 +3776,8 @@
       radius: 24,
       onTap: function () {
         playSfx('tap');
+        tutorial.active = false;
+        tutorial.justFinished = false;
         titleView = 'setup';
       }
     });
