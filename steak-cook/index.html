@@ -1,0 +1,4299 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>完美五分熟</title>
+<style>html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}</style></head><body><canvas id="game" tabindex="0"></canvas>
+<script>window.addEventListener("keydown",function(e){if(e.key==="Escape")try{parent.postMessage({type:"dsh-wall-escape"},"*")}catch(_){}});window.GAME={"title":"完美五分熟","rules":{"duration":360,"defaultSpeed":1,"searFastScale":4,"restFastScale":15,"physicsHz":10,"layers":20,"noAdFallbackMode":"free","knowledgeBase":"data/steak_culinary_knowledge_base.json"},"slots":{"hero":{"tile":false,"custom":false},"enemy":{"tile":false,"custom":false},"pickup":{"tile":false,"custom":false},"background":{"tile":true,"custom":false}},"assets":{"hero":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+DQogIDwhLS0gTGl0dGxlIHJvdW5kIGFkdmVudHVyZXIsIGZhY2luZyB0aGUgdmlld2VyLiBGbGF0IGNhcnRvb24sIGRhcmsgb3V0bGluZS4gLS0+DQogIDwhLS0gR3JvdW5kIHNoYWRvdyAtLT4NCiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjIyOCIgcng9IjU4IiByeT0iMTYiIGZpbGw9IiMxZjRkMmUiIG9wYWNpdHk9IjAuMzUiLz4NCiAgPCEtLSBCYWNrcGFjayAtLT4NCiAgPHJlY3QgeD0iNTYiIHk9IjEyMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjUyIiByeD0iMTIiIGZpbGw9IiNlOGExM2MiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxwYXRoIGQ9Ik01NiAxMzJoNDAiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogIDwhLS0gTGVncyAtLT4NCiAgPHJlY3QgeD0iODYiIHk9IjE2OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjQ0IiByeD0iMTIiIGZpbGw9IiMyZjZiNGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9IjEzNCIgeT0iMTY4IiB3aWR0aD0iMjYiIGhlaWdodD0iNDQiIHJ4PSIxMiIgZmlsbD0iIzJmNmI0ZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCb290cyAtLT4NCiAgPHJlY3QgeD0iNzgiIHk9IjE5OCIgd2lkdGg9IjQyIiBoZWlnaHQ9IjIyIiByeD0iMTAiIGZpbGw9IiM3YTRhMmIiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9IjEyOCIgeT0iMTk4IiB3aWR0aD0iNDIiIGhlaWdodD0iMjIiIHJ4PSIxMCIgZmlsbD0iIzdhNGEyYiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCb2R5IC0tPg0KICA8cGF0aCBkPSJNNzYgOTZjMC0yNiAyMC00NiA0Ni00NmgxMmMyNiAwIDQ2IDIwIDQ2IDQ2djYyYzAgMjItMTYgNDAtMzggNDJoLTI4Yy0yMi0yLTM4LTIwLTM4LTQyeiIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCZWx0IC0tPg0KICA8cmVjdCB4PSI3NiIgeT0iMTUwIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjE0IiBmaWxsPSIjMmIxYjEyIi8+DQogIDxyZWN0IHg9IjExOCIgeT0iMTQ4IiB3aWR0aD0iMjAiIGhlaWdodD0iMTgiIHJ4PSI0IiBmaWxsPSIjZjJjMTRlIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICA8IS0tIFNjYXJmIGtub3QgLS0+DQogIDxwYXRoIGQ9Ik05NiA5OGM4IDggMjAgMTIgMzIgMTJzMjQtNCAzMi0xMmwtMTAgMThjLTYgNi0xNiA4LTIyIDhzLTE2LTItMjItOHoiIGZpbGw9IiMzZjhmNWEiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI3Ii8+DQogIDwhLS0gQXJtcyAtLT4NCiAgPHJlY3QgeD0iNDQiIHk9IjEwOCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjU0IiByeD0iMTUiIGZpbGw9IiNlODVkM2QiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9IjE4MiIgeT0iMTA4IiB3aWR0aD0iMzAiIGhlaWdodD0iNTQiIHJ4PSIxNSIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPGNpcmNsZSBjeD0iNTkiIGN5PSIxNzAiIHI9IjE0IiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KICA8Y2lyY2xlIGN4PSIxOTciIGN5PSIxNzAiIHI9IjE0IiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KICA8IS0tIEhlYWQgLS0+DQogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjgyIiByPSI0MiIgZmlsbD0iI2Y3ZDlhOCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBFeWVzIC0tPg0KICA8ZWxsaXBzZSBjeD0iMTEyIiBjeT0iNzgiIHJ4PSI2IiByeT0iOCIgZmlsbD0iIzJiMWIxMiIvPg0KICA8ZWxsaXBzZSBjeD0iMTQ2IiBjeT0iNzgiIHJ4PSI2IiByeT0iOCIgZmlsbD0iIzJiMWIxMiIvPg0KICA8Y2lyY2xlIGN4PSIxMTQiIGN5PSI3NSIgcj0iMi40IiBmaWxsPSIjZmZmZmZmIi8+DQogIDxjaXJjbGUgY3g9IjE0OCIgY3k9Ijc1IiByPSIyLjQiIGZpbGw9IiNmZmZmZmYiLz4NCiAgPCEtLSBDaGVla3MgLS0+DQogIDxjaXJjbGUgY3g9Ijk4IiBjeT0iOTIiIHI9IjciIGZpbGw9IiNmMDhhNmUiIG9wYWNpdHk9IjAuOCIvPg0KICA8Y2lyY2xlIGN4PSIxNTgiIGN5PSI5MiIgcj0iNyIgZmlsbD0iI2YwOGE2ZSIgb3BhY2l0eT0iMC44Ii8+DQogIDwhLS0gTW91dGggLS0+DQogIDxwYXRoIGQ9Ik0xMTggOTZjNCA1IDE2IDUgMjAgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8IS0tIEhhdCAtLT4NCiAgPHBhdGggZD0iTTg0IDY2YzAtMjAgMTYtMzYgMzYtMzZoMTZjMjAgMCAzNiAxNiAzNiAzNnYxNEg4NHoiIGZpbGw9IiMzZjhmNWEiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9Ijc4IiB5PSI3MiIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiMyZjZiNGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQo8L3N2Zz4NCg==","enemy":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+DQogIDwhLS0gR3J1bXB5IHNwaWt5IGJsb2IuIEZsYXQgY2FydG9vbiwgZGFyayBvdXRsaW5lLiAtLT4NCiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjIzMCIgcng9IjYyIiByeT0iMTQiIGZpbGw9IiMxZjRkMmUiIG9wYWNpdHk9IjAuMzUiLz4NCiAgPCEtLSBTcGlrZXMgLS0+DQogIDxwYXRoIGQ9Ik0xMjggMjZsMTQgMzQtMzggOHoiIGZpbGw9IiM1YTRhOGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDxwYXRoIGQ9Ik03NCA1MmwzMCAyMC0zMCAyNHoiIGZpbGw9IiM1YTRhOGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDxwYXRoIGQ9Ik0xODIgNTJsLTMwIDIwIDMwIDI0eiIgZmlsbD0iIzVhNGE4ZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCiAgPHBhdGggZD0iTTE5NiAxMTZsLTMwIDYgMTIgMzB6IiBmaWxsPSIjNWE0YThmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNNjAgMTE2bDMwIDYtMTIgMzB6IiBmaWxsPSIjNWE0YThmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8IS0tIEJvZHkgLS0+DQogIDxwYXRoIGQ9Ik03OCA4MmMwLTM4IDI0LTU4IDUwLTU4czUwIDIwIDUwIDU4YzAgNjAtMjIgODgtNTAgODhzLTUwLTI4LTUwLTg4eiIgZmlsbD0iIzhhNzRkNiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCZWxseSAtLT4NCiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjE1MCIgcng9IjI4IiByeT0iMjIiIGZpbGw9IiNjM2I0ZjAiIG9wYWNpdHk9IjAuODUiLz4NCiAgPCEtLSBFeWVzIC0tPg0KICA8cGF0aCBkPSJNOTYgMTA0YzgtMTAgMTYtMTAgMjIgMCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNMTM4IDEwNGM2LTEwIDE0LTEwIDIyIDAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCiAgPGNpcmNsZSBjeD0iMTA3IiBjeT0iMTEyIiByPSI2IiBmaWxsPSIjMmIxYjEyIi8+DQogIDxjaXJjbGUgY3g9IjE0OSIgY3k9IjExMiIgcj0iNiIgZmlsbD0iIzJiMWIxMiIvPg0KICA8IS0tIEFuZ3J5IGJyb3dzIC0tPg0KICA8cGF0aCBkPSJNOTQgOTBsMjAgNiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNMTYyIDkwbC0yMCA2IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogIDwhLS0gTW91dGggLS0+DQogIDxwYXRoIGQ9Ik0xMTIgMTM2YzEyLTEwIDIyLTEwIDMyIDAiIGZpbGw9IiMyYjFiMTIiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgPCEtLSBUZWV0aCAtLT4NCiAgPHBhdGggZD0iTTExOCAxMzZsNSA5IDUtOSA1IDkgNS05IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDwhLS0gRmVldCAtLT4NCiAgPGVsbGlwc2UgY3g9IjEwMCIgY3k9IjIwOCIgcng9IjIyIiByeT0iMTYiIGZpbGw9IiM1YTRhOGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxlbGxpcHNlIGN4PSIxNTYiIGN5PSIyMDgiIHJ4PSIyMiIgcnk9IjE2IiBmaWxsPSIjNWE0YThmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KPC9zdmc+DQo=","pickup":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+DQogIDwhLS0gR2xvd2luZyBwYXBlciBsYW50ZXJuLiBGbGF0IGNhcnRvb24sIGRhcmsgb3V0bGluZS4gLS0+DQogIDwhLS0gU29mdCBnbG93IC0tPg0KICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxNDIiIHI9Ijg0IiBmaWxsPSIjZmZkNjZiIiBvcGFjaXR5PSIwLjI4Ii8+DQogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjE0MiIgcj0iNjAiIGZpbGw9IiNmZmM5NGQiIG9wYWNpdHk9IjAuNCIvPg0KICA8IS0tIEhhbmdpbmcgc3RyaW5nIC0tPg0KICA8bGluZSB4MT0iMTI4IiB5MT0iMTYiIHgyPSIxMjgiIHkyPSI0NiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8IS0tIFRvcCBjYXAgLS0+DQogIDxyZWN0IHg9IjkyIiB5PSI0NCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjE4IiByeD0iOCIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBSaWJzIC0tPg0KICA8cGF0aCBkPSJNMTEyIDYwYzAgNDIgMTYgNjggMTYgOTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q5OGEyYiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogIDxwYXRoIGQ9Ik0xNDQgNjBjMCA0Mi0xNiA2OC0xNiA5NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDk4YTJiIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgPHBhdGggZD0iTTEyOCA2MHY5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDk4YTJiIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgPCEtLSBMYW50ZXJuIGJvZHkgLS0+DQogIDxwYXRoIGQ9Ik04OCA2MmMwIDU0IDE4IDg0IDQwIDg0czQwLTMwIDQwLTg0YzAtNi04LTEyLTIwLTEyaC00MGMtMTIgMC0yMCA2LTIwIDEyeiIgZmlsbD0iI2ZmYzk0ZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPHBhdGggZD0iTTg4IDY2aDgwIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogIDxwYXRoIGQ9Ik05MiAxNDZjMCA4IDggMTIgMTQgMTJoNDRjNiAwIDE0LTQgMTQtMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgPCEtLSBCb3R0b20gY2FwIC0tPg0KICA8cmVjdCB4PSI5NCIgeT0iMTUwIiB3aWR0aD0iNjgiIGhlaWdodD0iMTYiIHJ4PSI4IiBmaWxsPSIjZTg1ZDNkIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KICA8IS0tIFRhc3NlbCAtLT4NCiAgPGxpbmUgeDE9IjEyOCIgeTE9IjE2NiIgeDI9IjEyOCIgeTI9IjE5MiIgc3Ryb2tlPSIjZTg1ZDNkIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNMTIwIDE5MmM0IDEyIDEyIDEyIDE2IDB6IiBmaWxsPSIjZTg1ZDNkIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8IS0tIElubmVyIGdsb3cgLS0+DQogIDxlbGxpcHNlIGN4PSIxMjgiIGN5PSIxMTYiIHJ4PSIyMiIgcnk9IjMwIiBmaWxsPSIjZmZmM2M0IiBvcGFjaXR5PSIwLjkiLz4NCjwvc3ZnPg0K","background":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+DQogIDwhLS0gVG9wLWRvd24gZ3Jhc3MgbWVhZG93IHRpbGUuIE9wYXF1ZSwgc2VhbWxlc3M7IGRldGFpbHMga2VwdCBjbGVhciBvZiBlZGdlcy4gLS0+DQogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSIjN2ZiZjVhIi8+DQogIDwhLS0gU29mdCBtb3R0bGluZyAtLT4NCiAgPGNpcmNsZSBjeD0iODAiIGN5PSI5MCIgcj0iNzAiIGZpbGw9IiM3NGIxNTEiIG9wYWNpdHk9IjAuNyIvPg0KICA8Y2lyY2xlIGN4PSI0MzAiIGN5PSIxMjAiIHI9IjgwIiBmaWxsPSIjOGFjODY2IiBvcGFjaXR5PSIwLjYiLz4NCiAgPGNpcmNsZSBjeD0iMTIwIiBjeT0iNDIwIiByPSI5MCIgZmlsbD0iIzhhYzg2NiIgb3BhY2l0eT0iMC41Ii8+DQogIDxjaXJjbGUgY3g9IjQwMCIgY3k9IjQwMCIgcj0iNzAiIGZpbGw9IiM3NGIxNTEiIG9wYWNpdHk9IjAuNyIvPg0KICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjEyMCIgZmlsbD0iIzc2YjM1MiIgb3BhY2l0eT0iMC4zNSIvPg0KICA8IS0tIEJsYWRlcyBvZiBncmFzcyAtLT4NCiAgPGcgc3Ryb2tlPSIjNWU5YTQxIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iMC44NSI+DQogICAgPHBhdGggZD0iTTkwIDE2MGM4LTE0IDYtMjYgMC0zNCIvPg0KICAgIDxwYXRoIGQ9Ik0xNTAgMzQwYzEwLTE2IDgtMzAgMC00MCIvPg0KICAgIDxwYXRoIGQ9Ik0zNjAgMTkwYzgtMTQgNi0yNiAwLTM0Ii8+DQogICAgPHBhdGggZD0iTTMwMCA0MjBjMTAtMTYgOC0zMCAwLTQwIi8+DQogICAgPHBhdGggZD0iTTQyMCAzMDBjOC0xNCA2LTI2IDAtMzQiLz4NCiAgICA8cGF0aCBkPSJNMTkwIDI0MGM4LTE0IDYtMjYgMC0zNCIvPg0KICAgIDxwYXRoIGQ9Ik0zMzAgMzMwYzgtMTQgNi0yNiAwLTM0Ii8+DQogIDwvZz4NCiAgPCEtLSBQZWJibGVzIC0tPg0KICA8ZWxsaXBzZSBjeD0iMjIwIiBjeT0iMTQwIiByeD0iMjAiIHJ5PSIxNCIgZmlsbD0iI2I5YzRiMCIgc3Ryb2tlPSIjOGY5YTg4IiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgPGVsbGlwc2UgY3g9IjIzMiIgY3k9IjE0NiIgcng9IjEwIiByeT0iNyIgZmlsbD0iI2NmZDhjNyIgb3BhY2l0eT0iMC45Ii8+DQogIDxlbGxpcHNlIGN4PSIzNTAiIGN5PSIzNjAiIHJ4PSIxNiIgcnk9IjExIiBmaWxsPSIjYjljNGIwIiBzdHJva2U9IiM4ZjlhODgiIHN0cm9rZS13aWR0aD0iNiIvPg0KICA8ZWxsaXBzZSBjeD0iMzAwIiBjeT0iMTgwIiByeD0iMTIiIHJ5PSI4IiBmaWxsPSIjYzRjZGJjIiBzdHJva2U9IiM4ZjlhODgiIHN0cm9rZS13aWR0aD0iNSIvPg0KICA8IS0tIEZsb3dlciAxIC0tPg0KICA8Zz4NCiAgICA8bGluZSB4MT0iMTUwIiB5MT0iMzAwIiB4Mj0iMTUwIiB5Mj0iMzUwIiBzdHJva2U9IiMzYzdhMmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogICAgPGNpcmNsZSBjeD0iMTM0IiBjeT0iMjkyIiByPSIxMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgICA8Y2lyY2xlIGN4PSIxNjYiIGN5PSIyOTIiIHI9IjEyIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICAgIDxjaXJjbGUgY3g9IjE1MCIgY3k9IjI3NiIgcj0iMTIiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMzA4IiByPSIxMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgICA8Y2lyY2xlIGN4PSIxNTAiIGN5PSIyOTIiIHI9IjEwIiBmaWxsPSIjZjJjMTRlIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNSIvPg0KICA8L2c+DQogIDwhLS0gRmxvd2VyIDIgLS0+DQogIDxnPg0KICAgIDxsaW5lIHgxPSIzOTAiIHkxPSIyNTAiIHgyPSIzOTAiIHkyPSIyOTQiIHN0cm9rZT0iIzNjN2EyZiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgICA8Y2lyY2xlIGN4PSIzNzYiIGN5PSIyNDQiIHI9IjEwIiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICAgIDxjaXJjbGUgY3g9IjQwNCIgY3k9IjI0NCIgcj0iMTAiIGZpbGw9IiNmN2Q5YTgiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMjMwIiByPSIxMCIgZmlsbD0iI2Y3ZDlhOCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTAiIGN5PSIyNTgiIHI9IjEwIiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICAgIDxjaXJjbGUgY3g9IjM5MCIgY3k9IjI0NCIgcj0iOSIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjUiLz4NCiAgPC9nPg0KICA8IS0tIEZsb3dlciAzIChzbWFsbCBidWQpIC0tPg0KICA8Zz4NCiAgICA8bGluZSB4MT0iMjYwIiB5MT0iODYiIHgyPSIyNjAiIHkyPSIxMTIiIHN0cm9rZT0iIzNjN2EyZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgICA8Y2lyY2xlIGN4PSIyNjAiIGN5PSI4MCIgcj0iOSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjUiLz4NCiAgICA8Y2lyY2xlIGN4PSIyNjAiIGN5PSI4MCIgcj0iNC41IiBmaWxsPSIjZjJjMTRlIi8+DQogIDwvZz4NCjwvc3ZnPg0K"}};</script>
+<script>/* ============================================================================
+ * 《完美五分熟》— 单 Canvas 2D 微信小游戏（方案 D：现代极简触觉风）
+ * 严格 SI 国际单位制 20 层热质耦合引擎 + 部位解剖纹理 + 旋钮/牛排夹/逆纹切刀/六维雷达图
+ * ============================================================================ */
+(function () {
+  'use strict';
+
+  /* __EMBED_KB_START__ */
+  var EMBEDDED_KB = {"metadata":{"name":"Steak Culinary & Thermal Physics Knowledge Base","schema_version":"1.2.0","created_at":"2026-12-03","domain":"steak_searing_simulation","units":{"temperature":"celsius (_c) / fahrenheit (_f)","mass":"grams (_g) / kilograms (_kg)","length":"millimeters (_mm)","time":"seconds (_s) / minutes (_min) / hours (_h)","percentage":"percent (_pct, 0-100)","ratio":"unitless fraction (_ratio, 0-1)","thermal_conductivity":"W/(m*K) (_w_m_k)","heat_transfer_coeff":"W/(m^2*K) (_w_m2_k)","specific_heat":"J/(kg*K) (_j_kg_k)"},"thermal_constants":{"lean_beef_conductivity_w_m_k":0.48,"beef_fat_conductivity_w_m_k":0.19,"boiling_point_clamp_c":100,"maillard_onset_c":140,"maillard_rapid_range_c":{"min":165,"max":177},"pyrolysis_charring_onset_c":232,"gray_band_threshold_c":65,"severe_moisture_squeeze_c":68},"food_safety_standards":{"source":"USDA FSIS","intact_whole_muscle_min_c":62.8,"intact_whole_muscle_min_f":145,"intact_whole_muscle_rest_min":3,"non_intact_or_ground_min_c":71.1,"non_intact_or_ground_min_f":160,"non_intact_categories":["mechanically_tenderized_blade_or_needle","injected_or_marinated_commercial","reconstituted_or_transglutaminase_glued","ground_beef"],"whole_muscle_sub_63c_rationale":"Pathogens reside primarily on the intact exterior surface and are inactivated rapidly during high-heat surface searing; non-intact meats carry surface pathogens into the core and must reach 71.1 C."},"updated_at":"2026-12-03","wechat_pure_chinese_ui_ready":true},"cuts":[{"id":"filet_mignon","name_zh":"菲力","name_en":"Filet Mignon / Tenderloin","anatomy":"Psoas major (腰大肌)","imf_pct":{"min":3,"max":6,"default":4.5},"fat_distribution":"very_lean_no_fat_cap","connective_tissue":"very_low","tenderness_score":10,"beef_flavor_score":5,"typical_thickness_mm":{"min":30,"max":55,"default":40},"recommended_doneness_ids":["rare","medium_rare"],"recommended_core_temp_c":{"min":50,"max":54,"ideal":53},"has_fat_cap":false,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":false,"basting_importance":"high","physics_notes":"高含水率、导热快、极易过熟发柴；因脂肪极少，需要后段黄油淋油或搭配浓酱补偿风味与润滑感。"},{"id":"ribeye","name_zh":"眼肉 / 肉眼","name_en":"Ribeye","anatomy":"Longissimus dorsi + Spinalis dorsi (肋脊核心 + 老饕上盖肉)","imf_pct":{"min":12,"max":24,"default":16},"fat_distribution":"heavy_marbling_plus_central_fat_eye","connective_tissue":"medium","tenderness_score":8.5,"beef_flavor_score":9.5,"typical_thickness_mm":{"min":25,"max":45,"default":30},"recommended_doneness_ids":["medium_rare","medium"],"recommended_core_temp_c":{"min":56,"max":60,"ideal":58},"has_fat_cap":true,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium","physics_notes":"谷饲眼肉中心有大块脂肪眼，中心温度过低（<54 C）会导致脂肪未充分融化而产生蜡状油腻感，推荐五分熟区间。"},{"id":"striploin","name_zh":"西冷 / 沙朗","name_en":"Striploin / NY Strip","anatomy":"Longissimus lumborum (后腰脊外侧)","imf_pct":{"min":8,"max":15,"default":11},"fat_distribution":"even_marbling_plus_side_fat_cap","connective_tissue":"low_medium","tenderness_score":8,"beef_flavor_score":9,"typical_thickness_mm":{"min":25,"max":40,"default":30},"recommended_doneness_ids":["medium_rare"],"recommended_core_temp_c":{"min":53,"max":57,"ideal":55},"has_fat_cap":true,"requires_fat_cap_presear":true,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium","physics_notes":"单侧带厚白色脂肪帽，建议开局竖立先煎脂肪边 45-60 秒逼出牛油润锅并使脂肪边酥脆。"},{"id":"chuck_eye","name_zh":"上脑","name_en":"Chuck Eye","anatomy":"Anterior Longissimus + adjacent chuck muscles (肩颈近眼肉前段)","imf_pct":{"min":10,"max":18,"default":13},"fat_distribution":"ribeye_like_marbling_with_seams","connective_tissue":"medium_high","tenderness_score":7.5,"beef_flavor_score":9,"typical_thickness_mm":{"min":20,"max":35,"default":25},"recommended_doneness_ids":["medium_rare","medium"],"recommended_core_temp_c":{"min":55,"max":59,"ideal":57},"has_fat_cap":false,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium","physics_notes":"紧邻眼肉，油花丰富但含少量筋膜分隔，控温逻辑近似眼肉，切片需逆纹。"},{"id":"flat_iron","name_zh":"板腱 / 牡蛎肉","name_en":"Flat Iron / Top Blade","anatomy":"Infraspinatus (肩胛外侧)","imf_pct":{"min":8,"max":14,"default":10.5},"fat_distribution":"fine_marbling_with_central_gristle_seam","connective_tissue":"medium_high","tenderness_score":8.5,"beef_flavor_score":8.5,"typical_thickness_mm":{"min":15,"max":25,"default":18},"recommended_doneness_ids":["medium_rare"],"recommended_core_temp_c":{"min":54,"max":57,"ideal":55.5},"has_fat_cap":false,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium_low","physics_notes":"通常厚度偏薄（15-20 mm），灰边容错率极低，需高锅温短时快煎，且出锅后必须严格逆纹斜切。"},{"id":"t_bone_porterhouse","name_zh":"丁骨 / 红屋牛排","name_en":"T-Bone / Porterhouse","anatomy":"Composite lumbar cross-section (Striploin + Tenderloin + T-shaped bone)","imf_pct":{"min":7,"max":14,"default":10},"fat_distribution":"asymmetric_dual_muscle_with_bone","connective_tissue":"low_medium","tenderness_score":9,"beef_flavor_score":9,"typical_thickness_mm":{"min":30,"max":50,"default":38},"recommended_doneness_ids":["medium_rare"],"recommended_core_temp_c":{"min":53,"max":56,"ideal":54.5},"has_fat_cap":true,"requires_fat_cap_presear":true,"has_bone":true,"bone_contact_efficiency_modifier":0.78,"requires_against_grain_slicing":true,"basting_importance":"high","physics_notes":"骨头导热慢且易架空附近肉面导致局部接触不良；菲力侧比西冷侧熟得更快，适合低温反煎或淋油平衡温差。"}],"marbling_grades":{"systems_overview":{"USDA":{"origin":"USA","tiers_ordered":["Select","Choice","Prime"],"primary_metric":"Marbling + Maturity"},"AUS_MEAT_MSA":{"origin":"Australia","tiers_ordered":["M1","M2","M3","M4","M5","M6","M7","M8","M9","M9+"],"primary_metric":"AUS-MEAT Marbling Score (M1-M9+) & MSA Star Grade"},"JMGA":{"origin":"Japan","yield_grades":{"A":">=72% yield","B":"69-72% yield","C":"<69% yield"},"quality_grades":[1,2,3,4,5],"bms_scale":{"min":1,"max":12,"a5_threshold_min":8},"quality_to_bms":{"1":{"min":1,"max":1},"2":{"min":2,"max":2},"3":{"min":3,"max":4},"4":{"min":5,"max":7},"5":{"min":8,"max":12}}}},"normalized_tiers":[{"id":"usda_select","name_zh":"美国标准级","origin_zh":"美国","system":"USDA","label":"USDA Select","bms_equivalent":{"min":1,"max":2},"imf_pct":{"min":2,"max":4,"default":3},"fat_melting_point_c":{"min":50,"max":55,"default":52.5},"thermal_conductivity_w_m_k":0.46,"specific_heat_j_kg_k":3520,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":350},"searing_strategy":"极瘦易柴，严格控温在三分至五分熟，依赖额外高烟点油与黄油淋油。"},{"id":"usda_choice","name_zh":"美国特选级","origin_zh":"美国","system":"USDA","label":"USDA Choice","bms_equivalent":{"min":2,"max":4},"imf_pct":{"min":4.5,"max":8,"default":6.5},"fat_melting_point_c":{"min":48,"max":54,"default":51},"thermal_conductivity_w_m_k":0.44,"specific_heat_j_kg_k":3420,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":380},"searing_strategy":"性价比主流等级，标准厚切高温直煎加末段黄油香料淋油表现稳定。"},{"id":"usda_prime","name_zh":"美国极佳级","origin_zh":"美国","system":"USDA","label":"USDA Prime","bms_equivalent":{"min":4,"max":6},"imf_pct":{"min":8.5,"max":13.5,"default":11},"fat_melting_point_c":{"min":45,"max":51,"default":48},"thermal_conductivity_w_m_k":0.41,"specific_heat_j_kg_k":3280,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":400},"searing_strategy":"肉香与油花达到黄金平衡，非常适合厚切直煎或低温反煎。"},{"id":"aus_m1","name_zh":"澳洲一级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M1","bms_equivalent":{"min":1,"max":1},"imf_pct":{"min":1.5,"max":3,"default":2.2},"fat_melting_point_c":{"min":50,"max":55,"default":52.5},"thermal_conductivity_w_m_k":0.47,"specific_heat_j_kg_k":3540,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":200,"max":320},"searing_strategy":"极瘦草饲常见档位，含水高、导热快、极易煎柴，必须高烟点油起锅并辅以黄油淋油。"},{"id":"aus_m2","name_zh":"澳洲二级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M2","bms_equivalent":{"min":2,"max":2},"imf_pct":{"min":3,"max":5,"default":4},"fat_melting_point_c":{"min":49,"max":54,"default":51.5},"thermal_conductivity_w_m_k":0.46,"specific_heat_j_kg_k":3490,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":350},"searing_strategy":"偏瘦日常口粮牛排，需严格控制三分至五分熟，避免中心过温发干。"},{"id":"aus_m3","name_zh":"澳洲三级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M3","bms_equivalent":{"min":2,"max":3},"imf_pct":{"min":5,"max":7.5,"default":6.2},"fat_melting_point_c":{"min":47,"max":52,"default":49.5},"thermal_conductivity_w_m_k":0.44,"specific_heat_j_kg_k":3430,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":380},"searing_strategy":"商超常见百日谷饲安格斯基准，肉香扎实，适合高温直煎配黄油百里香淋油。"},{"id":"aus_m4","name_zh":"澳洲四级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M4","bms_equivalent":{"min":3,"max":4},"imf_pct":{"min":7.5,"max":10.5,"default":9},"fat_melting_point_c":{"min":45,"max":50,"default":47.5},"thermal_conductivity_w_m_k":0.42,"specific_heat_j_kg_k":3340,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":380},"searing_strategy":"油花分布开始均匀，接近中上等谷饲水准，厚切直煎与高频翻面表现均衡。"},{"id":"aus_m5","name_zh":"澳洲五级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M5","bms_equivalent":{"min":4,"max":5},"imf_pct":{"min":10.5,"max":14,"default":12.2},"fat_melting_point_c":{"min":42,"max":48,"default":45},"thermal_conductivity_w_m_k":0.4,"specific_heat_j_kg_k":3240,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":350},"searing_strategy":"入门澳和与顶级谷饲交界，兼顾浓郁肉香与油润汁水，适合常规厚切。"},{"id":"aus_m6","name_zh":"澳洲六级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M6","bms_equivalent":{"min":5,"max":6},"imf_pct":{"min":14,"max":18,"default":16},"fat_melting_point_c":{"min":38,"max":44,"default":41},"thermal_conductivity_w_m_k":0.38,"specific_heat_j_kg_k":3130,"external_oil_needed":false,"butter_basting_recommended":true,"recommended_portion_g":{"min":200,"max":300},"searing_strategy":"澳和黄金性价比档，薄刷底油即可起锅，后段轻度黄油淋油增香而不腻。"},{"id":"aus_m7","name_zh":"澳洲七级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M7","bms_equivalent":{"min":6,"max":7},"imf_pct":{"min":18,"max":22,"default":20},"fat_melting_point_c":{"min":35,"max":41,"default":38},"thermal_conductivity_w_m_k":0.36,"specific_heat_j_kg_k":3020,"external_oil_needed":false,"butter_basting_recommended":true,"recommended_portion_g":{"min":180,"max":260},"searing_strategy":"雪花丰腴且保留明显肉感，可免额外底油下锅，末段少量黄油点香即可。"},{"id":"aus_m8","name_zh":"澳洲八级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M8","bms_equivalent":{"min":7,"max":8},"imf_pct":{"min":22,"max":27,"default":24.5},"fat_melting_point_c":{"min":32,"max":38,"default":35},"thermal_conductivity_w_m_k":0.34,"specific_heat_j_kg_k":2910,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":140,"max":220},"searing_strategy":"高油花澳和，下锅迅速析出牛脂，无需额外倒油，不建议大块黄油久淋。"},{"id":"aus_m9","name_zh":"澳洲九级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M9","bms_equivalent":{"min":8,"max":9},"imf_pct":{"min":27,"max":32,"default":29.5},"fat_melting_point_c":{"min":29,"max":35,"default":32},"thermal_conductivity_w_m_k":0.32,"specific_heat_j_kg_k":2800,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":120,"max":180},"searing_strategy":"接近日本五级和牛入门，自带充沛低熔点油脂，建议中高火快封并控制份量。"},{"id":"aus_m9_plus","name_zh":"澳洲九级以上","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M9+ (M10-M12)","bms_equivalent":{"min":9,"max":12},"imf_pct":{"min":32,"max":42,"default":36},"fat_melting_point_c":{"min":26,"max":33,"default":29.5},"thermal_conductivity_w_m_k":0.3,"specific_heat_j_kg_k":2690,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":90,"max":150},"searing_strategy":"澳洲纯血和牛顶配，严禁外加油脂与黄油淋油，建议切小块高温快煎配海盐解腻。"},{"id":"jmga_a1_wagyu","name_zh":"日本一级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A1 (BMS 1)","bms_equivalent":{"min":1,"max":1},"imf_pct":{"min":2,"max":4,"default":3},"fat_melting_point_c":{"min":46,"max":52,"default":49},"thermal_conductivity_w_m_k":0.46,"specific_heat_j_kg_k":3510,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":320},"searing_strategy":"几乎无雪花纹路，极瘦易老，需高烟点油煎封并配合黄油淋油保持润口。"},{"id":"jmga_a2_wagyu","name_zh":"日本二级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A2 (BMS 2)","bms_equivalent":{"min":2,"max":2},"imf_pct":{"min":4.5,"max":7.5,"default":6},"fat_melting_point_c":{"min":43,"max":49,"default":46},"thermal_conductivity_w_m_k":0.44,"specific_heat_j_kg_k":3430,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":340},"searing_strategy":"仅有稀疏油花，类似常规瘦牛肉，控温至三分至五分熟并适度淋油提香。"},{"id":"jmga_a3_wagyu","name_zh":"日本三级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A3 (BMS 3-4)","bms_equivalent":{"min":3,"max":4},"imf_pct":{"min":9,"max":15,"default":12},"fat_melting_point_c":{"min":38,"max":44,"default":41},"thermal_conductivity_w_m_k":0.4,"specific_heat_j_kg_k":3250,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":200,"max":320},"searing_strategy":"肉味与细腻油花均衡，类似顶级谷饲牛排但脂香更柔和，非常适合大块厚切直煎。"},{"id":"jmga_a4_wagyu","name_zh":"日本四级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A4 (BMS 5-7)","bms_equivalent":{"min":5,"max":7},"imf_pct":{"min":18,"max":28,"default":23},"fat_melting_point_c":{"min":31,"max":38,"default":34.5},"thermal_conductivity_w_m_k":0.35,"specific_heat_j_kg_k":2940,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":140,"max":220},"searing_strategy":"入口即化与牛肉咀嚼感的黄金平衡点，比五级更耐吃；免外加油脂，高温快封锁汁。"},{"id":"jmga_a5_wagyu","name_zh":"日本五级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A5 (BMS 8-12)","bms_equivalent":{"min":8,"max":12},"imf_pct":{"min":32,"max":50,"default":38},"fat_melting_point_c":{"min":25,"max":35,"default":30},"thermal_conductivity_w_m_k":0.29,"specific_heat_j_kg_k":2650,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":80,"max":140},"searing_strategy":"高油酸极低熔点，严禁额外多加油或大块黄油久淋；推荐切小块或薄厚切高温快封，配海盐山葵解腻。"}],"feeding_and_aging_modifiers":{"grain_fed":{"name_zh":"谷饲","fat_color":"creamy_white","fat_melting_point_offset_c":-2,"flavor_profile":["sweet_milky","buttery","clean_beef"]},"grass_fed":{"name_zh":"草饲","fat_color":"yellowish_beta_carotene","fat_melting_point_offset_c":2,"imf_multiplier":0.75,"flavor_profile":["earthy","mineral","intense_beef"],"note":"整体偏瘦且熟度容错窗口更窄，建议比谷饲提前 1-2 C 离锅。"},"wet_aged":{"name_zh":"湿式熟成","moisture_loss_pct":1,"maillard_rate_multiplier":1,"flavor_profile":["fresh_metallic","clean_juicy"]},"dry_aged_21_45d":{"name_zh":"干式熟成","storage_temp_c":{"min":1,"max":3},"storage_rh_pct":{"min":75,"max":85},"moisture_loss_pct":{"min":12,"max":25},"maillard_rate_multiplier":1.35,"flavor_profile":["nutty","blue_cheese_funk","concentrated_umami"],"note":"表层游离水极少，美拉德上色与焦化显著加速，需略降锅温或缩短单面停留防止过焦。"}}},"cooking_fats_and_oils":[{"id":"refined_avocado_oil","name_zh":"精炼牛油果油","name_en":"Refined Avocado Oil","smoke_point_c":{"min":249,"max":271,"default":260},"smoke_point_f":{"min":480,"max":520},"primary_fat_type":"monounsaturated","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"高温铸铁锅直煎首选底油"},{"id":"ghee_clarified_butter","name_zh":"酥油 / 澄清黄油","name_en":"Ghee / Clarified Butter","smoke_point_c":{"min":232,"max":252,"default":245},"smoke_point_f":{"min":450,"max":485},"primary_fat_type":"saturated_milk_fat","flavor_neutrality":"low_buttery_nutty","suitable_for_initial_high_sear":true,"suitable_for_basting":true,"role":"去除乳固形物与水分，兼顾极高烟点与浓郁黄油坚果香"},{"id":"refined_safflower_oil","name_zh":"精炼红花籽油","name_en":"Refined Safflower Oil","smoke_point_c":{"min":232,"max":266,"default":250},"smoke_point_f":{"min":450,"max":510},"primary_fat_type":"polyunsaturated_or_high_oleic","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"高烟点中性煎油"},{"id":"refined_peanut_oil","name_zh":"精炼花生油","name_en":"Refined Peanut Oil","smoke_point_c":{"min":227,"max":232,"default":230},"smoke_point_f":{"min":440,"max":450},"primary_fat_type":"monounsaturated","flavor_neutrality":"medium_high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"高性价比高温底油"},{"id":"beef_tallow","name_zh":"牛油","name_en":"Beef Tallow","smoke_point_c":{"min":204,"max":215,"default":205},"smoke_point_f":{"min":400,"max":420},"primary_fat_type":"saturated_animal_fat","flavor_neutrality":"low_savory_beef","suitable_for_initial_high_sear":true,"suitable_for_basting":true,"role":"赋予纯正牛脂风味，可用西冷切下的脂肪边现炼"},{"id":"canola_oil","name_zh":"精炼菜籽油","name_en":"Canola Oil","smoke_point_c":{"min":204,"max":205,"default":204},"smoke_point_f":{"min":400,"max":401},"primary_fat_type":"monounsaturated","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"家用常规中性煎油"},{"id":"grapeseed_oil","name_zh":"葡萄籽油","name_en":"Grapeseed Oil","smoke_point_c":{"min":199,"max":216,"default":210},"smoke_point_f":{"min":390,"max":420},"primary_fat_type":"polyunsaturated","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"适合中高温煎制，注意多不饱和脂肪酸偏高"},{"id":"extra_virgin_olive_oil","name_zh":"特级初榨橄榄油","name_en":"Extra Virgin Olive Oil (EVOO)","smoke_point_c":{"min":163,"max":210,"default":190},"smoke_point_f":{"min":325,"max":410},"primary_fat_type":"monounsaturated_polyphenol_rich","flavor_neutrality":"low_fruity_peppery","suitable_for_initial_high_sear":false,"suitable_for_basting":false,"role":"适合中火慢煎或出锅淋油提香，不适合极高温猛火直煎"},{"id":"unsalted_butter","name_zh":"无盐黄油","name_en":"Unsalted Butter","smoke_point_c":{"min":150,"max":175,"default":160},"smoke_point_f":{"min":302,"max":347},"composition_pct":{"milk_fat":82,"water":16,"milk_solids":2},"primary_fat_type":"saturated_milk_fat","flavor_neutrality":"low_dairy_nutty","suitable_for_initial_high_sear":false,"suitable_for_basting":true,"role":"严禁作为起锅首道高温底油，仅用于中后段降温淋油（Arroser/Basting）","basting_thermal_states":[{"stage":"melting","temp_c":{"min":35,"max":99.9},"heat_transfer_coeff_w_m2_k":180,"aroma_generation_rate":0.1,"burn_rate":0,"description":"黄油融化无气泡，传热弱、香气平淡。"},{"stage":"foaming_dehydration","temp_c":{"min":100,"max":119.9},"heat_transfer_coeff_w_m2_k":280,"aroma_generation_rate":0.45,"burn_rate":0,"description":"16% 水分剧烈沸腾产生绵密白沫，起安全控温缓冲作用。"},{"stage":"beurre_noisette_golden","temp_c":{"min":120,"max":145},"heat_transfer_coeff_w_m2_k":400,"aroma_generation_rate":1,"burn_rate":0.02,"description":"乳固形物发生美拉德焦化，释放浓郁榛果、焦糖与内酯香；勺淋顶面换热系数从静止空气 10 跃升至 350-450 W/(m^2*K)。"},{"stage":"scorching_bitter","temp_c":{"min":160,"max":300},"heat_transfer_coeff_w_m2_k":380,"aroma_generation_rate":0,"burn_rate":1,"description":"超过 160-175 C 后乳固形物迅速碳化变黑，产生刺鼻苦味污染焦壳。"}]}],"doneness_windows":{"levels":[{"id":"rare","name_zh":"一分熟","name_en":"Rare","final_core_temp_c":{"min":49,"max":51},"final_core_temp_f":{"min":120,"max":124},"recommended_pull_temp_c_pan_sear":{"min":46,"max":48},"recommended_pull_temp_f_pan_sear":{"min":115,"max":118},"color_hex":"#8B1A24","texture_state":"中心温热深红、极软，普通谷饲脂肪尚未融化","recommended_cuts":["filet_mignon"]},{"id":"medium_rare","name_zh":"三分熟","name_en":"Medium Rare","final_core_temp_c":{"min":54,"max":57},"final_core_temp_f":{"min":130,"max":135},"recommended_pull_temp_c_pan_sear":{"min":49,"max":52},"recommended_pull_temp_f_pan_sear":{"min":120,"max":126},"color_hex":"#C43B46","texture_state":"中心温暖亮红，肌纤维刚定型且脂肪开始析出，多汁度与肉香最佳平衡","recommended_cuts":["filet_mignon","striploin","flat_iron","t_bone_porterhouse","ribeye"]},{"id":"medium","name_zh":"五分熟","name_en":"Medium","final_core_temp_c":{"min":60,"max":63},"final_core_temp_f":{"min":140,"max":145},"recommended_pull_temp_c_pan_sear":{"min":55,"max":57},"recommended_pull_temp_f_pan_sear":{"min":130,"max":135},"color_hex":"#D97B7E","texture_state":"中心热粉红、质地略紧实，高油花谷饲脂肪充分融化油润","recommended_cuts":["ribeye","chuck_eye"]},{"id":"medium_well","name_zh":"七分熟","name_en":"Medium-Well","final_core_temp_c":{"min":65,"max":68},"final_core_temp_f":{"min":150,"max":155},"recommended_pull_temp_c_pan_sear":{"min":61,"max":63},"recommended_pull_temp_f_pan_sear":{"min":142,"max":145},"color_hex":"#B58D82","texture_state":"仅中心留一线微粉，肌纤维明显收缩并开始挤出水分","recommended_cuts":[]},{"id":"well_done","name_zh":"全熟","name_en":"Well Done","final_core_temp_c":{"min":71,"max":85},"final_core_temp_f":{"min":160,"max":185},"recommended_pull_temp_c_pan_sear":{"min":68,"max":71},"recommended_pull_temp_f_pan_sear":{"min":154,"max":160},"color_hex":"#7D6A62","texture_state":"肌原纤维完全变性呈灰褐色，水分流失显著、口感偏干硬（拼接/嫩化肉安全必需）","recommended_cuts":[]}],"carryover_and_resting":{"carryover_rise_c_by_method":{"classic_high_heat_pan_sear":{"min":3,"max":8,"typical_30mm":5},"reverse_sear":{"min":1,"max":2.5,"typical_30mm":1.5},"sous_vide_sear":{"min":0.5,"max":2,"typical_30mm":1},"cold_sear":{"min":2,"max":4,"typical_30mm":3}},"resting_duration_min":{"min":5,"max":10,"rule":"approx_50_pct_of_active_sear_time"},"resting_surface":"warm_wire_rack_preferred_to_preserve_bottom_crust","early_slice_juice_loss_penalty_pct":{"min":25,"max":35}}},"prep_and_surface_moisture":{"surface_states":[{"id":"unwiped_wet","name_zh":"未擦干湿表皮","surface_water_layer_mm":0.35,"crust_modifier":0.75,"water_retention_bonus_pct":0,"mechanism":"表面残留液态水膜，下锅后热量优先耗散于水的汽化潜热，延长 100℃ 沸点钳制。"},{"id":"pat_dry","name_zh":"厨房纸擦干","surface_water_layer_mm":0.02,"crust_modifier":1,"water_retention_bonus_pct":0,"mechanism":"去除表层游离水，约 1 至 3 秒即可突破沸点进入美拉德结壳。"},{"id":"overnight_air_dry","name_zh":"隔夜风干表皮","surface_water_layer_mm":0.015,"crust_modifier":1.4,"water_retention_bonus_pct":8,"storage_temp_c":{"min":1,"max":4},"mechanism":"冰箱冷风裸露架空风干后表皮形成极干薄膜，几乎消除沸点钳制，结壳最快最脆。"}],"thawing_and_tempering":{"recommended_thaw_temp_c":{"min":0,"max":4},"recommended_thaw_duration_h":24,"room_temp_30min_core_rise_c_30mm":{"min":1,"max":2},"pat_dry_surface_water_mm":0.02,"unwiped_wet_surface_water_mm":0.35}},"aromatics_and_extraction":{"placement_thermal_buffers":{"pan_oil_pool":{"temp_offset_c":0,"description":"直接接触锅底热油，萃取最快但焦苦风险最高。"},"atop_steak_basted":{"temp_offset_c":-25,"offset_range_c":{"min":-30,"max":-20},"description":"压在牛排顶部由热油勺淋，有效降低受热温度 20-30 C，大幅抑制焦苦。"}},"ingredients":[{"id":"garlic_crushed_skin_on","name_zh":"整瓣带皮拍扁大蒜","name_en":"Crushed Garlic Cloves (Skin-On)","key_volatiles":["diallyl_disulfide","allicin_derivatives","s_allyl_cysteine"],"solubility":"lipophilic_dominant","optimal_extraction_temp_c":{"min":115,"max":145},"burn_threshold_temp_c":165,"burn_exposure_limit_s":45,"extraction_speed_multiplier":1,"recommended_dosage_per_300g":"2-3 cloves","basting_timing":"last_60_to_90_seconds_after_lowering_heat","notes":"外皮与完整蒜瓣提供热缓冲，在焦化黄油中缓慢释放甜香与焙烤蒜香。"},{"id":"garlic_sliced_or_minced","name_zh":"去皮蒜片 / 蒜末","name_en":"Sliced or Minced Garlic","key_volatiles":["allicin","diallyl_disulfide","diallyl_trisulfide"],"solubility":"lipophilic_dominant","optimal_extraction_temp_c":{"min":110,"max":135},"burn_threshold_temp_c":155,"burn_exposure_limit_s":12,"extraction_speed_multiplier":2.8,"recommended_dosage_per_300g":"1 clove max (guard active)","basting_timing":"off_heat_or_final_15_seconds_only","notes":"细胞破碎率高、比表面积极大，>155 C 持续 12-15 秒即迅速碳化发苦，应触发防呆拦截。"},{"id":"fresh_rosemary","name_zh":"新鲜迷迭香","name_en":"Fresh Rosemary Sprig","key_volatiles":["eucalyptol_1_8_cineole","camphor","alpha_pinene"],"solubility":"strongly_lipophilic","optimal_extraction_temp_c":{"min":120,"max":155},"burn_threshold_temp_c":180,"burn_exposure_limit_s":60,"extraction_speed_multiplier":1,"over_extraction_limit_s":90,"recommended_dosage_per_300g":"1 sprig","basting_timing":"last_60_to_90_seconds","notes":"木质针叶耐热强、穿透力极强；但剂量过大或萃取过久易盖过牛肉本味并产生肥皂/松节油感。"},{"id":"fresh_thyme","name_zh":"新鲜百里香","name_en":"Fresh Thyme Sprigs","key_volatiles":["thymol","linalool","carvacrol"],"solubility":"strongly_lipophilic","optimal_extraction_temp_c":{"min":115,"max":145},"burn_threshold_temp_c":165,"burn_exposure_limit_s":40,"extraction_speed_multiplier":2,"recommended_dosage_per_300g":"2-3 sprigs","basting_timing":"last_60_seconds","notes":"细小叶片比表面积大，萃取速度约迷迭香 2 倍，带来温和草本花香，与焦化黄油契合度最高。"},{"id":"coarse_black_pepper","name_zh":"现磨粗黑胡椒","name_en":"Coarse Cracked Black Pepper","key_volatiles":["piperine","rotundone","beta_caryophyllene","limonene"],"solubility":"lipophilic","optimal_extraction_temp_c":{"min":100,"max":160},"burn_threshold_temp_c":200,"burn_exposure_limit_s":25,"extraction_speed_multiplier":1.5,"recommended_dosage_per_300g":"1-2 g freshly cracked","basting_timing":"post_crust_basting_or_after_slicing","notes":"高温干煎（>200 C）易发苦且粗颗粒会架空肉面影响贴锅导热，建议结壳后或切片装盘时现磨撒上。"}]},"cookware_profiles":[{"id":"cast_iron","name_zh":"厚重铸铁锅","name_en":"Cast Iron Skillet","typical_mass_kg":{"min":2.8,"max":3.5,"default":3.1},"specific_heat_j_kg_k":460,"thermal_capacity_tier":"very_high","heat_uniformity":"low","preheat_time_min":{"min":4,"max":5},"temp_drop_per_300g_steak_c":{"min":15,"max":25,"default":20},"thermal_inertia":"very_high","max_safe_temp_c":300,"fond_capability":"medium","cold_sear_suitable":false,"basting_precaution":"转小火后锅温仍高，下黄油前建议离火晾锅 20-30 秒防黑糊。"},{"id":"carbon_steel","name_zh":"碳钢锅","name_en":"Carbon Steel Pan","typical_mass_kg":{"min":1.6,"max":2.2,"default":1.9},"specific_heat_j_kg_k":490,"thermal_capacity_tier":"medium_high","heat_uniformity":"medium","preheat_time_min":{"min":2,"max":3},"temp_drop_per_300g_steak_c":{"min":25,"max":35,"default":30},"thermal_inertia":"medium","max_safe_temp_c":300,"fond_capability":"medium","cold_sear_suitable":false,"basting_precaution":"兼具蓄热与较快降温响应，转小火后较易平稳切入焦化黄油温窗。"},{"id":"tri_ply_stainless","name_zh":"多层复合不锈钢锅","name_en":"Tri-Ply Stainless Steel Skillet","typical_mass_kg":{"min":1.4,"max":1.8,"default":1.6},"specific_heat_j_kg_k":560,"thermal_capacity_tier":"medium","heat_uniformity":"very_high","preheat_time_min":{"min":1.5,"max":2},"temp_drop_per_300g_steak_c":{"min":30,"max":45,"default":38},"thermal_inertia":"low","max_safe_temp_c":260,"fond_capability":"very_high","cold_sear_suitable":false,"basting_precaution":"极易保留焦化底物（Fond）用于制作红酒融锅酱汁；需充分预热达莱顿弗罗斯特水珠效应后倒油防粘。"},{"id":"non_stick","name_zh":"薄底不粘锅","name_en":"Non-Stick Skillet","typical_mass_kg":{"min":0.7,"max":1,"default":0.85},"specific_heat_j_kg_k":880,"thermal_capacity_tier":"low","heat_uniformity":"high","preheat_time_min":{"min":0.5,"max":1},"temp_drop_per_300g_steak_c":{"min":55,"max":80,"default":68},"thermal_inertia":"very_low","max_safe_temp_c":225,"fond_capability":"very_low","cold_sear_suitable":true,"basting_precaution":"受限于涂层耐温与低蓄热，不适合极高温爆煎，但为冷锅煎制法（Cold Sear）首选。"}],"searing_methods":[{"id":"classic_high_heat_frequent_flip","name_zh":"经典高温直煎 + 高频翻面","name_en":"High-Heat Pan Sear (Frequent Flip)","optimal_thickness_mm":{"min":20,"max":35},"preheat_target_c":{"min":210,"max":230},"flip_interval_s":{"min":30,"max":45},"gray_band_reduction_pct_vs_single_flip":{"min":30,"max":40},"smoke_level":"high","compatible_cookware":["cast_iron","carbon_steel","tri_ply_stainless"]},{"id":"reverse_sear","name_zh":"低温反煎","name_en":"Reverse Sear","optimal_thickness_mm":{"min":35,"max":60},"oven_temp_c":{"min":95,"max":120},"oven_pull_offset_below_target_c":{"min":6,"max":8},"final_sear_per_side_s":{"min":45,"max":60},"smoke_level":"medium","compatible_cookware":["cast_iron","carbon_steel","tri_ply_stainless"]},{"id":"sous_vide_sear","name_zh":"低温慢煮 + 猛火封壳","name_en":"Sous Vide + Flash Sear","optimal_thickness_mm":{"min":25,"max":60},"water_bath_duration_h":{"min":1.5,"max":2.5},"final_sear_per_side_s":{"min":30,"max":45},"smoke_level":"medium_high","critical_requirement":"ice_chill_briefly_and_thoroughly_pat_dry_before_searing","compatible_cookware":["cast_iron","carbon_steel","tri_ply_stainless"]},{"id":"cold_sear","name_zh":"冷锅煎制法","name_en":"Cold Searing","optimal_thickness_mm":{"min":25,"max":35},"external_oil_added":false,"initial_high_heat_per_side_s":120,"subsequent_medium_low_flip_interval_s":{"min":60,"max":120},"smoke_level":"very_low","compatible_cookware":["non_stick"]}]};
+  /* __EMBED_KB_END__ */
+
+  /* __EMBED_PHYSICS_START__ */
+  var SteakSIPhysics = (function () {
+    var module = { exports: {} };
+/* ============================================================================
+ * 《完美五分熟》严格 SI 国际单位制 20 层热质耦合传热引擎
+ * 唯一数据源：data/steak_culinary_knowledge_base.json (v3 / schema 1.2.0)
+ * 单位约定：长度 m、质量 kg、时间 s、能量 J、功率 W、温度 ℃/K
+ * 支持：连续 0–2100W 燃气旋钮功率、独立三香料多选萃取/焦苦、六维评分与 S~D- 诊断评级
+ * ============================================================================ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.SteakSIPhysics = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var N_LAYERS = 20;
+  var FIXED_DT = 0.1;               // 固定物理子步长 0.1 s (10 Hz)
+  var SIGMA_SB = 5.670374419e-8;    // 斯蒂芬-玻尔兹曼常数 W/(m^2*K^4)
+  var EMISSIVITY_MEAT = 0.85;       // 肉表面发射率
+  var H_AIR = 10.0;                 // 静止空气自然对流换热系数 W/(m^2*K)
+  var T_AMB = 22.0;                 // 默认厨房室温 ℃
+  var RH_AMB = 0.45;                // 厨房相对湿度
+  var T_START_MEAT = 18.0;          // 室温回温后下锅初温 ℃
+  var L_VAP = 2.26e6;               // 水汽化潜热 J/kg
+  var RHO_WATER = 1000.0;           // 液态水密度 kg/m^3
+  var RHO_LEAN = 1070.0;            // 瘦牛肉密度 kg/m^3
+  var RHO_FAT = 920.0;              // 牛脂密度 kg/m^3
+  var K_CRUST_DRY = 0.14;           // 脱水干焦壳导热系数 W/(m*K)
+  var H_CONTACT_OIL = 480.0;        // 有油贴锅接触换热系数 W/(m^2*K)
+  var H_CONTACT_DRY = 250.0;        // 无油干煎接触换热系数 W/(m^2*K)
+  var STOVE_POWERS_W = [0, 250, 850, 1500, 2100]; // 离火/小火/中火/大火/猛火
+  var STOVE_NAMES_ZH = ['离', '小', '中', '大', '猛'];
+  var MAX_STOVE_W = 2100.0;
+
+  var CUT_GEOM = {
+    filet_mignon: { area: 0.0074, perim: 0.31 },
+    ribeye: { area: 0.0095, perim: 0.39 },
+    striploin: { area: 0.0092, perim: 0.39 },
+    chuck_eye: { area: 0.0088, perim: 0.37 },
+    flat_iron: { area: 0.0098, perim: 0.41 },
+    t_bone_porterhouse: { area: 0.0112, perim: 0.43 }
+  };
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function hexToRgb(hex) {
+    var h = String(hex || '#7D6A62').replace('#', '');
+    return [
+      parseInt(h.slice(0, 2), 16) || 0,
+      parseInt(h.slice(2, 4), 16) || 0,
+      parseInt(h.slice(4, 6), 16) || 0
+    ];
+  }
+
+  function lerpRgb(c1, c2, t) {
+    t = clamp(t, 0, 1);
+    return [
+      Math.round(c1[0] + (c2[0] - c1[0]) * t),
+      Math.round(c1[1] + (c2[1] - c1[1]) * t),
+      Math.round(c1[2] + (c2[2] - c1[2]) * t)
+    ];
+  }
+
+  // 单一数据源：严格读取知识库 doneness_windows.levels 温度中点与 color_hex，
+  // 依据该层全程经历的不可逆最高峰值温度 layerPeakTemp[i] 映射熟度色泽（降温绝不反红）
+  function donenessColorFromPeakTemp(kb, peakTempC) {
+    var levels = kb.doneness_windows.levels;
+    var stops = [{ t: 38.0, rgb: hexToRgb('#7A1C24') }]; // 近生深红基准
+    for (var i = 0; i < levels.length; i++) {
+      var lv = levels[i];
+      var midT = i === levels.length - 1
+        ? lv.final_core_temp_c.min + 3.0
+        : (lv.final_core_temp_c.min + lv.final_core_temp_c.max) * 0.5;
+      stops.push({ t: midT, rgb: hexToRgb(lv.color_hex) });
+    }
+    // 焦壳外层高温美拉德褐化与碳化（>=135℃）
+    stops.push({ t: 132.0, rgb: hexToRgb('#736058') });
+    stops.push({ t: 155.0, rgb: [106, 56, 34] });
+    stops.push({ t: 225.0, rgb: [46, 25, 16] });
+
+    if (peakTempC <= stops[0].t) return stops[0].rgb.slice();
+    for (var s = 0; s < stops.length - 1; s++) {
+      if (peakTempC <= stops[s + 1].t) {
+        var frac = (peakTempC - stops[s].t) / (stops[s + 1].t - stops[s].t);
+        return lerpRgb(stops[s].rgb, stops[s + 1].rgb, frac);
+      }
+    }
+    return stops[stops.length - 1].rgb.slice();
+  }
+
+  // 单一数据源：表面焦壳视觉色泽与美拉德/碳化积分完全共用同一套 crust/charAmt 变量
+  function crustColorFromState(rawRgb, crustVal, charVal) {
+    var searedCol = [102, 50, 32];
+    var charCol = [38, 22, 16];
+    var out = lerpRgb(rawRgb, searedCol, clamp((crustVal || 0) / 88.0, 0, 1));
+    if (charVal > 5) {
+      out = lerpRgb(out, charCol, clamp(charVal / 72.0, 0, 1));
+    }
+    return out;
+  }
+
+  function findById(list, id) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return list[0];
+  }
+
+  function radFlux(tempC, ambC, eps) {
+    var tK = tempC + 273.15;
+    var aK = ambC + 273.15;
+    var tK2 = tK * tK;
+    var aK2 = aK * aK;
+    return eps * SIGMA_SB * (tK2 * tK2 - aK2 * aK2);
+  }
+
+  function satVaporDensity(tempC) {
+    var tc = clamp(tempC, 0.0, 100.0);
+    var pSat = 610.94 * Math.exp((17.625 * tc) / (tc + 243.04));
+    return (pSat * 0.018015) / (8.31446 * (tc + 273.15));
+  }
+
+  var RHO_V_AMB = RH_AMB * satVaporDensity(T_AMB);
+
+  function evapCoolFlux(tempC, waterActivity) {
+    if (tempC <= T_AMB + 5.0 || waterActivity <= 0) return 0;
+    var dRhoV = satVaporDensity(tempC) - RHO_V_AMB;
+    if (dRhoV <= 0) return 0;
+    var tFilmK = 0.5 * (Math.min(tempC, 120.0) + T_AMB) + 273.15;
+    var rhoAirFilm = 352.9 / tFilmK;
+    var hMass = H_AIR / (rhoAirFilm * 1007.0 * 0.84);
+    return hMass * waterActivity * dRhoV * L_VAP;
+  }
+
+  function powerToNearestLevel(powerW) {
+    var best = 0;
+    var bestDist = Math.abs(powerW - STOVE_POWERS_W[0]);
+    for (var i = 1; i < STOVE_POWERS_W.length; i++) {
+      var d = Math.abs(powerW - STOVE_POWERS_W[i]);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function createSimulation(kb, opts) {
+    opts = opts || {};
+    var tc = kb.metadata.thermal_constants;
+    var cut = findById(kb.cuts, opts.cutId || 'ribeye');
+    var grade = findById(kb.marbling_grades.normalized_tiers, opts.gradeId || 'aus_m3');
+    var pan = findById(kb.cookware_profiles, opts.panId || 'cast_iron');
+    var surfaceState = findById(kb.prep_and_surface_moisture.surface_states, opts.surfaceStateId || 'pat_dry');
+    var oil = null;
+    if (opts.oilId && opts.oilId !== 'none') {
+      oil = findById(kb.cooking_fats_and_oils, opts.oilId);
+    } else if (opts.oilId !== 'none') {
+      oil = findById(kb.cooking_fats_and_oils, 'canola_oil');
+    }
+    var butterData = findById(kb.cooking_fats_and_oils, 'unsalted_butter');
+    var placementBuffers = kb.aromatics_and_extraction.placement_thermal_buffers;
+
+    // 独立三种香料严格读取知识库参数：拍蒜、百里香、迷迭香
+    var aromaticSpecs = {
+      garlic: findById(kb.aromatics_and_extraction.ingredients, 'garlic_crushed_skin_on'),
+      thyme: findById(kb.aromatics_and_extraction.ingredients, 'fresh_thyme'),
+      rosemary: findById(kb.aromatics_and_extraction.ingredients, 'fresh_rosemary')
+    };
+
+    var thicknessMm = typeof opts.thicknessMm === 'number' ? opts.thicknessMm : cut.typical_thickness_mm.default;
+    var L0 = thicknessMm / 1000.0;
+    var dx = L0 / N_LAYERS;
+    var geom = CUT_GEOM[cut.id] || CUT_GEOM.ribeye;
+    var areaM2 = geom.area;
+    var perimM = geom.perim;
+
+    var imfPct = clamp(grade.imf_pct.default * 0.72 + cut.imf_pct.default * 0.28, 1.5, 48.0);
+    var imfFrac = imfPct / 100.0;
+    var rhoWet = RHO_LEAN * (1.0 - imfFrac) + RHO_FAT * imfFrac;
+
+    var kDeltaCut = ((cut.imf_pct.default - 11.0) / 100.0) * (tc.beef_fat_conductivity_w_m_k - tc.lean_beef_conductivity_w_m_k) * 0.25;
+    var kWet = clamp(grade.thermal_conductivity_w_m_k + kDeltaCut, 0.24, 0.48);
+    var cpDeltaCut = ((cut.imf_pct.default - 11.0) / 100.0) * (-1500.0) * 0.25;
+    var cpWet = clamp(grade.specific_heat_j_kg_k + cpDeltaCut, 2550.0, 3600.0);
+    var fatMeltC = grade.fat_melting_point_c.default;
+
+    var panHeatCap = pan.typical_mass_kg.default * pan.specific_heat_j_kg_k;
+    var panEmissivity = pan.id === 'tri_ply_stainless' ? 0.42 : (pan.id === 'carbon_steel' ? 0.72 : 0.84);
+    var panEnvArea = 0.145;
+    var panAirH = 16.0;
+
+    var hasInitialOil = !!oil;
+    var baseHContact = (hasInitialOil ? H_CONTACT_OIL : H_CONTACT_DRY) * (cut.bone_contact_efficiency_modifier || 1.0);
+
+    var bulkWaterDensity = rhoWet * 0.73 * (1.0 - imfFrac);
+    var pellicleExtraMm = surfaceState.id === 'overnight_air_dry' ? 0.0 : 0.030;
+    var surfWaterAreaKgM2 = (surfaceState.surface_water_layer_mm + pellicleExtraMm) * 1e-3 * RHO_WATER;
+    var surfWaterDensityInit = surfWaterAreaKgM2 / dx;
+
+    var initTempC = typeof opts.initialMeatTempC === 'number' ? opts.initialMeatTempC : T_START_MEAT;
+    var T = new Float64Array(N_LAYERS);
+    var prevT = new Float64Array(N_LAYERS);
+    var maxT = new Float64Array(N_LAYERS);
+    var W = new Float64Array(N_LAYERS);
+    var WInit = new Float64Array(N_LAYERS);
+    var fatMelted = new Float64Array(N_LAYERS);
+
+    for (var i = 0; i < N_LAYERS; i++) {
+      T[i] = initTempC;
+      prevT[i] = initTempC;
+      maxT[i] = initTempC;
+      var w0 = (i === 0 || i === N_LAYERS - 1) ? surfWaterDensityInit : bulkWaterDensity;
+      W[i] = w0;
+      WInit[i] = w0;
+      fatMelted[i] = 0;
+    }
+
+    var startPanTemp = typeof opts.initialPanTempC === 'number'
+      ? opts.initialPanTempC
+      : (pan.id === 'non_stick' ? 205.0 : 220.0);
+    var initLvl = typeof opts.stoveLevel === 'number' ? clamp(Math.round(opts.stoveLevel), 0, 4) : 3;
+    var initPowerW = typeof opts.stovePowerW === 'number' ? clamp(opts.stovePowerW, 0, MAX_STOVE_W) : STOVE_POWERS_W[initLvl];
+
+    var state = {
+      N: N_LAYERS,
+      dt: FIXED_DT,
+      L0: L0,
+      L: L0,
+      dx: dx,
+      thicknessMm: thicknessMm,
+      areaM2: areaM2,
+      perimM: perimM,
+      steakMassKg: rhoWet * areaM2 * L0,
+      imfPct: imfPct,
+      rhoWet: rhoWet,
+      kWet: kWet,
+      cpWet: cpWet,
+      fatMeltC: fatMeltC,
+      panHeatCap: panHeatCap,
+      baseHContact: baseHContact,
+      cut: cut,
+      grade: grade,
+      pan: pan,
+      oil: oil,
+      surfaceState: surfaceState,
+      butterData: butterData,
+      aromaticSpecs: aromaticSpecs,
+      thermalConstants: tc,
+
+      T: T,
+      prevT: prevT,
+      maxT: maxT,
+      layerPeakTemp: maxT, // 单一数据源：每层全程不可逆最高峰值温度
+      W: W,
+      WInit: WInit,
+      fatMelted: fatMelted,
+      panTemp: startPanTemp,
+      prevPanTemp: startPanTemp,
+      stoveLevel: powerToNearestLevel(initPowerW),
+      stovePowerW: initPowerW,
+      mode: 'sear',
+
+      sideFlippedParity: 0,
+      flipCount: 0,
+      lastFlipTime: 0,
+      searTime: 0,
+      restTime: 0,
+      crust: [0, 0],
+      charAmt: [0, 0],
+      butterAdded: false,
+      butterTime: 0,
+      bastingActiveTimer: 0,
+
+      // 独立三香料开关与各自受热/萃取/过萃累计
+      aromatics: { garlic: false, thyme: false, rosemary: false },
+      aromaticsAdded: false,
+      aromaticsPlacement: 'atop_steak_basted',
+      aromaticHotSec: { garlic: 0, thyme: 0, rosemary: 0 },
+      rosemaryExtractSec: 0,
+      aromaScore: 0,
+      butterBurnScore: 0,
+      aromaticBurnScore: 0,
+      oilSmokePenalty: 0,
+      oilSmoking: false,
+      coatingOverheat: false,
+
+      pullCoreTemp: initTempC,
+      peakCoreTemp: initTempC,
+      restPeakReached: false,
+      restDownTicks: 0,
+
+      maxFourierSeen: 0,
+      surfaceBroke100Time: [null, null],
+      maillardTriggered: false,
+      butterGoldenNotified: false,
+      aromaticBurnNotified: false
+    };
+
+    function getCoreTemp() {
+      return (state.T[9] + state.T[10]) * 0.5;
+    }
+
+    function syncAromaticsFlag() {
+      state.aromaticsAdded = !!(state.aromatics.garlic || state.aromatics.thyme || state.aromatics.rosemary);
+    }
+
+    function getLayerK(idx, curDx) {
+      var wInit = state.WInit[idx];
+      var wetFrac = wInit > 1e-9 ? clamp(state.W[idx] / wInit, 0, 1) : 0;
+      var kTemp = state.kWet * (1.0 + 0.0028 * clamp(state.T[idx] - 20.0, 0.0, 75.0));
+      if (idx === 0 || idx === N_LAYERS - 1) {
+        var faceCrust = idx === 0 ? state.crust[0] : state.crust[1];
+        var dDryM = Math.min(curDx * 0.65, (0.00028 + 0.00018 * clamp(faceCrust / 100.0, 0, 1)) * (1.0 - wetFrac));
+        return curDx / (dDryM / K_CRUST_DRY + (curDx - dDryM) / kTemp);
+      }
+      var dryInternal = 1.0 - wetFrac;
+      return kTemp * (1.0 - 0.30 * dryInternal);
+    }
+
+    function getLayerVolHeatCap(idx) {
+      var wInit = state.WInit[idx];
+      var wetFrac = wInit > 1e-9 ? clamp(state.W[idx] / wInit, 0, 1) : 0;
+      var scale = (idx === 0 || idx === N_LAYERS - 1) ? (0.72 + 0.28 * wetFrac) : (0.82 + 0.18 * wetFrac);
+      return state.rhoWet * state.cpWet * scale;
+    }
+
+    function getButterThermalState(oilTempC) {
+      var list = state.butterData.basting_thermal_states;
+      for (var i = 0; i < list.length; i++) {
+        if (oilTempC >= list[i].temp_c.min && oilTempC <= list[i].temp_c.max) {
+          return list[i];
+        }
+      }
+      if (oilTempC > 145.0 && oilTempC < 160.0) {
+        var t = (oilTempC - 145.0) / 15.0;
+        return {
+          stage: 'beurre_noisette_hot_edge',
+          heat_transfer_coeff_w_m2_k: 400.0 - 20.0 * t,
+          aroma_generation_rate: 1.0 - 0.7 * t,
+          burn_rate: 0.02 + 0.38 * t
+        };
+      }
+      if (oilTempC < 35.0) {
+        return { stage: 'solid', heat_transfer_coeff_w_m2_k: H_AIR, aroma_generation_rate: 0, burn_rate: 0 };
+      }
+      return list[list.length - 1];
+    }
+
+    function flip() {
+      if (state.mode !== 'sear') return;
+      for (var i = 0; i < N_LAYERS / 2; i++) {
+        var j = N_LAYERS - 1 - i;
+        var tmp;
+        tmp = state.T[i]; state.T[i] = state.T[j]; state.T[j] = tmp;
+        tmp = state.prevT[i]; state.prevT[i] = state.prevT[j]; state.prevT[j] = tmp;
+        tmp = state.maxT[i]; state.maxT[i] = state.maxT[j]; state.maxT[j] = tmp;
+        tmp = state.W[i]; state.W[i] = state.W[j]; state.W[j] = tmp;
+        tmp = state.WInit[i]; state.WInit[i] = state.WInit[j]; state.WInit[j] = tmp;
+        tmp = state.fatMelted[i]; state.fatMelted[i] = state.fatMelted[j]; state.fatMelted[j] = tmp;
+      }
+      var cTmp = state.crust[0]; state.crust[0] = state.crust[1]; state.crust[1] = cTmp;
+      var chTmp = state.charAmt[0]; state.charAmt[0] = state.charAmt[1]; state.charAmt[1] = chTmp;
+      state.sideFlippedParity = 1 - state.sideFlippedParity;
+      state.flipCount++;
+      state.lastFlipTime = state.searTime;
+    }
+
+    function setStoveLevel(lvl) {
+      var l = clamp(Math.round(lvl), 0, STOVE_POWERS_W.length - 1);
+      state.stoveLevel = l;
+      state.stovePowerW = STOVE_POWERS_W[l];
+    }
+
+    function setStovePowerW(watts) {
+      var w = clamp(watts, 0, MAX_STOVE_W);
+      if (w < 40) w = 0;
+      state.stovePowerW = w;
+      state.stoveLevel = powerToNearestLevel(w);
+    }
+
+    function addButter() {
+      if (state.butterAdded || state.mode !== 'sear') return false;
+      state.butterAdded = true;
+      state.butterTime = state.searTime;
+      var dTButter = (0.025 * 2200.0 * Math.max(0, state.panTemp - 10.0) + 0.025 * 0.16 * 334000.0) / state.panHeatCap;
+      state.panTemp = Math.max(T_AMB, state.panTemp - dTButter);
+      return true;
+    }
+
+    function toggleAromatic(key) {
+      if (state.mode !== 'sear' || !state.aromaticSpecs[key]) return false;
+      state.aromatics[key] = !state.aromatics[key];
+      syncAromaticsFlag();
+      return state.aromatics[key];
+    }
+
+    function setAromatic(key, enabled) {
+      if (state.mode !== 'sear' || !state.aromaticSpecs[key]) return false;
+      state.aromatics[key] = !!enabled;
+      syncAromaticsFlag();
+      return state.aromatics[key];
+    }
+
+    function addAromatics(placement) {
+      if (state.mode !== 'sear') return false;
+      if (placement === 'pan_oil_pool' || placement === 'atop_steak_basted') {
+        state.aromaticsPlacement = placement;
+      }
+      state.aromatics.garlic = true;
+      state.aromatics.thyme = true;
+      syncAromaticsFlag();
+      return true;
+    }
+
+    function toggleAromaticsPlacement() {
+      state.aromaticsPlacement = state.aromaticsPlacement === 'atop_steak_basted'
+        ? 'pan_oil_pool'
+        : 'atop_steak_basted';
+      return state.aromaticsPlacement;
+    }
+
+    function triggerBaste(durationSec) {
+      if (!state.butterAdded || state.mode !== 'sear') return false;
+      state.bastingActiveTimer = Math.max(state.bastingActiveTimer, durationSec || 0.85);
+      return true;
+    }
+
+    function startRest() {
+      state.mode = 'rest';
+      state.restTime = 0;
+      state.pullCoreTemp = getCoreTemp();
+      state.peakCoreTemp = state.pullCoreTemp;
+      state.restPeakReached = false;
+      state.restDownTicks = 0;
+      for (var i = 0; i < N_LAYERS; i++) state.prevT[i] = state.T[i];
+    }
+
+    function getCurrentFourier() {
+      var maxFo = 0;
+      for (var i = 0; i < N_LAYERS; i++) {
+        var alpha = getLayerK(i, state.dx) / getLayerVolHeatCap(i);
+        var fo = alpha * FIXED_DT / (state.dx * state.dx);
+        if (fo > maxFo) maxFo = fo;
+      }
+      return maxFo;
+    }
+
+    function step() {
+      var dt = FIXED_DT;
+      var events = {
+        broke100: false,
+        maillardOnset: false,
+        panHitButterWindow: false,
+        panButterOverheat: false,
+        butterGolden: false,
+        oilSmokingStart: false,
+        aromaticBurning: false,
+        restPeakReached: false
+      };
+
+      var prevPan = state.panTemp;
+      state.prevPanTemp = prevPan;
+      for (var p = 0; p < N_LAYERS; p++) state.prevT[p] = state.T[p];
+
+      var cookedFrac = 0;
+      for (var c = 0; c < N_LAYERS; c++) {
+        if (state.maxT[c] > 55.0) cookedFrac += clamp((state.maxT[c] - 55.0) / 25.0, 0, 1) / N_LAYERS;
+      }
+      var curL = state.L0 * (1.0 - 0.08 * cookedFrac);
+      var curDx = curL / N_LAYERS;
+      state.L = curL;
+      state.dx = curDx;
+
+      var kArr = new Float64Array(N_LAYERS);
+      var capArr = new Float64Array(N_LAYERS);
+      for (var i = 0; i < N_LAYERS; i++) {
+        kArr[i] = getLayerK(i, curDx);
+        capArr[i] = getLayerVolHeatCap(i);
+        var fo = (kArr[i] / capArr[i]) * dt / (curDx * curDx);
+        if (fo > state.maxFourierSeen) state.maxFourierSeen = fo;
+      }
+
+      var qBot = 0;
+      var qTop = 0;
+      var powerPanToSteak = 0;
+      var powerBasteFromPan = 0;
+
+      if (state.mode === 'sear') {
+        state.searTime += dt;
+
+        var hBot = state.butterAdded
+          ? H_CONTACT_OIL * (state.cut.bone_contact_efficiency_modifier || 1.0)
+          : state.baseHContact;
+        qBot = hBot * (state.panTemp - state.T[0]);
+        powerPanToSteak = qBot * state.areaM2;
+
+        var topWetFrac = state.WInit[N_LAYERS - 1] > 1e-9 ? clamp(state.W[N_LAYERS - 1] / state.WInit[N_LAYERS - 1], 0, 1) : 0;
+        var topAw = 0.12 + 0.72 * topWetFrac;
+        var qTopAir = H_AIR * (T_AMB - state.T[N_LAYERS - 1])
+          - radFlux(state.T[N_LAYERS - 1], T_AMB, EMISSIVITY_MEAT)
+          - evapCoolFlux(state.T[N_LAYERS - 1], topAw);
+
+        var pOffset = placementBuffers[state.aromaticsPlacement].temp_offset_c;
+        var aromEffTemp = state.panTemp + pOffset;
+        var aromKeys = ['garlic', 'thyme', 'rosemary'];
+
+        if (state.butterAdded && state.bastingActiveTimer > 0) {
+          state.bastingActiveTimer = Math.max(0, state.bastingActiveTimer - dt);
+          var bOilT = Math.max(T_AMB, state.panTemp - 4.0);
+          var bState = getButterThermalState(bOilT);
+          qTop = bState.heat_transfer_coeff_w_m2_k * (bOilT - state.T[N_LAYERS - 1]);
+          powerBasteFromPan = Math.max(0, qTop * state.areaM2 * 0.65);
+
+          // 三种独立香料分别按知识库萃取速率与温窗累加香气倍率
+          var herbMult = 1.0;
+          var activeHerbs = 0;
+          for (var ai = 0; ai < aromKeys.length; ai++) {
+            var ak = aromKeys[ai];
+            if (!state.aromatics[ak]) continue;
+            activeHerbs++;
+            var spec = state.aromaticSpecs[ak];
+            if (aromEffTemp >= spec.optimal_extraction_temp_c.min && aromEffTemp <= spec.optimal_extraction_temp_c.max) {
+              herbMult += 0.28 * Math.min(2.0, spec.extraction_speed_multiplier);
+            }
+          }
+          // 合理多选组合奖励
+          if (activeHerbs >= 2) herbMult += 0.12;
+
+          if (bState.aroma_generation_rate > 0) {
+            state.aromaScore = clamp(state.aromaScore + bState.aroma_generation_rate * herbMult * 2.5 * dt, 0, 100);
+          }
+          if (bState.stage === 'beurre_noisette_golden' && !state.butterGoldenNotified) {
+            state.butterGoldenNotified = true;
+            events.butterGolden = true;
+          }
+        } else {
+          qTop = qTopAir;
+        }
+
+        // 即使未淋油，若在温油池或肉顶投放了香料，也以较缓速率静态释香
+        if (state.aromaticsAdded && (!state.butterAdded || state.bastingActiveTimer <= 0)) {
+          for (var si = 0; si < aromKeys.length; si++) {
+            var sk = aromKeys[si];
+            if (!state.aromatics[sk]) continue;
+            var sSpec = state.aromaticSpecs[sk];
+            if (aromEffTemp >= sSpec.optimal_extraction_temp_c.min && aromEffTemp <= sSpec.optimal_extraction_temp_c.max) {
+              state.aromaScore = clamp(state.aromaScore + 0.35 * Math.min(2.0, sSpec.extraction_speed_multiplier) * dt, 0, 100);
+            }
+          }
+        }
+
+        if (state.butterAdded) {
+          var bNow = getButterThermalState(state.panTemp);
+          if (bNow.burn_rate > 0.05) {
+            state.butterBurnScore = clamp(state.butterBurnScore + bNow.burn_rate * 4.2 * dt, 0, 100);
+          }
+          if (state.panTemp >= 100 && state.panTemp <= 122 && (state.searTime - state.butterTime) < 12) {
+            powerBasteFromPan += 90.0;
+          }
+        }
+
+        // 独立监控三种香料各自的焦苦阈值与迷迭香过萃上限
+        if (state.aromaticsAdded) {
+          for (var bi = 0; bi < aromKeys.length; bi++) {
+            var bk = aromKeys[bi];
+            if (!state.aromatics[bk]) continue;
+            var bSpec = state.aromaticSpecs[bk];
+            if (aromEffTemp > bSpec.burn_threshold_temp_c) {
+              state.aromaticHotSec[bk] += dt;
+              if (state.aromaticHotSec[bk] > bSpec.burn_exposure_limit_s * 0.25) {
+                state.aromaticBurnScore = clamp(state.aromaticBurnScore + 3.0 * dt, 0, 100);
+                if (!state.aromaticBurnNotified) {
+                  state.aromaticBurnNotified = true;
+                  events.aromaticBurning = true;
+                }
+              }
+            }
+            if (bk === 'rosemary' && bSpec.over_extraction_limit_s && aromEffTemp >= bSpec.optimal_extraction_temp_c.min) {
+              state.rosemaryExtractSec += dt;
+              if (state.rosemaryExtractSec > bSpec.over_extraction_limit_s) {
+                state.aromaticBurnScore = clamp(state.aromaticBurnScore + 1.2 * dt, 0, 100);
+              }
+            }
+          }
+        }
+
+        // 锅具能量守恒：连续 0–2100W 燃气功率
+        var pStove = state.stovePowerW;
+        var hPanEff = pStove < 40 ? 25.0 : panAirH;
+        var qPanLoss = hPanEff * (state.panTemp - T_AMB) + radFlux(state.panTemp, T_AMB, panEmissivity);
+        var pPanLoss = qPanLoss * panEnvArea;
+        var dTPan = (pStove - pPanLoss - powerPanToSteak - powerBasteFromPan) * dt / state.panHeatCap;
+        state.panTemp = clamp(state.panTemp + dTPan, T_AMB, 330.0);
+
+        var prevSmoke = state.oilSmoking;
+        var activeSmokePt = state.butterAdded
+          ? state.butterData.smoke_point_c.default
+          : (state.oil ? state.oil.smoke_point_c.default : 265.0);
+        state.oilSmoking = state.panTemp > activeSmokePt;
+        if (state.oilSmoking) {
+          state.oilSmokePenalty = clamp(state.oilSmokePenalty + (state.panTemp - activeSmokePt) * 0.08 * dt, 0, 35);
+          if (!prevSmoke) events.oilSmokingStart = true;
+        }
+        state.coatingOverheat = state.pan.id === 'non_stick' && state.panTemp > state.pan.max_safe_temp_c;
+
+        if (prevPan > 145.0 && state.panTemp <= 145.0 && !state.butterAdded) {
+          events.panHitButterWindow = true;
+        }
+        if (prevPan < 158.0 && state.panTemp >= 158.0 && (state.butterAdded || state.aromaticsAdded)) {
+          events.panButterOverheat = true;
+        }
+      } else {
+        state.restTime += dt;
+        var restAw = 0.99;
+        qBot = H_AIR * (T_AMB - state.T[0])
+          - radFlux(state.T[0], T_AMB, EMISSIVITY_MEAT)
+          - evapCoolFlux(state.T[0], restAw);
+        qTop = H_AIR * (T_AMB - state.T[N_LAYERS - 1])
+          - radFlux(state.T[N_LAYERS - 1], T_AMB, EMISSIVITY_MEAT)
+          - evapCoolFlux(state.T[N_LAYERS - 1], restAw);
+      }
+
+      var nextT = new Float64Array(N_LAYERS);
+      var sideRatio = (state.perimM * curDx) / state.areaM2;
+      var tCavity = T_AMB + (state.panTemp - T_AMB) * 0.60;
+
+      for (var k = 0; k < N_LAYERS; k++) {
+        var qIn = 0;
+        var qOut = 0;
+        if (k === 0) {
+          qIn = qBot;
+        } else {
+          var kLeft = (2.0 * kArr[k - 1] * kArr[k]) / (kArr[k - 1] + kArr[k]);
+          qIn = kLeft * (state.T[k - 1] - state.T[k]) / curDx;
+        }
+        if (k === N_LAYERS - 1) {
+          qOut = -qTop;
+        } else {
+          var kRight = (2.0 * kArr[k] * kArr[k + 1]) / (kArr[k] + kArr[k + 1]);
+          qOut = kRight * (state.T[k] - state.T[k + 1]) / curDx;
+        }
+
+        var qSide = 0;
+        if (state.mode === 'sear') {
+          qSide = (18.0 * (tCavity - state.T[k]) + radFlux(tCavity, state.T[k], 0.45)) * sideRatio;
+        } else {
+          qSide = (H_AIR * (T_AMB - state.T[k])
+            - radFlux(state.T[k], T_AMB, EMISSIVITY_MEAT)
+            - evapCoolFlux(state.T[k], 0.99)) * sideRatio;
+        }
+
+        var cArea = capArr[k] * curDx;
+        var dEArea = (qIn - qOut + qSide) * dt;
+        var tCand = state.T[k] + dEArea / cArea;
+
+        if (tCand >= tc.boiling_point_clamp_c && state.W[k] > 0) {
+          var excessE = (tCand - tc.boiling_point_clamp_c) * cArea;
+          var evapMassArea = excessE / L_VAP;
+          var availMassArea = state.W[k] * curDx;
+          if (evapMassArea <= availMassArea) {
+            state.W[k] = Math.max(0, (availMassArea - evapMassArea) / curDx);
+            tCand = tc.boiling_point_clamp_c;
+          } else {
+            var leftoverE = excessE - availMassArea * L_VAP;
+            state.W[k] = 0;
+            tCand = tc.boiling_point_clamp_c + leftoverE / cArea;
+          }
+        }
+
+        nextT[k] = tCand;
+      }
+
+      var bottomPhysIdx = state.sideFlippedParity;
+      var prevBotT = state.T[0];
+      for (var m = 0; m < N_LAYERS; m++) {
+        state.T[m] = nextT[m];
+        if (nextT[m] > state.maxT[m]) state.maxT[m] = nextT[m];
+        if (nextT[m] >= state.fatMeltC) {
+          var meltRate = clamp((nextT[m] - state.fatMeltC) / 14.0, 0.08, 1.5) * 0.032;
+          state.fatMelted[m] = clamp(state.fatMelted[m] + meltRate * dt, 0, 1);
+        }
+      }
+
+      if (state.mode === 'sear') {
+        var botT = state.T[0];
+        if (prevBotT <= tc.boiling_point_clamp_c + 0.5 && botT > tc.boiling_point_clamp_c + 0.5) {
+          if (state.surfaceBroke100Time[bottomPhysIdx] === null) {
+            state.surfaceBroke100Time[bottomPhysIdx] = state.searTime;
+            events.broke100 = true;
+          }
+        }
+
+        if (botT >= tc.maillard_onset_c) {
+          if (!state.maillardTriggered) {
+            state.maillardTriggered = true;
+            events.maillardOnset = true;
+          }
+          var mRate;
+          if (botT < tc.maillard_rapid_range_c.min) {
+            mRate = 0.55 + 1.15 * ((botT - tc.maillard_onset_c) / (tc.maillard_rapid_range_c.min - tc.maillard_onset_c));
+          } else if (botT <= tc.maillard_rapid_range_c.max) {
+            mRate = 2.15;
+          } else {
+            mRate = 2.35;
+          }
+          state.crust[0] = clamp(state.crust[0] + mRate * state.surfaceState.crust_modifier * dt, 0, 100);
+        }
+
+        if (botT > tc.pyrolysis_charring_onset_c) {
+          state.charAmt[0] = clamp(state.charAmt[0] + (botT - tc.pyrolysis_charring_onset_c) * 0.22 * dt, 0, 100);
+        } else if (state.crust[0] > 97.0 && botT > 195.0) {
+          state.charAmt[0] = clamp(state.charAmt[0] + (botT - 195.0) * 0.04 * dt, 0, 100);
+        }
+      } else {
+        var cNow = getCoreTemp();
+        if (cNow > state.peakCoreTemp + 0.002) {
+          state.peakCoreTemp = cNow;
+          state.restDownTicks = 0;
+        } else if (state.restTime >= 25.0) {
+          state.restDownTicks++;
+          if (!state.restPeakReached && (cNow <= state.peakCoreTemp - 0.04 || state.restDownTicks >= 12)) {
+            state.restPeakReached = true;
+            events.restPeakReached = true;
+          }
+        }
+      }
+
+      return events;
+    }
+
+    function getGrayBandMm() {
+      var thr = tc.gray_band_threshold_c;
+      var count = 0;
+      for (var i = 0; i < N_LAYERS; i++) {
+        var isCrustSkin = (i === 0 || i === N_LAYERS - 1) && state.maxT[i] >= 130.0;
+        if (!isCrustSkin && state.maxT[i] > thr) count++;
+      }
+      return (count * state.thicknessMm / N_LAYERS) * 0.5;
+    }
+
+    function getDonenessInfo(coreC) {
+      var levels = kb.doneness_windows.levels;
+      if (coreC < 48.0) {
+        return { id: 'blue_rare', name_zh: '近生', color_hex: '#7A1C24' };
+      }
+      for (var i = 0; i < levels.length; i++) {
+        var lv = levels[i];
+        var nextMin = i + 1 < levels.length ? levels[i + 1].final_core_temp_c.min : 999;
+        var upper = (lv.final_core_temp_c.max + nextMin) * 0.5;
+        if (coreC <= upper || i === levels.length - 1) {
+          return lv;
+        }
+      }
+      return levels[levels.length - 1];
+    }
+
+    function getGradeStamp(total) {
+      if (total >= 95) return 'S';
+      if (total >= 90) return 'A+';
+      if (total >= 85) return 'A';
+      if (total >= 78) return 'B+';
+      if (total >= 70) return 'B';
+      if (total >= 55) return 'C';
+      if (total >= 35) return 'D';
+      return 'D-';
+    }
+
+    function pickRoast(total, coreMax, grayMm, sGray, avgChar, butterBurn, aromBurn) {
+      if (coreMax < 40.0) {
+        return '这牛排再晚点送医，就要自己跑回草原了';
+      }
+      if (coreMax > 72.0 || avgChar > 35.0) {
+        return '恭喜成功炼成一块耐嚼的优质活性炭';
+      }
+      if (butterBurn > 30.0 || aromBurn > 25.0) {
+        return '锅温拉满炼焦蒜，苦得米其林主厨连夜辞职';
+      }
+      if (total >= 90) {
+        return '刀落粉心、灰边如纸，后厨主厨的位置让给你';
+      }
+      if (grayMm > 5.0 && sGray < 82) {
+        return '外层橡胶鞋底，中间勉强还能抢救一下';
+      }
+      if (total >= 78) {
+        return '火候相当老道，离封神只差临门一勺油';
+      }
+      if (total >= 55) {
+        return '能吃但不够惊艳，下次勤翻面少发呆';
+      }
+      return '牛要是知道自己最后煎成这样，估计会气活';
+    }
+
+    function evaluateResult(slicedEarly) {
+      var coreMax = (state.layerPeakTemp[9] + state.layerPeakTemp[10]) * 0.5;
+      var targetCore = state.cut.recommended_core_temp_c.ideal;
+      var grayMm = getGrayBandMm();
+      var avgCrust = (state.crust[0] + state.crust[1]) * 0.5;
+      var avgChar = (state.charAmt[0] + state.charAmt[1]) * 0.5;
+
+      // 六维独立评分：熟度、焦壳、灰边、融脂、香气、汁水（与视觉切面共用同一套峰值温与焦壳积分）
+      var diffCore = Math.abs(coreMax - targetCore);
+      var sDoneness = Math.round(clamp(100 - diffCore * 8.5, 5, 100));
+
+      var crustBase = avgCrust >= 65 ? 100 : (avgCrust / 65.0) * 100;
+      var sCrust = Math.round(clamp(crustBase - avgChar * 1.25 - state.oilSmokePenalty * 0.8, 5, 100));
+
+      var idealGray = Math.max(2.6, state.thicknessMm * 0.165);
+      var sGray = Math.round(clamp(100 - Math.max(0, grayMm - idealGray) * 14.0, 5, 100));
+
+      var meltSum = 0;
+      for (var i = 2; i < N_LAYERS - 2; i++) meltSum += state.fatMelted[i];
+      var meltRatio = meltSum / (N_LAYERS - 4);
+      var sFat = Math.round(clamp(25 + meltRatio * 75, 10, 100));
+
+      var sAroma;
+      if (!state.grade.butter_basting_recommended && !state.butterAdded) {
+        var herbBonus = state.aromaticsAdded ? Math.min(8, state.aromaScore * 0.25) : 0;
+        sAroma = Math.round(clamp(88 + herbBonus - state.oilSmokePenalty * 0.8 - state.aromaticBurnScore * 0.85, 20, 98));
+      } else {
+        sAroma = Math.round(clamp(20 + state.aromaScore * 0.8 - state.butterBurnScore * 0.9 - state.aromaticBurnScore * 0.85, 5, 100));
+      }
+
+      var over68 = 0;
+      for (var j = 1; j < N_LAYERS - 1; j++) {
+        if (state.layerPeakTemp[j] > tc.severe_moisture_squeeze_c) over68++;
+      }
+      var squeezePen = Math.max(0, (over68 / (N_LAYERS - 2)) - 0.25) * 65.0;
+      var earlyPen = slicedEarly ? 28.0 : 0.0;
+      var dryBonus = state.surfaceState.water_retention_bonus_pct || 0;
+      var sJuice = Math.round(clamp(100 - squeezePen - earlyPen + dryBonus - (state.coatingOverheat ? 10 : 0), 10, 100));
+
+      var total = Math.round(
+        sDoneness * 0.26 +
+        sCrust * 0.18 +
+        sGray * 0.14 +
+        sFat * 0.14 +
+        sAroma * 0.14 +
+        sJuice * 0.14
+      );
+      var doneness = getDonenessInfo(coreMax);
+      var centerColorRgb = donenessColorFromPeakTemp(kb, coreMax);
+      var stamp = getGradeStamp(total);
+      var roast = pickRoast(total, coreMax, grayMm, sGray, avgChar, state.butterBurnScore, state.aromaticBurnScore);
+
+      return {
+        total: total,
+        stamp: stamp,
+        roast: roast,
+        doneness: doneness,
+        centerColorRgb: centerColorRgb,
+        coreMax: coreMax,
+        targetCore: targetCore,
+        grayMm: grayMm,
+        carryoverC: Math.max(0, state.peakCoreTemp - state.pullCoreTemp),
+        avgCrust: avgCrust,
+        avgChar: avgChar,
+        dims: [
+          { label: '熟度', score: sDoneness },
+          { label: '焦壳', score: sCrust },
+          { label: '灰边', score: sGray },
+          { label: '融脂', score: sFat },
+          { label: '香气', score: sAroma },
+          { label: '汁水', score: sJuice }
+        ]
+      };
+    }
+
+    return {
+      state: state,
+      getCoreTemp: getCoreTemp,
+      getGrayBandMm: getGrayBandMm,
+      getCurrentFourier: getCurrentFourier,
+      getButterThermalState: getButterThermalState,
+      getDonenessInfo: getDonenessInfo,
+      flip: flip,
+      setStoveLevel: setStoveLevel,
+      setStovePowerW: setStovePowerW,
+      addButter: addButter,
+      toggleAromatic: toggleAromatic,
+      setAromatic: setAromatic,
+      addAromatics: addAromatics,
+      toggleAromaticsPlacement: toggleAromaticsPlacement,
+      triggerBaste: triggerBaste,
+      startRest: startRest,
+      step: step,
+      evaluateResult: evaluateResult
+    };
+  }
+
+  return {
+    N_LAYERS: N_LAYERS,
+    FIXED_DT: FIXED_DT,
+    MAX_STOVE_W: MAX_STOVE_W,
+    STOVE_POWERS_W: STOVE_POWERS_W,
+    STOVE_NAMES_ZH: STOVE_NAMES_ZH,
+    hexToRgb: hexToRgb,
+    donenessColorFromPeakTemp: donenessColorFromPeakTemp,
+    crustColorFromState: crustColorFromState,
+    createSimulation: createSimulation
+  };
+});
+    return module.exports;
+  })();
+  /* __EMBED_PHYSICS_END__ */
+
+  var KB = EMBEDDED_KB;
+  var SI = SteakSIPhysics;
+  var TITLE = '完美五分熟';
+  var TAU = Math.PI * 2;
+  var FIXED_SIM_DT = SI.FIXED_DT; // 0.1 s (10 Hz)
+  var SEAR_FAST_SCALE = 4;
+  var REST_FAST_SCALE = 15;
+
+  /* =========================================================================
+   * 1. 方案 D（现代极简触觉风）色板与字体
+   * ========================================================================= */
+  var PAL = {
+    bg: '#F6F4EF',         // 温润哑光米白/陶土白
+    zone: '#ECE8DF',       // 极淡暖灰无边框功能区
+    zoneDeep: '#E2DDD3',   // 雷达网格线/旋钮刻度
+    zoneLip: '#D3CCC0',    // 浅灰实体键底影
+    ink: '#2B2A29',        // 深炭灰主文
+    inkSoft: '#524F4A',    // 中炭灰
+    inkMuted: '#7A7772',   // 暖石灰副文
+    accent: '#C85A32',     // 哑光赤陶橙核心主键
+    accentLip: '#993E1E',  // 4px 硬底阴影
+    sage: '#5B7357',       // 哑光鼠尾草绿
+    sageLip: '#3F523C',
+    butter: '#D8A23E',     // 哑光暖黄油色
+    butterLip: '#A67824',
+    stamp: '#B83B2A',      // 哑光朱红印章
+    paper: '#FCFBF7',      // 厨房纸暖白
+    rack: '#B9B1A5',       // 醒肉网架
+    wood: '#7B4F32',       // 牛排刀胡桃木柄
+    woodDark: '#5A361F',
+    steel: '#CFCBC4',      // 不锈钢夹/刀刃
+    steelHi: '#F3F1EC'
+  };
+
+  var FONT_FAMILY = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * clamp(t, 0, 1);
+  }
+
+  function lerpRgb(c1, c2, t) {
+    t = clamp(t, 0, 1);
+    return [
+      Math.round(c1[0] + (c2[0] - c1[0]) * t),
+      Math.round(c1[1] + (c2[1] - c1[1]) * t),
+      Math.round(c1[2] + (c2[2] - c1[2]) * t)
+    ];
+  }
+
+  function rgbStr(c, a) {
+    if (a === undefined) return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+  }
+
+  function seededRand(seed) {
+    var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function findById(list, id) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return list[0];
+  }
+
+  /* =========================================================================
+   * 2. 选材页（01）严格精简配置（底层一律通过 id 关联 v3 知识库）
+   * ========================================================================= */
+  var CUT_LIST = [
+    { id: 'filet_mignon', label: '菲力' },
+    { id: 'ribeye', label: '眼肉' },
+    { id: 'striploin', label: '西冷' },
+    { id: 'flat_iron', label: '板腱' }
+  ].map(function (item) {
+    return { id: item.id, label: item.label, data: findById(KB.cuts, item.id) };
+  });
+
+  var GRADE_LIST = [
+    { id: 'aus_m3', label: '澳洲M3级' },
+    { id: 'aus_m6', label: '澳洲M6级' },
+    { id: 'aus_m9', label: '澳洲M9级' }
+  ].map(function (item) {
+    return { id: item.id, label: item.label, data: findById(KB.marbling_grades.normalized_tiers, item.id) };
+  });
+
+  var THICK_LIST = [
+    { mm: 20, label: '20毫米' },
+    { mm: 30, label: '30毫米' },
+    { mm: 40, label: '40毫米' }
+  ];
+
+  var PAN_LIST = [
+    { id: 'cast_iron', label: '铸铁锅' },
+    { id: 'non_stick', label: '不粘锅' },
+    { id: 'tri_ply_stainless', label: '不锈钢锅' }
+  ].map(function (item) {
+    return { id: item.id, label: item.label, data: findById(KB.cookware_profiles, item.id) };
+  });
+
+  var OIL_LIST = [
+    { id: 'canola_oil', label: '菜籽油', data: findById(KB.cooking_fats_and_oils, 'canola_oil') },
+    { id: 'extra_virgin_olive_oil', label: '橄榄油', data: findById(KB.cooking_fats_and_oils, 'extra_virgin_olive_oil') },
+    { id: 'none', label: '无油干煎', data: null }
+  ];
+
+  var AROMATIC_UI = [
+    { key: 'garlic', label: '拍蒜' },
+    { key: 'thyme', label: '百里香' },
+    { key: 'rosemary', label: '迷迭香' }
+  ];
+
+  /* =========================================================================
+   * 3. Canvas 适配与微信右上角胶囊安全区
+   * ========================================================================= */
+  var isWechat = typeof wx !== 'undefined' && typeof wx.getSystemInfoSync === 'function';
+  if (isWechat && typeof wx.setInnerAudioOption === 'function') {
+    try { wx.setInnerAudioOption({ obeyMuteSwitch: false }); } catch (_e) { /* ignore */ }
+  }
+
+  function triggerHaptic() {
+    if (isWechat && typeof wx.vibrateShort === 'function') {
+      try { wx.vibrateShort({ type: 'light' }); } catch (_e) { /* ignore */ }
+    } else if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(16); } catch (_e) { /* ignore */ }
+    }
+  }
+
+  var canvas = document.getElementById('game') || document.querySelector('canvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    document.body.style.margin = '0';
+    document.body.style.background = PAL.bg;
+    document.body.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
+    document.body.appendChild(canvas);
+  }
+  var ctx = canvas.getContext('2d');
+
+  var world = { w: 720, h: 1280 };
+  var dpr = 1;
+  var fitScale = 1;
+  var ox = 0;
+  var oy = 0;
+  var safeTopY = 176;
+  var safeBottomY = 1244;
+  var paperTexCache = null;
+
+  function buildPaperTexture() {
+    var off = document.createElement('canvas');
+    off.width = 720;
+    off.height = 1600;
+    var g = off.getContext('2d');
+    g.fillStyle = PAL.bg;
+    g.fillRect(0, 0, off.width, off.height);
+    for (var i = 0; i < 2400; i++) {
+      var x = seededRand(i * 3 + 1) * off.width;
+      var y = seededRand(i * 3 + 2) * off.height;
+      var r = 0.6 + seededRand(i * 3 + 3) * 1.1;
+      g.fillStyle = i % 2 === 0 ? 'rgba(130,118,98,0.028)' : 'rgba(255,255,255,0.045)';
+      g.fillRect(x, y, r, r);
+    }
+    paperTexCache = off;
+  }
+
+  function resize() {
+    var vw = window.innerWidth || 390;
+    var vh = window.innerHeight || 844;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    canvas.style.width = vw + 'px';
+    canvas.style.height = vh + 'px';
+
+    fitScale = vw / 720;
+    world.w = 720;
+    world.h = Math.max(1220, Math.round(vh / fitScale));
+    if (vh / vw < 1.55) {
+      fitScale = vh / 1280;
+      world.w = 720;
+      world.h = 1280;
+      ox = Math.round((vw - world.w * fitScale) * 0.5);
+      oy = 0;
+    } else {
+      ox = 0;
+      oy = 0;
+    }
+
+    var capsuleBottomCss = 92;
+    if (isWechat && typeof wx.getMenuButtonBoundingClientRect === 'function') {
+      try {
+        var rect = wx.getMenuButtonBoundingClientRect();
+        if (rect && rect.bottom) capsuleBottomCss = Math.max(capsuleBottomCss, rect.bottom + 10);
+      } catch (_e) { /* ignore */ }
+    } else if (vw > vh) {
+      capsuleBottomCss = 28;
+    }
+    safeTopY = Math.max(54, Math.round(capsuleBottomCss / fitScale) + 8);
+    safeBottomY = world.h - 32;
+  }
+
+  window.addEventListener('resize', resize);
+  buildPaperTexture();
+  resize();
+
+  /* =========================================================================
+   * 4. WebAudio 程序化 PCM 音效（按真实墙钟驱动，快进音调不变形）
+   * ========================================================================= */
+  var audioCtx = null;
+  var muted = false;
+  var noiseBuf = null;
+  var sizzleNode = null;
+  var sizzleGain = null;
+  var sizzleFilter = null;
+  var boilNode = null;
+  var boilGain = null;
+
+  function ensureAudio() {
+    if (muted) return;
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        audioCtx = new AC();
+        var sr = audioCtx.sampleRate;
+        noiseBuf = audioCtx.createBuffer(1, sr * 2, sr);
+        var data = noiseBuf.getChannelData(0);
+        for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      } catch (_e) { return; }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (_e) { /* ignore */ }
+    }
+  }
+
+  function startCookLoops() {
+    if (!audioCtx || !noiseBuf || sizzleNode) return;
+    try {
+      sizzleNode = audioCtx.createBufferSource();
+      sizzleNode.buffer = noiseBuf;
+      sizzleNode.loop = true;
+      sizzleFilter = audioCtx.createBiquadFilter();
+      sizzleFilter.type = 'bandpass';
+      sizzleFilter.frequency.value = 3400;
+      sizzleFilter.Q.value = 0.85;
+      sizzleGain = audioCtx.createGain();
+      sizzleGain.gain.value = 0;
+      sizzleNode.connect(sizzleFilter);
+      sizzleFilter.connect(sizzleGain);
+      sizzleGain.connect(audioCtx.destination);
+      sizzleNode.start();
+
+      boilNode = audioCtx.createBufferSource();
+      boilNode.buffer = noiseBuf;
+      boilNode.loop = true;
+      var lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 540;
+      boilGain = audioCtx.createGain();
+      boilGain.gain.value = 0;
+      boilNode.connect(lp);
+      lp.connect(boilGain);
+      boilGain.connect(audioCtx.destination);
+      boilNode.start();
+    } catch (_e) { /* ignore */ }
+  }
+
+  function silenceCookLoops() {
+    if (!audioCtx) return;
+    var now = audioCtx.currentTime;
+    if (sizzleGain) sizzleGain.gain.setTargetAtTime(0, now, 0.08);
+    if (boilGain) boilGain.gain.setTargetAtTime(0, now, 0.08);
+  }
+
+  function updateCookAudio() {
+    if (muted || !audioCtx || phase !== 'playing' || subPhase !== 'sear' || !sim) {
+      silenceCookLoops();
+      return;
+    }
+    startCookLoops();
+    if (!sizzleGain || !boilGain) return;
+    var now = audioCtx.currentTime;
+    var st = sim.state;
+    var botT = st.T[0];
+    var wetFrac = st.WInit[0] > 1e-9 ? clamp(st.W[0] / st.WInit[0], 0, 1) : 0;
+    var isBoiling = botT >= 96 && wetFrac > 0.05;
+    var boilVol = isBoiling ? 0.085 : 0;
+    var sizzVol = botT >= 115 ? clamp((botT - 115) / 80, 0.02, 0.10) : 0;
+    if (st.butterAdded && st.panTemp >= 100 && st.panTemp <= 155) {
+      sizzVol += 0.032;
+      if (sizzleFilter) sizzleFilter.frequency.setTargetAtTime(2400, now, 0.12);
+    } else if (sizzleFilter) {
+      sizzleFilter.frequency.setTargetAtTime(botT >= 140 ? 4200 : 2800, now, 0.12);
+    }
+    boilGain.gain.setTargetAtTime(boilVol, now, 0.08);
+    sizzleGain.gain.setTargetAtTime(sizzVol, now, 0.08);
+  }
+
+  function playSfx(kind) {
+    if (muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    var now = audioCtx.currentTime;
+    try {
+      if (kind === 'tap' || kind === 'switch' || kind === 'knob') {
+        var o = audioCtx.createOscillator();
+        var g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(kind === 'knob' ? 520 : (kind === 'switch' ? 420 : 320), now);
+        o.frequency.exponentialRampToValueAtTime(kind === 'knob' ? 240 : 160, now + 0.045);
+        g.gain.setValueAtTime(kind === 'knob' ? 0.055 : 0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now); o.stop(now + 0.055);
+      } else if (kind === 'wipe' || kind === 'slice' || kind === 'sizzleBurst') {
+        if (!noiseBuf) return;
+        var src = audioCtx.createBufferSource();
+        src.buffer = noiseBuf;
+        var f = audioCtx.createBiquadFilter();
+        f.type = 'bandpass';
+        var startF = kind === 'slice' ? 3200 : (kind === 'sizzleBurst' ? 4200 : 1400);
+        var endF = kind === 'slice' ? 1100 : (kind === 'sizzleBurst' ? 2200 : 600);
+        var dur = kind === 'sizzleBurst' ? 0.28 : 0.18;
+        f.frequency.setValueAtTime(startF, now);
+        f.frequency.exponentialRampToValueAtTime(endF, now + dur);
+        var gn = audioCtx.createGain();
+        gn.gain.setValueAtTime(kind === 'slice' ? 0.15 : (kind === 'sizzleBurst' ? 0.14 : 0.09), now);
+        gn.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.02);
+        src.connect(f); f.connect(gn); gn.connect(audioCtx.destination);
+        src.start(now); src.stop(now + dur + 0.03);
+      } else if (kind === 'flip' || kind === 'drop') {
+        var o2 = audioCtx.createOscillator();
+        var g2 = audioCtx.createGain();
+        o2.type = 'sine';
+        o2.frequency.setValueAtTime(kind === 'drop' ? 190 : 145, now);
+        o2.frequency.exponentialRampToValueAtTime(58, now + 0.11);
+        g2.gain.setValueAtTime(0.15, now);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        o2.connect(g2); g2.connect(audioCtx.destination);
+        o2.start(now); o2.stop(now + 0.13);
+      } else if (kind === 'chime') {
+        var o3 = audioCtx.createOscillator();
+        var g3 = audioCtx.createGain();
+        o3.type = 'sine';
+        o3.frequency.setValueAtTime(660, now);
+        o3.frequency.setValueAtTime(880, now + 0.07);
+        g3.gain.setValueAtTime(0.07, now);
+        g3.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        o3.connect(g3); g3.connect(audioCtx.destination);
+        o3.start(now); o3.stop(now + 0.25);
+      }
+    } catch (_e) { /* ignore */ }
+  }
+
+  /* =========================================================================
+   * 5. 游戏全局状态、燃气旋钮角度与动效状态机
+   * ========================================================================= */
+  var phase = 'title';    // 'title' | 'playing' | 'won' | 'lost'
+  var subPhase = 'prep';  // 'prep' | 'sear' | 'rest' | 'slice'
+  var score = 0;
+  var hearts = 3;
+  var fps = 60;
+
+  // 选材配置索引（默认：眼肉、澳洲M3级、30毫米、铸铁锅、菜籽油）
+  var cutIdx = 1;
+  var gradeIdx = 0;
+  var thickIdx = 1;
+  var panIdx = 0;
+  var oilIdx = 0;
+
+  // 备料开关状态
+  var thermalMirrorOn = false;
+  var overnightDryOn = false;
+  var prepWipedCount = 0;
+  var wipeAnim = 0;
+  var prepDroplets = [];
+
+  // 物理实例与步进累加器
+  var sim = null;
+  var resultReport = null;
+  var physAccum = 0;
+  var manualFastMode = false;
+  var holdFastActive = false;
+  var autoBrakeHitThisStep = false;
+  var nearPullNotified = false;
+  var restTargetSec = 300;
+
+  // 煎制页：香料浮层、动态香料落点、燃气旋钮（阻尼角度映射 0–2100W）、牛排夹翻面动效
+  var herbsMenuOpen = false;
+  var aromaticDrops = {};
+  var aromaticDropSeq = 0;
+  var KNOB_MIN_DEG = -135;
+  var KNOB_MAX_DEG = 135;
+  var knobTargetDeg = 67.5;
+  var knobDisplayDeg = 67.5;
+  var knobCenter = { x: 246, y: 1090, r: 54 };
+  var lastKnobDetent = 3;
+  var knobDragKind = 'slide'; // 'slide' (左右滑) | 'ring' (圆周拖)
+  var knobDragStartDeg = 67.5;
+
+  function formatClock(sec) {
+    var total = Math.max(0, Math.floor(sec || 0));
+    var mm = Math.floor(total / 60);
+    var ss = total % 60;
+    return (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+
+  // 等宽数字绘制（冒号居中对称），避免计时器每秒跳动抖动
+  function drawTabularClock(x, y, text, fontSize, color) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.font = '900 ' + fontSize + 'px ' + FONT_FAMILY;
+    var step = fontSize * 0.58;
+    var curX = x;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      var w = ch === ':' ? step * 0.54 : step;
+      ctx.fillText(ch, curX + w * 0.5, y);
+      curX += w;
+    }
+    ctx.restore();
+  }
+
+  // 根据香料 ID 与投放序号分配动态偏移与自然倾角（避免重叠钉死在固定点）
+  function assignAromaticDrop(key) {
+    aromaticDropSeq++;
+    var seq = aromaticDropSeq;
+    var idSeed = key === 'garlic' ? 17 : (key === 'thyme' ? 43 : 79);
+    var r1 = seededRand(idSeed * 13 + seq * 7 + 1);
+    var r2 = seededRand(idSeed * 13 + seq * 7 + 2);
+    var r3 = seededRand(idSeed * 13 + seq * 7 + 3);
+    // 预设 6 个错落落点锚位（覆盖牛排顶部不同象限与锅侧热油区），叠加细微自然偏移
+    var anchors = [
+      { x: -34, y: -22, ang: -0.32, onSide: false },
+      { x: 28, y: -16, ang: 0.42, onSide: false },
+      { x: -16, y: 24, ang: -0.58, onSide: false },
+      { x: 56, y: 48, ang: 0.25, onSide: true },
+      { x: -64, y: 54, ang: -0.45, onSide: true },
+      { x: 6, y: -32, ang: 0.18, onSide: false }
+    ];
+    var baseIdx = (key === 'garlic' ? 0 : (key === 'thyme' ? 1 : 2));
+    var slot = anchors[(baseIdx + seq - 1) % anchors.length];
+    aromaticDrops[key] = {
+      xOff: slot.x + (r1 - 0.5) * 26,
+      yOff: slot.y + (r2 - 0.5) * 18,
+      angle: slot.ang + (r3 - 0.5) * 0.65,
+      order: seq,
+      dropAtMs: performance.now(),
+      onSide: slot.onSide
+    };
+  }
+
+  var tongsFlip = {
+    active: false,
+    progress: 0,      // 0 -> 1 (0.64s 总时长)
+    dirX: 0,
+    dirY: -1,
+    swapped: false,
+    landed: false
+  };
+  var panShake = 0;
+  var basteSpoon = { active: false, phase: 0, timer: 0 };
+
+  // 切开页：逆纹切割与木柄牛排刀跟随状态
+  var sliced = false;
+  var sliceProgress = 0;
+  var sliceTrail = [];
+  var knifeState = { active: false, x: 360, y: 520, angle: -0.35, autoAnim: false, autoT: 0 };
+
+  var particles = [];
+  var popups = [];
+  var particleTimer = 0;
+
+  var hitRegions = [];
+  var pressedId = null;
+  var speedBtnDownAt = 0;
+  var speedBtnHolding = false;
+  var speedBtnUsedHold = false;
+  var dragMode = null; // null | 'prep_wipe' | 'steak_sear' | 'knob' | 'slice'
+  var dragStart = { x: 0, y: 0, moved: false };
+
+  function curCut() { return CUT_LIST[cutIdx]; }
+  function curGrade() { return GRADE_LIST[gradeIdx]; }
+  function curThick() { return THICK_LIST[thickIdx]; }
+  function curPan() { return PAN_LIST[panIdx]; }
+  function curOil() { return OIL_LIST[oilIdx]; }
+
+  function curSurfaceStateId() {
+    if (overnightDryOn) return 'overnight_air_dry';
+    return prepWipedCount >= 2 ? 'pat_dry' : 'unwiped_wet';
+  }
+
+  function getActiveTimeScale() {
+    if (phase !== 'playing') return 1;
+    var fastOn = manualFastMode || holdFastActive;
+    if (!fastOn) return 1;
+    if (subPhase === 'sear') return SEAR_FAST_SCALE;
+    if (subPhase === 'rest') return REST_FAST_SCALE;
+    return 1;
+  }
+
+  // 燃气旋钮角度 (-135° .. +135°) 与真实功率 (0W .. 2100W) 双向映射
+  function angleToPowerW(deg) {
+    var d = clamp(deg, KNOB_MIN_DEG, KNOB_MAX_DEG);
+    var t = (d - KNOB_MIN_DEG) / (KNOB_MAX_DEG - KNOB_MIN_DEG); // 0..1 对应 4 段刻度
+    var seg = t * 4;
+    var idx = Math.min(3, Math.floor(seg));
+    var frac = seg - idx;
+    var p0 = SI.STOVE_POWERS_W[idx];
+    var p1 = SI.STOVE_POWERS_W[idx + 1];
+    return p0 + (p1 - p0) * frac;
+  }
+
+  function powerWToAngle(watts) {
+    var w = clamp(watts, 0, SI.MAX_STOVE_W);
+    for (var i = 0; i < 4; i++) {
+      var p0 = SI.STOVE_POWERS_W[i];
+      var p1 = SI.STOVE_POWERS_W[i + 1];
+      if (w <= p1 || i === 3) {
+        var frac = p1 > p0 ? clamp((w - p0) / (p1 - p0), 0, 1) : 0;
+        var t = (i + frac) / 4;
+        return KNOB_MIN_DEG + t * (KNOB_MAX_DEG - KNOB_MIN_DEG);
+      }
+    }
+    return KNOB_MIN_DEG;
+  }
+
+  function setKnobPowerW(watts, silent) {
+    if (!sim) return;
+    sim.setStovePowerW(watts);
+    knobTargetDeg = powerWToAngle(sim.state.stovePowerW);
+    var det = sim.state.stoveLevel;
+    if (det !== lastKnobDetent) {
+      lastKnobDetent = det;
+      if (!silent) playSfx('knob');
+    }
+  }
+
+  function spawnPopup(text, x, y, color) {
+    for (var i = 0; i < popups.length; i++) {
+      if (popups[i].text === text && popups[i].age < 0.7) return;
+    }
+    popups.push({ text: text, x: x, y: y, age: 0, maxAge: 1.5, color: color || PAL.ink });
+    if (popups.length > 4) popups.shift();
+  }
+
+  function triggerAutoBrake(popupText, color) {
+    if (!manualFastMode && !holdFastActive) return;
+    manualFastMode = false;
+    holdFastActive = false;
+    autoBrakeHitThisStep = true;
+    playSfx('chime');
+    if (popupText) {
+      var py = subPhase === 'rest' ? safeTopY + 250 : safeTopY + 320;
+      spawnPopup(popupText, 350, py, color || PAL.accent);
+    }
+  }
+
+  function initPrepDroplets() {
+    prepDroplets = [];
+    for (var i = 0; i < 16; i++) {
+      var ang = seededRand(i * 7 + 3) * TAU;
+      var rad = 0.16 + seededRand(i * 7 + 5) * 0.68;
+      prepDroplets.push({
+        nx: Math.cos(ang) * rad,
+        ny: Math.sin(ang) * rad,
+        r: 4.5 + seededRand(i * 7 + 9) * 4.8,
+        alive: 1.0
+      });
+    }
+  }
+
+  /* =========================================================================
+   * 6. 流程状态切换与交互动作
+   * ========================================================================= */
+  function startPrep() {
+    ensureAudio();
+    playSfx('tap');
+    phase = 'playing';
+    subPhase = 'prep';
+    prepWipedCount = 0;
+    wipeAnim = 0;
+    manualFastMode = false;
+    holdFastActive = false;
+    herbsMenuOpen = false;
+    sim = null;
+    resultReport = null;
+    particles = [];
+    popups = [];
+    initPrepDroplets();
+    emitPhase();
+  }
+
+  function wipeSteakPrep() {
+    if (overnightDryOn) return;
+    ensureAudio();
+    playSfx('wipe');
+    wipeAnim = 1.0;
+    prepWipedCount = Math.min(3, prepWipedCount + 1);
+    for (var i = 0; i < prepDroplets.length; i++) {
+      prepDroplets[i].alive = prepWipedCount >= 2 ? 0 : (i % 2 === 0 ? 0 : 0.72);
+    }
+  }
+
+  function startSear() {
+    ensureAudio();
+    playSfx('drop');
+    subPhase = 'sear';
+    manualFastMode = false;
+    holdFastActive = false;
+    herbsMenuOpen = false;
+    aromaticDrops = {};
+    aromaticDropSeq = 0;
+    physAccum = 0;
+    nearPullNotified = false;
+    particles = [];
+    popups = [];
+    panShake = 0.6;
+    basteSpoon.active = false;
+    basteSpoon.timer = 0;
+    tongsFlip.active = false;
+    tongsFlip.progress = 0;
+
+    var panData = curPan().data;
+    var oilData = curOil().data;
+    // 起锅初始锅温（确保默认不粘锅或橄榄油不瞬间冒黑烟）
+    var initPan = panData.id === 'non_stick' ? 196 : (oilData && oilData.smoke_point_c.default <= 195 ? 186 : 200);
+    var initLvl = panData.id === 'non_stick' ? 2 : 3;
+    sim = SI.createSimulation(KB, {
+      cutId: curCut().id,
+      gradeId: curGrade().id,
+      panId: curPan().id,
+      oilId: curOil().id,
+      surfaceStateId: curSurfaceStateId(),
+      thicknessMm: curThick().mm,
+      initialPanTempC: initPan,
+      stoveLevel: initLvl
+    });
+    knobTargetDeg = powerWToAngle(sim.state.stovePowerW);
+    knobDisplayDeg = knobTargetDeg;
+    lastKnobDetent = sim.state.stoveLevel;
+    restTargetSec = curThick().mm <= 20 ? 180 : (curThick().mm >= 40 ? 360 : 300);
+  }
+
+  // 启动不锈钢牛排夹 180° 翻面动画（中段 90° 物理翻转，落锅震动 + 滋滋爆音）
+  function startTongsFlip(dx, dy) {
+    if (!sim || subPhase !== 'sear' || tongsFlip.active) return;
+    ensureAudio();
+    playSfx('switch');
+    herbsMenuOpen = false;
+    var len = Math.hypot(dx || 0, dy || -1) || 1;
+    tongsFlip.active = true;
+    tongsFlip.progress = 0.001;
+    tongsFlip.dirX = (dx || 0) / len;
+    tongsFlip.dirY = (dy !== undefined ? dy : -1) / len;
+    tongsFlip.swapped = false;
+    tongsFlip.landed = false;
+  }
+
+  function doButterAction() {
+    if (!sim || subPhase !== 'sear') return;
+    ensureAudio();
+    herbsMenuOpen = false;
+    if (!sim.state.butterAdded) {
+      sim.addButter();
+      playSfx('drop');
+      if (sim.state.panTemp > 160) spawnPopup('黄油过热', 340, safeTopY + 310, PAL.stamp);
+      else if (sim.state.panTemp >= 120 && sim.state.panTemp <= 145) spawnPopup('黄油榛果', 340, safeTopY + 310, PAL.sage);
+    } else {
+      sim.triggerBaste(0.95);
+      basteSpoon.active = true;
+      basteSpoon.timer = 0.85;
+      playSfx('tap');
+    }
+  }
+
+  function startRestPhase() {
+    if (!sim || subPhase !== 'sear') return;
+    ensureAudio();
+    playSfx('drop');
+    silenceCookLoops();
+    sim.startRest();
+    subPhase = 'rest';
+    herbsMenuOpen = false;
+    manualFastMode = false;
+    holdFastActive = false;
+    physAccum = 0;
+    particles = [];
+    popups = [];
+  }
+
+  function enterSlicePhase() {
+    if (!sim || subPhase !== 'rest') return;
+    ensureAudio();
+    playSfx('tap');
+    subPhase = 'slice';
+    manualFastMode = false;
+    holdFastActive = false;
+    sliced = false;
+    sliceProgress = 0;
+    sliceTrail = [];
+    knifeState = { active: false, x: 360, y: 520, angle: -0.35, autoAnim: false, autoT: 0 };
+    popups = [];
+  }
+
+  function getSliceGuideCoords() {
+    var matY = safeTopY + 86;
+    var matH = 620;
+    var cy = matY + matH * 0.5;
+    // 肌纤维走向约 +22°，因此最佳「逆纹」下刀线垂直于纤维（约 -68° 斜切）
+    var cutAng = -1.16;
+    var halfLen = 148;
+    return {
+      cx: 360,
+      cy: cy,
+      ang: cutAng,
+      x1: 360 - Math.cos(cutAng) * halfLen,
+      y1: cy - Math.sin(cutAng) * halfLen,
+      x2: 360 + Math.cos(cutAng) * halfLen,
+      y2: cy + Math.sin(cutAng) * halfLen
+    };
+  }
+
+  function completeSlice() {
+    if (sliced || !sim) return;
+    ensureAudio();
+    playSfx('slice');
+    triggerHaptic();
+    sliced = true;
+    sliceProgress = 0.01;
+    var slicedEarly = !sim.state.restPeakReached && sim.state.restTime < restTargetSec * 0.5;
+    resultReport = sim.evaluateResult(slicedEarly);
+    score = resultReport.total;
+  }
+
+  function triggerAutoKnifeSlice() {
+    if (sliced || knifeState.autoAnim) return;
+    knifeState.autoAnim = true;
+    knifeState.autoT = 0;
+    knifeState.active = true;
+    sliceTrail = [];
+    playSfx('slice');
+  }
+
+  function finishToResult() {
+    phase = score >= 60 ? 'won' : 'lost';
+    subPhase = 'result';
+    sliced = false;
+    sliceProgress = 0;
+    knifeState.active = false;
+    knifeState.autoAnim = false;
+    popups = [];
+    particles = [];
+    silenceCookLoops();
+    emitPhase();
+  }
+
+  function goHome() {
+    playSfx('tap');
+    silenceCookLoops();
+    phase = 'title';
+    subPhase = 'prep';
+    sliced = false;
+    sliceProgress = 0;
+    manualFastMode = false;
+    holdFastActive = false;
+    herbsMenuOpen = false;
+    aromaticDrops = {};
+    aromaticDropSeq = 0;
+    tongsFlip.active = false;
+    knifeState.active = false;
+    knifeState.autoAnim = false;
+    particles = [];
+    popups = [];
+    emitPhase();
+  }
+
+  /* =========================================================================
+   * 7. 物理子步进 + 4 项智能自动刹车 + 就地浮动气泡
+   * ========================================================================= */
+  function stepSimOnce() {
+    if (!sim) return;
+    var ev = sim.step();
+    var st = sim.state;
+    var anchorX = thermalMirrorOn ? 295 : 340;
+    var anchorY = safeTopY + 320;
+
+    if (subPhase === 'sear') {
+      if (ev.broke100) {
+        spawnPopup('表皮干爽', anchorX, anchorY, PAL.sage);
+        triggerAutoBrake('表皮干爽', PAL.sage);
+      }
+      if (ev.maillardOnset) spawnPopup('焦香涌现', anchorX + 34, anchorY - 24, PAL.accent);
+      if (ev.panHitButterWindow) {
+        spawnPopup('可下黄油', anchorX, anchorY - 10, PAL.butterLip);
+        triggerAutoBrake('可下黄油', PAL.butterLip);
+      }
+      if (ev.butterGolden) spawnPopup('黄油榛果', anchorX + 18, anchorY - 28, PAL.butterLip);
+      if (ev.panButterOverheat) {
+        spawnPopup('即将焦苦', anchorX, anchorY - 16, PAL.stamp);
+        triggerAutoBrake('即将焦苦', PAL.stamp);
+      }
+      if (ev.oilSmokingStart) spawnPopup('油烟过热', anchorX - 24, anchorY - 16, PAL.stamp);
+      if (ev.aromaticBurning) spawnPopup('蒜香焦苦', anchorX + 18, anchorY - 20, PAL.stamp);
+
+      var pullEst = st.cut.recommended_core_temp_c.ideal - 5.2;
+      if (!nearPullNotified && sim.getCoreTemp() >= pullEst - 3.0) {
+        nearPullNotified = true;
+        spawnPopup('临近起锅', anchorX, anchorY - 16, PAL.accent);
+        triggerAutoBrake('临近起锅', PAL.accent);
+      }
+    } else if (subPhase === 'rest') {
+      if (ev.restPeakReached) {
+        spawnPopup('余温达峰', 360, safeTopY + 230, PAL.accent);
+        triggerAutoBrake('余温达峰', PAL.accent);
+      }
+    }
+  }
+
+  /* =========================================================================
+   * 8. 粒子与动效更新（按真实墙钟 dt，快进不变形）
+   * ========================================================================= */
+  function emitBurstAtPan(cx, cy) {
+    for (var i = 0; i < 10; i++) {
+      var a = (i / 10) * TAU + Math.random() * 0.4;
+      particles.push({
+        x: cx + Math.cos(a) * 55,
+        y: cy + Math.sin(a) * 35,
+        vx: Math.cos(a) * (45 + Math.random() * 45),
+        vy: Math.sin(a) * (30 + Math.random() * 35) - 25,
+        r: 7 + Math.random() * 8,
+        age: 0, maxAge: 0.7, kind: 'steam'
+      });
+    }
+  }
+
+  function emitParticles() {
+    if (!sim || phase !== 'playing') return;
+    var st = sim.state;
+    if (subPhase === 'sear') {
+      var cx = thermalMirrorOn ? 286 : 308;
+      var cy = safeTopY + 370;
+      var botT = st.T[0];
+      if (st.oilSmoking) {
+        particles.push({
+          x: cx + (Math.random() - 0.5) * 180,
+          y: cy + (Math.random() - 0.5) * 80,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -48 - Math.random() * 28,
+          r: 18 + Math.random() * 18,
+          age: 0, maxAge: 1.35, kind: 'smoke'
+        });
+      } else if (botT >= 96) {
+        var wet = st.WInit[0] > 1e-9 ? st.W[0] / st.WInit[0] : 0;
+        if (wet > 0.08 || Math.random() < 0.45) {
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 170,
+            y: cy + (Math.random() - 0.5) * 70,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -34 - Math.random() * 22,
+            r: 10 + Math.random() * 12,
+            age: 0, maxAge: 1.1, kind: 'steam'
+          });
+        }
+      }
+      if (st.butterAdded && st.panTemp >= 102) {
+        particles.push({
+          x: cx + (Math.random() - 0.5) * 200,
+          y: cy + (Math.random() - 0.5) * 110,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -12 - Math.random() * 10,
+          r: 3 + Math.random() * 4.5,
+          age: 0, maxAge: 0.65, kind: 'bubble',
+          dark: st.panTemp > 160
+        });
+      }
+    } else if (subPhase === 'rest') {
+      if (Math.random() < 0.55) {
+        particles.push({
+          x: 320 + (Math.random() - 0.5) * 160,
+          y: safeTopY + 260 + (Math.random() - 0.5) * 40,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -28 - Math.random() * 18,
+          r: 14 + Math.random() * 14,
+          age: 0, maxAge: 1.5, kind: 'steam'
+        });
+      }
+    }
+  }
+
+  function updateVisuals(dt) {
+    if (wipeAnim > 0) wipeAnim = Math.max(0, wipeAnim - dt * 2.4);
+    if (panShake > 0) panShake = Math.max(0, panShake - dt * 4.2);
+
+    // 燃气旋钮阻尼平滑转动
+    knobDisplayDeg += (knobTargetDeg - knobDisplayDeg) * Math.min(1, dt * 15);
+
+    // 不锈钢牛排夹 180° 翻面动画步进
+    if (tongsFlip.active) {
+      tongsFlip.progress += dt / 0.64;
+      if (!tongsFlip.swapped && tongsFlip.progress >= 0.47 && sim) {
+        tongsFlip.swapped = true;
+        sim.flip();
+      }
+      if (!tongsFlip.landed && tongsFlip.progress >= 0.74) {
+        tongsFlip.landed = true;
+        panShake = 1.0;
+        playSfx('flip');
+        playSfx('sizzleBurst');
+        triggerHaptic();
+        emitBurstAtPan(thermalMirrorOn ? 286 : 308, safeTopY + 370);
+      }
+      if (tongsFlip.progress >= 1.0) {
+        tongsFlip.active = false;
+        tongsFlip.progress = 0;
+      }
+    }
+
+    if (basteSpoon.timer > 0) {
+      basteSpoon.timer = Math.max(0, basteSpoon.timer - dt);
+      basteSpoon.phase += dt * 7.5;
+      if (basteSpoon.timer === 0) basteSpoon.active = false;
+    }
+
+    if (speedBtnHolding && performance.now() - speedBtnDownAt >= 280) {
+      holdFastActive = true;
+      speedBtnUsedHold = true;
+    }
+
+    // 切开页：自动刀切动画（点按或托管模式下完整播放牛排刀沿逆纹斜切过程）
+    if (phase === 'playing' && subPhase === 'slice' && knifeState.autoAnim && !sliced) {
+      knifeState.autoT += dt / 0.42;
+      var guide = getSliceGuideCoords();
+      var u = clamp(knifeState.autoT, 0, 1);
+      knifeState.x = lerp(guide.x1, guide.x2, u);
+      knifeState.y = lerp(guide.y1, guide.y2, u);
+      knifeState.angle = guide.ang;
+      sliceTrail.push({ x: knifeState.x, y: knifeState.y });
+      if (knifeState.autoT >= 1.0) {
+        knifeState.autoAnim = false;
+        completeSlice();
+      }
+    }
+
+    if (phase === 'playing' && subPhase === 'slice' && sliced) {
+      sliceProgress += dt * 1.4;
+      if (sliceProgress >= 1.15) finishToResult();
+    }
+
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.age += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.age >= p.maxAge) particles.splice(i, 1);
+    }
+
+    for (var j = popups.length - 1; j >= 0; j--) {
+      var u2 = popups[j];
+      u2.age += dt;
+      u2.y -= 28 * dt;
+      if (u2.age >= u2.maxAge) popups.splice(j, 1);
+    }
+  }
+
+  /* =========================================================================
+   * 9. 方案 D 基础绘形原语、纯图标顶栏与动态快进胶囊
+   * ========================================================================= */
+  function roundRectPath(g, x, y, w, h, r) {
+    r = Math.min(r, w * 0.5, h * 0.5);
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function regHit(id, x, y, w, h, onTap, meta) {
+    hitRegions.push({ id: id, x: x, y: y, w: w, h: h, onTap: onTap, meta: meta || null });
+  }
+
+  function drawKeycap(id, x, y, w, h, label, opts) {
+    opts = opts || {};
+    var r = opts.radius || 20;
+    var fill = opts.fill || PAL.accent;
+    var lip = opts.lip || PAL.accentLip;
+    var textCol = opts.textCol || '#FCFBF7';
+    var fontSize = opts.fontSize || 28;
+    var isDown = pressedId === id;
+    var shiftY = isDown ? 3 : 0;
+
+    roundRectPath(ctx, x, y + 4, w, h, r);
+    ctx.fillStyle = lip;
+    ctx.fill();
+
+    roundRectPath(ctx, x, y + shiftY, w, h, r);
+    ctx.fillStyle = fill;
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = textCol;
+    ctx.font = 'bold ' + fontSize + 'px ' + FONT_FAMILY;
+    ctx.fillText(label, x + w * 0.5, y + shiftY + h * 0.5 + 1);
+
+    if (opts.onTap) regHit(id, x, y, w, h + 4, opts.onTap, opts.meta);
+  }
+
+  function drawIconButtons(rightEdgeX, centerY) {
+    var iconSize = 48;
+    var refreshCx = rightEdgeX - 24;
+    var soundCx = refreshCx - 64;
+
+    ctx.save();
+    ctx.translate(soundCx, centerY);
+    var sCol = muted ? PAL.inkMuted : PAL.ink;
+    ctx.fillStyle = sCol;
+    ctx.strokeStyle = sCol;
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-12, -5);
+    ctx.lineTo(-6, -5);
+    ctx.lineTo(2, -12);
+    ctx.lineTo(2, 12);
+    ctx.lineTo(-6, 5);
+    ctx.lineTo(-12, 5);
+    ctx.closePath();
+    ctx.fill();
+    if (!muted) {
+      ctx.beginPath();
+      ctx.arc(4, 0, 7, -0.75, 0.75);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(4, 0, 12.5, -0.75, 0.75);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(7, -6);
+      ctx.lineTo(17, 6);
+      ctx.moveTo(17, -6);
+      ctx.lineTo(7, 6);
+      ctx.stroke();
+    }
+    ctx.restore();
+    regHit('icon_mute', soundCx - iconSize * 0.5, centerY - iconSize * 0.5, iconSize, iconSize, function () {
+      muted = !muted;
+      if (muted) silenceCookLoops();
+      else playSfx('tap');
+    });
+
+    ctx.save();
+    ctx.translate(refreshCx, centerY);
+    ctx.strokeStyle = PAL.ink;
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, -0.55, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(5, -13);
+    ctx.lineTo(12.5, -7);
+    ctx.lineTo(5, -3.5);
+    ctx.stroke();
+    ctx.restore();
+    regHit('icon_home', refreshCx - iconSize * 0.5, centerY - iconSize * 0.5, iconSize, iconSize, goHome);
+  }
+
+  function drawFastBadge(rightX, y, label) {
+    var w = label.length > 8 ? 178 : 162;
+    var h = 32;
+    var x = rightX - w;
+    var now = performance.now() * 0.007;
+
+    roundRectPath(ctx, x, y, w, h, 16);
+    ctx.fillStyle = PAL.accent;
+    ctx.fill();
+
+    for (var k = 0; k < 3; k++) {
+      var a = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(now - k * 0.85)), 2);
+      var ax = x + 16 + k * 8.5;
+      var ay = y + h * 0.5;
+      ctx.strokeStyle = 'rgba(252,251,247,' + a.toFixed(2) + ')';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ax - 2.8, ay - 4.2);
+      ctx.lineTo(ax + 2.2, ay);
+      ctx.lineTo(ax - 2.8, ay + 4.2);
+      ctx.stroke();
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FCFBF7';
+    ctx.font = 'bold 16px ' + FONT_FAMILY;
+    ctx.fillText(label, x + 46, y + h * 0.5 + 0.5);
+  }
+
+  /* =========================================================================
+   * 10. 部位解剖轮廓 + 分级霜降雪花纹 + 动态独立三香料 + 牛排夹 + 逆纹刀 + 纯图标燃气旋钮
+   * ========================================================================= */
+  // 单一数据源：直接调用 SI 引擎基于知识库 color_hex 与不可逆最高峰值温映射颜色
+  function donenessColor(peakTempC) {
+    return SI.donenessColorFromPeakTemp(KB, peakTempC);
+  }
+
+  // 四种部位独立程序化解剖轮廓（全局复用：选材、备料、煎制、切开）
+  function traceAnatomicalCut(g, cutId, rx, ry) {
+    g.beginPath();
+    if (cutId === 'filet_mignon') {
+      // 菲力：饱满紧凑的圆饼轮廓
+      var r = Math.min(rx * 0.80, ry * 0.96);
+      g.moveTo(-r * 0.96, -r * 0.16);
+      g.bezierCurveTo(-r * 0.98, -r * 0.86, -r * 0.30, -r * 1.04, r * 0.24, -r * 0.96);
+      g.bezierCurveTo(r * 0.92, -r * 0.84, r * 1.06, -r * 0.20, r * 0.94, r * 0.36);
+      g.bezierCurveTo(r * 0.80, r * 0.96, r * 0.08, r * 1.04, -r * 0.44, r * 0.90);
+      g.bezierCurveTo(-r * 0.94, r * 0.74, -r * 1.02, r * 0.28, -r * 0.96, -r * 0.16);
+    } else if (cutId === 'ribeye') {
+      // 眼肉：宽椭圆轮廓，上缘略饱满呈现老饕上盖肉外弧
+      g.moveTo(-rx * 0.92, -ry * 0.24);
+      g.bezierCurveTo(-rx * 0.76, -ry * 0.96, rx * 0.14, -ry * 1.06, rx * 0.78, -ry * 0.66);
+      g.bezierCurveTo(rx * 1.08, -ry * 0.30, rx * 1.04, ry * 0.56, rx * 0.48, ry * 0.86);
+      g.bezierCurveTo(-rx * 0.04, ry * 1.02, -rx * 0.66, ry * 0.92, -rx * 0.92, ry * 0.46);
+      g.bezierCurveTo(-rx * 1.08, ry * 0.14, -rx * 1.04, -ry * 0.04, -rx * 0.92, -ry * 0.24);
+    } else if (cutId === 'striploin') {
+      // 西冷：微方正的长条轮廓，上缘略平直供厚实脂肪帽贴附
+      g.moveTo(-rx * 0.96, -ry * 0.58);
+      g.bezierCurveTo(-rx * 0.40, -ry * 0.84, rx * 0.42, -ry * 0.86, rx * 0.94, -ry * 0.56);
+      g.bezierCurveTo(rx * 1.08, -ry * 0.24, rx * 1.06, ry * 0.46, rx * 0.76, ry * 0.72);
+      g.bezierCurveTo(rx * 0.26, ry * 0.92, -rx * 0.46, ry * 0.88, -rx * 0.88, ry * 0.64);
+      g.bezierCurveTo(-rx * 1.08, ry * 0.40, -rx * 1.08, -ry * 0.26, -rx * 0.96, -ry * 0.58);
+    } else {
+      // 板腱：修长带自然羽叶感的扁平轮廓
+      g.moveTo(-rx * 1.06, -ry * 0.04);
+      g.bezierCurveTo(-rx * 0.78, -ry * 0.72, -rx * 0.04, -ry * 0.84, rx * 0.62, -ry * 0.54);
+      g.bezierCurveTo(rx * 0.96, -ry * 0.36, rx * 1.12, -ry * 0.08, rx * 1.04, ry * 0.12);
+      g.bezierCurveTo(rx * 0.82, ry * 0.68, rx * 0.08, ry * 0.84, -rx * 0.58, ry * 0.58);
+      g.bezierCurveTo(-rx * 0.94, ry * 0.42, -rx * 1.14, ry * 0.22, -rx * 1.06, -ry * 0.04);
+    }
+    g.closePath();
+  }
+
+  // 根据当前分级 imf_pct 生成固定种子的真实霜降雪花纹（严禁闪烁）
+  function drawGradeMarbling(g, cutId, rx, ry, imfPct, crustVal) {
+    // 澳洲M3级 (~6%) 稀疏几道细纹；M6 (~16%) 均匀大理石纹；M9 (~29.5%) 致密霜降网纹
+    var crustFade = clamp(1.0 - crustVal * 0.0078, 0.14, 1.0);
+    var seedBase = cutId === 'filet_mignon' ? 101 : (cutId === 'ribeye' ? 202 : (cutId === 'striploin' ? 303 : 404));
+    var fatCol = crustVal > 45 ? [228, 194, 146] : [249, 239, 224];
+
+    // 菲力本身极瘦，纹理克制减半；M9 仍呈现细密霜降感
+    var cutFactor = cutId === 'filet_mignon' ? 0.52 : (cutId === 'flat_iron' ? 1.05 : 1.0);
+    var veinCount;
+    if (imfPct < 10) veinCount = Math.round(7 * cutFactor);
+    else if (imfPct < 22) veinCount = Math.round(22 * cutFactor);
+    else veinCount = Math.round(48 * cutFactor);
+
+    g.lineCap = 'round';
+    for (var i = 0; i < veinCount; i++) {
+      var s = seedBase + i * 19;
+      var sx, sy, len, ang;
+      if (cutId === 'flat_iron') {
+        // 板腱：沿中筋两侧对称分布细腻羽毛状雪花
+        var side = i % 2 === 0 ? -1 : 1;
+        sx = (seededRand(s + 1) - 0.5) * rx * 1.68;
+        sy = side * (8 + seededRand(s + 2) * ry * 0.52);
+        len = (16 + seededRand(s + 3) * 26) * (imfPct >= 22 ? 1.15 : 0.95);
+        ang = side * (0.48 + (seededRand(s + 4) - 0.5) * 0.35);
+      } else if (cutId === 'striploin') {
+        // 西冷：略带平行纤维感的细碎分支雪花
+        sx = (seededRand(s + 1) - 0.5) * rx * 1.55;
+        sy = -ry * 0.32 + seededRand(s + 2) * ry * 1.02;
+        len = 14 + seededRand(s + 3) * 28;
+        ang = 0.25 + (seededRand(s + 4) - 0.5) * 0.65;
+      } else if (cutId === 'ribeye') {
+        // 眼肉：从脂肪眼向外辐射分支状油花
+        var rAng = seededRand(s + 1) * TAU;
+        var rDist = 0.16 + seededRand(s + 2) * 0.72;
+        sx = Math.cos(rAng) * rx * rDist;
+        sy = Math.sin(rAng) * ry * rDist;
+        len = 15 + seededRand(s + 3) * 32;
+        ang = rAng + (seededRand(s + 4) - 0.5) * 1.1;
+      } else {
+        // 菲力：极细微短纹
+        var fAng = seededRand(s + 1) * TAU;
+        var fDist = seededRand(s + 2) * 0.64;
+        sx = Math.cos(fAng) * rx * fDist;
+        sy = Math.sin(fAng) * ry * fDist;
+        len = 10 + seededRand(s + 3) * 16;
+        ang = seededRand(s + 4) * TAU;
+      }
+
+      var baseAlpha = imfPct >= 22 ? 0.72 : (imfPct >= 10 ? 0.58 : 0.44);
+      g.strokeStyle = rgbStr(fatCol, (baseAlpha * crustFade).toFixed(2));
+      g.lineWidth = (imfPct >= 22 ? 2.1 : 1.5) + seededRand(s + 5) * 1.4;
+      var mx = sx + Math.cos(ang) * len * 0.5 + (seededRand(s + 6) - 0.5) * 8;
+      var my = sy + Math.sin(ang) * len * 0.5 + (seededRand(s + 7) - 0.5) * 8;
+      var ex = sx + Math.cos(ang) * len;
+      var ey = sy + Math.sin(ang) * len;
+      g.beginPath();
+      g.moveTo(sx, sy);
+      g.quadraticCurveTo(mx, my, ex, ey);
+      g.stroke();
+
+      // M6/M9 添加分叉细网丝，营造致密霜降网纹
+      if (imfPct >= 14 && i % 2 === 0) {
+        var bAng = ang + (i % 4 === 0 ? 0.82 : -0.82);
+        var bLen = len * (imfPct >= 22 ? 0.62 : 0.42);
+        g.lineWidth *= 0.65;
+        g.beginPath();
+        g.moveTo(mx, my);
+        g.lineTo(mx + Math.cos(bAng) * bLen, my + Math.sin(bAng) * bLen);
+        g.stroke();
+      }
+    }
+
+    // M9 额外点缀柔和霜降脂肪微粒，增强粉润油花质感
+    if (imfPct >= 22) {
+      g.fillStyle = rgbStr(fatCol, (0.36 * crustFade).toFixed(2));
+      for (var d = 0; d < 28; d++) {
+        var ds = seedBase + 800 + d * 11;
+        var dx = (seededRand(ds + 1) - 0.5) * rx * 1.55;
+        var dy = (seededRand(ds + 2) - 0.5) * ry * 1.2;
+        g.beginPath();
+        g.ellipse(dx, dy, 3.2 + seededRand(ds + 3) * 3.5, 1.8 + seededRand(ds + 4) * 1.8, seededRand(ds + 5) * Math.PI, 0, TAU);
+        g.fill();
+      }
+    }
+  }
+
+  // 四种部位标志性解剖结构（眼肉脂肪眼+上盖筋膜 / 西冷脂肪帽+平行肌纤维 / 板腱标志性中筋）
+  function drawCutAnatomyFeatures(g, cutId, rx, ry, crustVal, showFibers) {
+    var fatRaw = [247, 236, 217];
+    var fatSeared = [194, 142, 82];
+    var fatRgb = lerpRgb(fatRaw, fatSeared, clamp(crustVal / 85, 0, 1));
+    var fatAlpha = clamp(0.92 - crustVal * 0.0042, 0.42, 0.92);
+
+    if (cutId === 'ribeye') {
+      // 1) 外缘弧形筋膜分隔线（分隔老饕上盖肉与肋脊核心）
+      g.strokeStyle = rgbStr(fatRgb, (fatAlpha * 0.85).toFixed(2));
+      g.lineWidth = 6.5;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-rx * 0.46, -ry * 0.86);
+      g.bezierCurveTo(rx * 0.08, -ry * 0.58, rx * 0.54, -ry * 0.24, rx * 0.86, ry * 0.34);
+      g.stroke();
+
+      // 2) 中心不规则乳白脂肪眼
+      g.fillStyle = rgbStr(fatRgb, fatAlpha.toFixed(2));
+      g.beginPath();
+      g.moveTo(-rx * 0.04, -ry * 0.14);
+      g.bezierCurveTo(rx * 0.12, -ry * 0.30, rx * 0.32, -ry * 0.16, rx * 0.26, ry * 0.04);
+      g.bezierCurveTo(rx * 0.20, ry * 0.20, -rx * 0.02, ry * 0.16, -rx * 0.10, ry * 0.02);
+      g.closePath();
+      g.fill();
+    } else if (cutId === 'striploin') {
+      // 1) 单侧厚实乳白脂肪帽（贴合上缘）
+      g.fillStyle = rgbStr(fatRgb, (fatAlpha + 0.05).toFixed(2));
+      g.beginPath();
+      g.moveTo(-rx * 1.05, -ry * 0.95);
+      g.lineTo(rx * 1.05, -ry * 0.95);
+      g.lineTo(rx * 1.05, -ry * 0.44);
+      g.bezierCurveTo(rx * 0.45, -ry * 0.54, -rx * 0.35, -ry * 0.46, -rx * 1.05, -ry * 0.42);
+      g.closePath();
+      g.fill();
+
+      // 2) 肉身平行肌纤维感
+      g.strokeStyle = 'rgba(110,28,28,' + (showFibers ? 0.22 : 0.11) + ')';
+      g.lineWidth = 1.6;
+      for (var s = -4; s <= 4; s++) {
+        var sx = s * rx * 0.20;
+        g.beginPath();
+        g.moveTo(sx - 12, -ry * 0.36);
+        g.lineTo(sx + 22, ry * 0.84);
+        g.stroke();
+      }
+    } else if (cutId === 'flat_iron') {
+      // 板腱：正中央横向贯穿标志性半透明乳白脆筋（中筋）
+      g.strokeStyle = rgbStr(fatRgb, (fatAlpha * 0.92).toFixed(2));
+      g.lineWidth = 7.5;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-rx * 1.02, ry * 0.04);
+      g.bezierCurveTo(-rx * 0.34, -ry * 0.08, rx * 0.34, ry * 0.10, rx * 1.02, -ry * 0.02);
+      g.stroke();
+      // 脆筋内侧半透明珠光高光
+      g.strokeStyle = 'rgba(255,252,245,' + (fatAlpha * 0.55).toFixed(2) + ')';
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.moveTo(-rx * 0.94, ry * 0.03);
+      g.bezierCurveTo(-rx * 0.34, -ry * 0.09, rx * 0.34, ry * 0.09, rx * 0.94, -ry * 0.03);
+      g.stroke();
+    }
+
+    // 切开页强化展示细微肌纤维纹理（引导玩家认清「逆纹」方向）
+    if (showFibers) {
+      g.strokeStyle = 'rgba(248,224,204,0.22)';
+      g.lineWidth = 1.8;
+      g.lineCap = 'round';
+      var fiberAng = 0.40; // 肌纤维倾角 +23°（与 -67° 逆纹刀线严格垂直）
+      for (var f = -6; f <= 6; f++) {
+        var oy = f * 18;
+        g.beginPath();
+        g.moveTo(-rx * 0.9, oy - Math.sin(fiberAng) * rx * 0.9);
+        g.lineTo(rx * 0.9, oy + Math.sin(fiberAng) * rx * 0.9);
+        g.stroke();
+      }
+    }
+  }
+
+  // 动态独立三种香料绘制：根据香料 ID 与投放序号错落分布，并随锅温/淋油轻微律动
+  function drawIndependentAromatics(g, cx, cy, aromMap, scale, burnt, dynOpts) {
+    if (!aromMap) return;
+    dynOpts = dynOpts || {};
+    var panTemp = dynOpts.panTemp || 22;
+    var basting = !!dynOpts.basting;
+    var drops = dynOpts.drops || {};
+    var now = performance.now();
+    var sizzleAmp = panTemp > 115 ? clamp((panTemp - 115) / 90, 0.2, 1.0) : 0;
+
+    function applyDropTransform(key, defaultOff) {
+      var d = drops[key] || defaultOff;
+      var age = d.dropAtMs ? clamp((now - d.dropAtMs) / 280, 0, 1) : 1;
+      var popScale = age < 1 ? (1.26 - 0.26 * (1 - Math.pow(1 - age, 3))) : 1;
+      var phaseSeed = (d.order || 1) * 2.1 + (key === 'garlic' ? 0 : (key === 'thyme' ? 1.7 : 3.4));
+      var jitX = sizzleAmp > 0 ? Math.sin(now * 0.032 + phaseSeed) * (1.2 * sizzleAmp) : 0;
+      var jitY = sizzleAmp > 0 ? Math.cos(now * 0.028 + phaseSeed * 1.3) * (1.0 * sizzleAmp) : 0;
+      var bobY = basting ? Math.sin(now * 0.011 + phaseSeed) * 3.2 : 0;
+      var bobAng = basting ? Math.sin(now * 0.009 + phaseSeed) * 0.08 : 0;
+
+      g.translate(cx + (d.xOff + jitX) * scale, cy + (d.yOff + jitY + bobY) * scale);
+      g.rotate((d.angle || 0) + bobAng);
+      g.scale(scale * popScale, scale * popScale);
+    }
+
+    // 1. 拍蒜（两瓣带皮轻错位散落）
+    if (aromMap.garlic) {
+      g.save();
+      applyDropTransform('garlic', { xOff: -32, yOff: -18, angle: -0.25, order: 1 });
+      var gc = burnt ? '#5C3C26' : '#F3E7CC';
+      var gs = burnt ? '#3C2314' : '#D5BF94';
+      var cloves = [{ x: -12, y: 4, a: -0.35 }, { x: 14, y: -7, a: 0.48 }];
+      for (var i = 0; i < cloves.length; i++) {
+        g.fillStyle = 'rgba(43,42,41,0.12)';
+        g.beginPath();
+        g.ellipse(cloves[i].x + 2, cloves[i].y + 4, 15, 10, cloves[i].a, 0, TAU);
+        g.fill();
+        g.fillStyle = gc;
+        g.beginPath();
+        g.ellipse(cloves[i].x, cloves[i].y, 15, 10, cloves[i].a, 0, TAU);
+        g.fill();
+        g.strokeStyle = gs;
+        g.lineWidth = 2;
+        g.stroke();
+      }
+      g.restore();
+    }
+
+    // 2. 百里香（细小圆叶温和草本，按投放位自然斜落）
+    if (aromMap.thyme) {
+      g.save();
+      applyDropTransform('thyme', { xOff: 22, yOff: -10, angle: 0.28, order: 2 });
+      var ts = burnt ? '#4B3A28' : '#567251';
+      var tl = burnt ? '#5E4630' : '#73916B';
+      g.strokeStyle = ts;
+      g.lineWidth = 2.4;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-34, 12);
+      g.quadraticCurveTo(0, -2, 36, -12);
+      g.stroke();
+      g.fillStyle = tl;
+      for (var k = 0; k < 9; k++) {
+        var t = k / 8;
+        var lx = lerp(-30, 32, t);
+        var ly = lerp(10, -11, t);
+        for (var s = -1; s <= 1; s += 2) {
+          g.beginPath();
+          g.ellipse(lx + s * 3, ly + s * 5.8, 5.2, 2.7, s * 0.7 - 0.3, 0, TAU);
+          g.fill();
+        }
+      }
+      g.restore();
+    }
+
+    // 3. 迷迭香（深松绿木质茎 + 放射细长针叶，独立错位倾角）
+    if (aromMap.rosemary) {
+      g.save();
+      applyDropTransform('rosemary', { xOff: -12, yOff: 22, angle: -0.38, order: 3 });
+      var rs = burnt ? '#3E2E20' : '#3E5741';
+      var rn = burnt ? '#503C2A' : '#4C6C50';
+      g.strokeStyle = rs;
+      g.lineWidth = 3.2;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(-38, -4);
+      g.quadraticCurveTo(0, 6, 38, 12);
+      g.stroke();
+      g.strokeStyle = rn;
+      g.lineWidth = 2.6;
+      for (var n = 0; n < 10; n++) {
+        var u = n / 9;
+        var nx = lerp(-32, 34, u);
+        var ny = lerp(-2, 11, u);
+        g.beginPath();
+        g.moveTo(nx, ny);
+        g.lineTo(nx + 7, ny - 13);
+        g.moveTo(nx, ny);
+        g.lineTo(nx + 4, ny + 13);
+        g.stroke();
+      }
+      g.restore();
+    }
+  }
+
+  function drawSteakArt(g, cx, cy, rx, ry, opts) {
+    opts = opts || {};
+    var cutId = opts.cutId || 'ribeye';
+    var imfPct = opts.imfPct !== undefined ? opts.imfPct : 10;
+    var crustVal = opts.crust || 0;
+    var charVal = opts.charAmt || 0;
+    var thickMm = opts.thickMm || 30;
+    var wetLevel = opts.wetLevel || 0;
+    var dryMatte = !!opts.dryMatte;
+    var butterGloss = !!opts.butterGloss;
+    var flipScale = opts.flipScale !== undefined ? opts.flipScale : 1;
+    var shadowLift = opts.shadowLift || 0;
+
+    g.save();
+    g.translate(cx, cy);
+
+    var sideDepth = Math.round(10 + (thickMm - 15) * 0.34);
+
+    // 柔和接触底影（牛排夹提起时底影下移并变淡放大）
+    g.save();
+    g.translate(0, sideDepth + 6 + shadowLift * 0.8);
+    g.scale(1 + shadowLift * 0.002, Math.max(0.22, Math.abs(flipScale)));
+    traceAnatomicalCut(g, cutId, rx * 1.02, ry * 1.02);
+    g.fillStyle = 'rgba(43,42,41,' + clamp(0.14 - shadowLift * 0.0012, 0.05, 0.14).toFixed(2) + ')';
+    g.fill();
+    g.restore();
+
+    g.scale(1, Math.max(0.16, Math.abs(flipScale)));
+
+    // 依据部位与分级动态调制生肉基色：菲力偏深红，M9 偏粉嫩霜降，风干肉略加深变哑光
+    var rawBase;
+    if (cutId === 'filet_mignon') {
+      rawBase = imfPct >= 22 ? [184, 72, 74] : [162, 46, 50];
+    } else if (imfPct >= 22) {
+      rawBase = [206, 102, 100]; // 澳洲M9级 粉嫩霜降感
+    } else if (imfPct >= 10) {
+      rawBase = [192, 78, 72];   // 澳洲M6级
+    } else {
+      rawBase = [176, 58, 56];   // 澳洲M3级
+    }
+    if (dryMatte) {
+      rawBase = lerpRgb(rawBase, [126, 42, 38], 0.30);
+    }
+
+    // 焦壳视觉色泽与六维雷达焦壳分共用 SI.crustColorFromState 单一数据源
+    var topRgb = SI.crustColorFromState(rawBase, crustVal, charVal);
+    var sideRgb = lerpRgb(topRgb, [72, 34, 24], 0.38);
+
+    // 厚度侧面
+    g.save();
+    g.translate(0, sideDepth);
+    traceAnatomicalCut(g, cutId, rx, ry);
+    g.fillStyle = rgbStr(sideRgb);
+    g.fill();
+    g.restore();
+
+    // 牛排顶面 + 解剖纹理裁剪层
+    g.save();
+    traceAnatomicalCut(g, cutId, rx, ry);
+    g.fillStyle = rgbStr(topRgb);
+    g.fill();
+    g.clip();
+
+    drawGradeMarbling(g, cutId, rx, ry, imfPct, crustVal);
+    drawCutAnatomyFeatures(g, cutId, rx, ry, crustVal, !!opts.showFibers);
+
+    // 美拉德酥脆焦壳肌理斑点
+    if (crustVal > 18) {
+      var ca = clamp((crustVal - 18) / 82, 0, 1);
+      for (var c = 0; c < 28; c++) {
+        var cxp = (seededRand(c * 17 + 4) - 0.5) * rx * 1.6;
+        var cyp = (seededRand(c * 17 + 8) - 0.5) * ry * 1.3;
+        g.fillStyle = 'rgba(54,24,12,' + (ca * 0.36).toFixed(2) + ')';
+        g.beginPath();
+        g.ellipse(cxp, cyp, 6 + (c % 5) * 3, 3.2 + (c % 3) * 1.8, (c % 7) * 0.4, 0, TAU);
+        g.fill();
+      }
+    }
+
+    if (butterGloss) {
+      var bg = g.createRadialGradient(-rx * 0.2, -ry * 0.25, 6, 0, 0, rx * 0.9);
+      bg.addColorStop(0, 'rgba(248,218,142,0.34)');
+      bg.addColorStop(1, 'rgba(248,218,142,0)');
+      g.fillStyle = bg;
+      g.fillRect(-rx, -ry, rx * 2, ry * 2);
+    }
+
+    if (wetLevel > 0.15 && !dryMatte) {
+      var wg = g.createLinearGradient(-rx, -ry, rx, ry);
+      wg.addColorStop(0, 'rgba(235,245,252,' + (wetLevel * 0.22).toFixed(2) + ')');
+      wg.addColorStop(0.5, 'rgba(255,255,255,0)');
+      wg.addColorStop(1, 'rgba(220,238,248,' + (wetLevel * 0.16).toFixed(2) + ')');
+      g.fillStyle = wg;
+      g.fillRect(-rx, -ry, rx * 2, ry * 2);
+    }
+    g.restore();
+
+    // 备料湿表皮水珠（风干肉开启后立即消失）
+    if (opts.droplets && opts.droplets.length > 0 && !dryMatte) {
+      for (var d = 0; d < opts.droplets.length; d++) {
+        var dr = opts.droplets[d];
+        if (dr.alive <= 0.05) continue;
+        var dxp = dr.nx * rx * 0.76;
+        var dyp = dr.ny * ry * 0.72;
+        var rr = dr.r * dr.alive;
+        g.fillStyle = 'rgba(182,212,232,0.80)';
+        g.beginPath();
+        g.ellipse(dxp, dyp, rr * 1.15, rr * 0.88, 0.2, 0, TAU);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.88)';
+        g.beginPath();
+        g.arc(dxp - rr * 0.3, dyp - rr * 0.25, rr * 0.28, 0, TAU);
+        g.fill();
+      }
+    }
+
+    if (opts.aromaticsOnTop) {
+      drawIndependentAromatics(g, 0, -4, opts.aromaticsOnTop, 1.0, opts.aromaticBurnt, opts.aromaticDyn);
+    }
+
+    g.restore();
+  }
+
+  // 不锈钢牛排夹绘制（随翻面进度从侧边伸入、夹起、180° 翻转、落锅退出）
+  function drawSteakTongs(g, steakCx, steakCy, liftY, progress) {
+    // 0..0.22 伸入夹紧 | 0.22..0.74 提起翻转落锅 | 0.74..1.0 松开撤出
+    var reach;
+    var pinch; // 0 = 夹紧, 1 = 张开
+    var tilt = 0;
+    if (progress < 0.22) {
+      var u1 = progress / 0.22;
+      reach = 1 - Math.pow(1 - u1, 2);
+      pinch = 1 - u1;
+    } else if (progress < 0.74) {
+      var u2 = (progress - 0.22) / 0.52;
+      reach = 1;
+      pinch = 0;
+      tilt = Math.sin(u2 * Math.PI) * -0.22;
+    } else {
+      var u3 = (progress - 0.74) / 0.26;
+      reach = 1 - u3 * u3;
+      pinch = Math.min(1, u3 * 1.5);
+    }
+
+    var baseX = lerp(steakCx + 340, steakCx + 150, reach);
+    var baseY = steakCy + liftY - 12;
+
+    g.save();
+    g.translate(baseX, baseY);
+    g.rotate(tilt);
+
+    var spread = 16 + pinch * 26;
+    // 上下两支拉丝不锈钢夹臂
+    for (var arm = -1; arm <= 1; arm += 2) {
+      g.save();
+      g.strokeStyle = 'rgba(43,42,41,0.16)';
+      g.lineWidth = 13;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(120, arm * 4 + 8);
+      g.quadraticCurveTo(10, arm * (spread * 0.7) + 8, -142, arm * spread + 8);
+      g.stroke();
+
+      g.strokeStyle = PAL.steel;
+      g.lineWidth = 11;
+      g.beginPath();
+      g.moveTo(120, arm * 4);
+      g.quadraticCurveTo(10, arm * (spread * 0.7), -142, arm * spread);
+      g.stroke();
+
+      g.strokeStyle = PAL.steelHi;
+      g.lineWidth = 3.2;
+      g.beginPath();
+      g.moveTo(112, arm * 3 - 2);
+      g.quadraticCurveTo(10, arm * (spread * 0.7) - 2, -134, arm * spread - 2);
+      g.stroke();
+
+      // 扇贝形不锈钢夹头
+      g.fillStyle = PAL.steel;
+      g.beginPath();
+      g.ellipse(-148, arm * spread, 18, 11, arm * -0.18, 0, TAU);
+      g.fill();
+      g.fillStyle = PAL.steelHi;
+      g.beginPath();
+      g.ellipse(-150, arm * spread - 2, 9, 4, arm * -0.18, 0, TAU);
+      g.fill();
+      g.restore();
+    }
+
+    // 尾部U形弹性铆接环
+    g.fillStyle = '#9E9A93';
+    g.beginPath();
+    g.arc(122, 0, 12, 0, TAU);
+    g.fill();
+    g.fillStyle = PAL.bg;
+    g.beginPath();
+    g.arc(122, 0, 5, 0, TAU);
+    g.fill();
+
+    g.restore();
+  }
+
+  // 煎锅绘制 + 随旋钮功率 (0–2100W) 连续联动的炉底火苗光环
+  function drawSkilletArt(g, cx, cy, r, panId, opts) {
+    opts = opts || {};
+    var powerW = opts.stovePowerW !== undefined ? opts.stovePowerW : 0;
+    var hasOil = !!opts.hasOil;
+    var butterAdded = !!opts.butterAdded;
+    var panTemp = opts.panTemp || 22;
+
+    g.save();
+    g.translate(cx, cy);
+
+    // 1. 随燃气旋钮功率连续联动的极简燃气环火（零廉价尖刺三角，蓝橙呼吸火珠 + 热辐射晕）
+    if (powerW > 20) {
+      var pRatio = clamp(powerW / SI.MAX_STOVE_W, 0, 1);
+      var now = performance.now() * 0.009;
+      var pulse = 0.94 + 0.06 * Math.sin(now);
+      var glowR = r * (1.07 + pRatio * 0.19) * pulse;
+
+      var gr = g.createRadialGradient(0, 0, r * 0.80, 0, 0, glowR);
+      gr.addColorStop(0, 'rgba(200,90,50,0)');
+      gr.addColorStop(0.52, 'rgba(232,118,46,' + (0.12 + pRatio * 0.36).toFixed(2) + ')');
+      gr.addColorStop(0.80, 'rgba(72,146,220,' + (0.06 + pRatio * 0.16).toFixed(2) + ')');
+      gr.addColorStop(1, 'rgba(232,118,46,0)');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(0, 0, glowR, 0, TAU);
+      g.fill();
+
+      // 18 枚对称燃气微火珠，自然藏于锅底外缘并随功率向外呼吸舒展
+      var flameLen = 7 + pRatio * 18;
+      var flameW = 3.8 + pRatio * 3.6;
+      for (var f = 0; f < 18; f++) {
+        var fa = (f / 18) * TAU;
+        var jit = 0.86 + 0.14 * Math.sin(now * 1.4 + f * 1.7);
+        var fl = flameLen * jit;
+        g.save();
+        g.rotate(fa);
+        // 外橙热舌（紧贴锅底外沿探出）
+        g.fillStyle = 'rgba(236,122,48,' + (0.38 + pRatio * 0.48).toFixed(2) + ')';
+        g.beginPath();
+        g.ellipse(r + fl * 0.24, 0, fl * 0.62, flameW, 0, 0, TAU);
+        g.fill();
+        // 内蓝火芯
+        g.fillStyle = 'rgba(84,162,238,' + (0.48 + pRatio * 0.42).toFixed(2) + ')';
+        g.beginPath();
+        g.ellipse(r + fl * 0.08, 0, fl * 0.36, flameW * 0.62, 0, 0, TAU);
+        g.fill();
+        g.restore();
+      }
+    }
+
+    // 2. 锅底柔和接触阴影
+    g.save();
+    g.translate(4, 14);
+    g.fillStyle = 'rgba(43,42,41,0.13)';
+    g.beginPath();
+    g.arc(0, 0, r, 0, TAU);
+    g.fill();
+    g.restore();
+
+    // 3. 锅具材质配色（铸铁 / 不粘 / 不锈钢）
+    var rimCol = panId === 'tri_ply_stainless' ? '#B9B5AE' : (panId === 'non_stick' ? '#4C4A47' : '#262422');
+    var baseCol = panId === 'tri_ply_stainless' ? '#D5D1C9' : (panId === 'non_stick' ? '#3B3A38' : '#2D2B29');
+    var handleCol = panId === 'tri_ply_stainless' ? '#ABA7A0' : '#262422';
+
+    g.save();
+    g.rotate(0.78);
+    roundRectPath(g, r - 10, -14 + 8, 108, 30, 15);
+    g.fillStyle = 'rgba(43,42,41,0.12)';
+    g.fill();
+    roundRectPath(g, r - 14, -15, 110, 30, 15);
+    g.fillStyle = handleCol;
+    g.fill();
+    g.fillStyle = PAL.bg;
+    g.beginPath();
+    g.ellipse(r + 74, 0, 10, 6, 0, 0, TAU);
+    g.fill();
+    if (panId === 'cast_iron') {
+      roundRectPath(g, -r - 22, -26, 30, 52, 12);
+      g.fillStyle = rimCol;
+      g.fill();
+      roundRectPath(g, -r - 14, -15, 14, 30, 6);
+      g.fillStyle = PAL.bg;
+      g.fill();
+    }
+    g.restore();
+
+    g.fillStyle = rimCol;
+    g.beginPath();
+    g.arc(0, 0, r, 0, TAU);
+    g.fill();
+
+    if (panId === 'cast_iron') {
+      for (var sp = -1; sp <= 1; sp += 2) {
+        g.beginPath();
+        g.arc(sp * r * 0.96, 0, 17, 0, TAU);
+        g.fillStyle = rimCol;
+        g.fill();
+      }
+    }
+
+    g.fillStyle = baseCol;
+    g.beginPath();
+    g.arc(0, 0, r * 0.87, 0, TAU);
+    g.fill();
+
+    if (hasOil && !butterAdded) {
+      var og = g.createRadialGradient(-r * 0.15, -r * 0.15, 10, 0, 0, r * 0.82);
+      og.addColorStop(0, 'rgba(232,198,112,0.22)');
+      og.addColorStop(1, 'rgba(218,180,92,0.06)');
+      g.fillStyle = og;
+      g.beginPath();
+      g.arc(0, 0, r * 0.82, 0, TAU);
+      g.fill();
+    }
+
+    if (butterAdded) {
+      var bCol = panTemp > 160 ? 'rgba(104,58,24,0.78)' : (panTemp >= 120 ? 'rgba(222,168,52,0.68)' : 'rgba(248,226,136,0.62)');
+      g.fillStyle = bCol;
+      g.beginPath();
+      g.arc(0, 0, r * 0.78, 0, TAU);
+      g.fill();
+      if (panTemp >= 100 && panTemp <= 158) {
+        var now2 = performance.now() * 0.004;
+        g.fillStyle = panTemp >= 120 ? 'rgba(248,224,158,0.58)' : 'rgba(255,250,234,0.64)';
+        for (var b = 0; b < 22; b++) {
+          var ba = (b / 22) * TAU + now2 * 0.2;
+          var br = r * (0.58 + 0.12 * Math.sin(b * 3 + now2));
+          g.beginPath();
+          g.arc(Math.cos(ba) * br, Math.sin(ba) * br, 6 + (b % 4) * 2.5, 0, TAU);
+          g.fill();
+        }
+      }
+    }
+
+    g.restore();
+  }
+
+  // 旋钮外圈极简纯矢量图标：0档离火断开圆环，1~4档由单小焰递进至双焰/三焰
+  function drawFlameDrop(g, x, y, w, h, fillCol, coreCol) {
+    g.fillStyle = fillCol;
+    g.beginPath();
+    g.moveTo(x, y - h * 0.55);
+    g.bezierCurveTo(x + w * 0.65, y - h * 0.05, x + w * 0.62, y + h * 0.48, x, y + h * 0.48);
+    g.bezierCurveTo(x - w * 0.62, y + h * 0.48, x - w * 0.65, y - h * 0.05, x, y - h * 0.55);
+    g.closePath();
+    g.fill();
+    if (coreCol) {
+      g.fillStyle = coreCol;
+      g.beginPath();
+      g.moveTo(x, y - h * 0.12);
+      g.bezierCurveTo(x + w * 0.28, y + h * 0.12, x + w * 0.28, y + h * 0.36, x, y + h * 0.36);
+      g.bezierCurveTo(x - w * 0.28, y + h * 0.36, x - w * 0.28, y + h * 0.12, x, y - h * 0.12);
+      g.closePath();
+      g.fill();
+    }
+  }
+
+  function drawKnobTickIcon(g, cx, cy, lvl, active) {
+    var col = active ? (lvl === 0 ? PAL.ink : PAL.accent) : '#8D8982';
+    var core = active ? '#FCFBF7' : PAL.zone;
+    g.save();
+    if (lvl === 0) {
+      // 离火：极简电源断开图标（断口圆环 + 顶部短竖线）
+      g.strokeStyle = col;
+      g.lineWidth = 2.4;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.arc(cx, cy + 1, 6.2, -0.95, Math.PI * 1.32);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(cx, cy - 7.5);
+      g.lineTo(cx, cy - 1.2);
+      g.stroke();
+    } else if (lvl === 1) {
+      // 小火：迷你单焰
+      drawFlameDrop(g, cx, cy, 8.5, 13, col, null);
+    } else if (lvl === 2) {
+      // 中火：饱满单焰（带亮心）
+      drawFlameDrop(g, cx, cy, 11.5, 16.5, col, core);
+    } else if (lvl === 3) {
+      // 大火：并排双焰
+      drawFlameDrop(g, cx - 4.2, cy + 1, 8.5, 13.5, col, null);
+      drawFlameDrop(g, cx + 4.2, cy - 0.5, 10, 16, col, core);
+    } else {
+      // 猛火：三簇递增烈焰（中高两侧微低）
+      drawFlameDrop(g, cx - 6.8, cy + 2, 7.6, 12.2, col, null);
+      drawFlameDrop(g, cx + 6.8, cy + 2, 7.6, 12.2, col, null);
+      drawFlameDrop(g, cx, cy - 1, 10.6, 17.5, col, core);
+    }
+    g.restore();
+  }
+
+  // 极简纯图标圆形燃气灶旋钮（零文字！支持左右双向滑动、圆周旋转、点击外圈直达档位）
+  function drawStoveKnob(cx, cy) {
+    knobCenter.x = cx;
+    knobCenter.y = cy;
+    knobCenter.r = 48;
+    var arcR = 62;
+    var iconR = 83;
+    var bgR = 98;
+    var dialR = 46;
+    var powerW = sim ? sim.state.stovePowerW : 0;
+    var dispLvl = clamp(Math.round(((knobDisplayDeg - KNOB_MIN_DEG) / (KNOB_MAX_DEG - KNOB_MIN_DEG)) * 4), 0, 4);
+
+    // 底部极淡圆环底槽
+    ctx.beginPath();
+    ctx.arc(cx, cy, bgR, 0, TAU);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+
+    // 刻度弧轨道 (-135° 到 +135°，顶部为 -90°)
+    var startRad = (KNOB_MIN_DEG - 90) * Math.PI / 180;
+    var endRad = (KNOB_MAX_DEG - 90) * Math.PI / 180;
+    var curRad = (knobDisplayDeg - 90) * Math.PI / 180;
+
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 6.5;
+    ctx.strokeStyle = PAL.zoneDeep;
+    ctx.beginPath();
+    ctx.arc(cx, cy, arcR, startRad, endRad);
+    ctx.stroke();
+
+    if (knobDisplayDeg > KNOB_MIN_DEG + 1.5) {
+      ctx.strokeStyle = PAL.accent;
+      ctx.beginPath();
+      ctx.arc(cx, cy, arcR, startRad, curRad);
+      ctx.stroke();
+    }
+
+    // 外圈 5 档极简纯矢量图标（零文字）
+    for (var i = 0; i < 5; i++) {
+      var deg = KNOB_MIN_DEG + (i / 4) * (KNOB_MAX_DEG - KNOB_MIN_DEG);
+      var rad = (deg - 90) * Math.PI / 180;
+      var ix = cx + Math.cos(rad) * iconR;
+      var iy = cy + Math.sin(rad) * iconR;
+      drawKnobTickIcon(ctx, ix, iy, i, dispLvl === i);
+    }
+
+    // 实体旋钮 4px 硬底阴影
+    ctx.beginPath();
+    ctx.arc(cx, cy + 4, dialR, 0, TAU);
+    ctx.fillStyle = '#161514';
+    ctx.fill();
+
+    // 干净哑光深炭灰旋钮主体（无中心文字）
+    ctx.beginPath();
+    ctx.arc(cx, cy, dialR, 0, TAU);
+    ctx.fillStyle = PAL.ink;
+    ctx.fill();
+
+    // 内凹触觉圆面
+    ctx.beginPath();
+    ctx.arc(cx, cy, dialR - 9, 0, TAU);
+    ctx.fillStyle = '#363432';
+    ctx.fill();
+
+    // 阻尼旋转橘红指示指针（干净利落无文字干扰）
+    var ix1 = cx + Math.cos(curRad) * 10;
+    var iy1 = cy + Math.sin(curRad) * 10;
+    var ix2 = cx + Math.cos(curRad) * (dialR - 7);
+    var iy2 = cy + Math.sin(curRad) * (dialR - 7);
+    ctx.strokeStyle = powerW > 20 ? PAL.accent : '#FCFBF7';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ix1, iy1);
+    ctx.lineTo(ix2, iy2);
+    ctx.stroke();
+
+    // 极简中心触点小圆心
+    ctx.fillStyle = PAL.ink;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, TAU);
+    ctx.fill();
+
+    regHit('stove_knob', cx - bgR - 8, cy - bgR - 8, (bgR + 8) * 2, (bgR + 8) * 2, function (pt) {
+      if (!sim) return;
+      var dist = Math.hypot(pt.x - cx, pt.y - cy);
+      if (dist > dialR + 4) {
+        // 点击外圈刻度直接跳档
+        var clickDeg = Math.atan2(pt.y - cy, pt.x - cx) * 180 / Math.PI + 90;
+        if (clickDeg > 180) clickDeg -= 360;
+        if (clickDeg < -180) clickDeg += 360;
+        var clamped = clamp(clickDeg, KNOB_MIN_DEG, KNOB_MAX_DEG);
+        var targetLvl = clamp(Math.round(((clamped - KNOB_MIN_DEG) / (KNOB_MAX_DEG - KNOB_MIN_DEG)) * 4), 0, 4);
+        setKnobPowerW(SI.STOVE_POWERS_W[targetLvl], false);
+      } else {
+        var nextLvl = (sim.state.stoveLevel + 1) % 5;
+        setKnobPowerW(SI.STOVE_POWERS_W[nextLvl], false);
+      }
+    });
+  }
+
+  // 木柄金属刃牛排刀绘制（沿手指斜切轨迹实时绘制）
+  function drawSteakKnife(g, tipX, tipY, ang) {
+    g.save();
+    g.translate(tipX, tipY);
+    g.rotate(ang);
+
+    // 柔和刀影
+    g.save();
+    g.translate(6, 12);
+    g.fillStyle = 'rgba(43,42,41,0.16)';
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(-140, -14);
+    g.lineTo(-240, -10);
+    g.lineTo(-240, 12);
+    g.lineTo(-140, 12);
+    g.closePath();
+    g.fill();
+    g.restore();
+
+    // 金属刀刃（斜尖锋利廓形）
+    g.fillStyle = PAL.steel;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.quadraticCurveTo(-56, -15, -138, -14);
+    g.lineTo(-138, 10);
+    g.quadraticCurveTo(-50, 12, 0, 0);
+    g.closePath();
+    g.fill();
+
+    // 刀锋亮银高光刃口
+    g.strokeStyle = PAL.steelHi;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(-4, 1);
+    g.quadraticCurveTo(-52, 10, -134, 9);
+    g.stroke();
+
+    // 金属护手环
+    roundRectPath(g, -148, -15, 14, 27, 4);
+    g.fillStyle = '#9D9890';
+    g.fill();
+
+    // 胡桃木刀柄 + 底部立体深木边
+    roundRectPath(g, -248, -12, 104, 24, 11);
+    g.fillStyle = PAL.woodDark;
+    g.fill();
+    roundRectPath(g, -248, -14, 104, 22, 10);
+    g.fillStyle = PAL.wood;
+    g.fill();
+
+    // 两枚黄铜铆钉
+    g.fillStyle = '#DCBA72';
+    g.beginPath();
+    g.arc(-176, -3, 3.6, 0, TAU);
+    g.arc(-216, -3, 3.6, 0, TAU);
+    g.fill();
+
+    g.restore();
+  }
+
+  // 无边框 20 层热力竖条（支持备料页半透明微缩预览与煎制/醒肉实时温场）
+  function drawThermalStrip(x, y, w, h, alpha, showLabels, previewMode) {
+    ctx.save();
+    if (previewMode) ctx.globalAlpha = 0.72;
+    roundRectPath(ctx, x, y, w, h, w * 0.5);
+    ctx.clip();
+
+    var grad = ctx.createLinearGradient(0, y, 0, y + h);
+    if (previewMode || !sim) {
+      // 备料页预览：示意表层微红至中心深红的 20 层温场结构
+      grad.addColorStop(0, '#9E4C32');
+      grad.addColorStop(0.22, '#C86D6A');
+      grad.addColorStop(0.5, '#A8323B');
+      grad.addColorStop(0.78, '#C86D6A');
+      grad.addColorStop(1, '#9E4C32');
+    } else {
+      // 单一数据源：严格按每层不可逆最高峰值温 layerPeakTemp[idx] 着色，降温后绝不把已熟变灰的肉重新画红
+      var st = sim.state;
+      for (var i = 0; i < st.N; i++) {
+        var idx = st.N - 1 - i;
+        var peakT = st.layerPeakTemp[idx];
+        grad.addColorStop(i / (st.N - 1), rgbStr(donenessColor(peakT)));
+      }
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+
+    if (showLabels && sim && !previewMode) {
+      var st2 = sim.state;
+      var topT = lerp(st2.prevT[st2.N - 1], st2.T[st2.N - 1], alpha);
+      var coreT = (lerp(st2.prevT[9], st2.T[9], alpha) + lerp(st2.prevT[10], st2.T[10], alpha)) * 0.5;
+      var botT = lerp(st2.prevT[0], st2.T[0], alpha);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = PAL.inkMuted;
+      ctx.font = 'bold 16px ' + FONT_FAMILY;
+      ctx.fillText(Math.round(topT) + '℃', x + w + 10, y + 18);
+      ctx.fillStyle = PAL.ink;
+      ctx.font = 'bold 18px ' + FONT_FAMILY;
+      ctx.fillText(coreT.toFixed(1) + '℃', x + w + 10, y + h * 0.5);
+      ctx.fillStyle = PAL.inkMuted;
+      ctx.font = 'bold 16px ' + FONT_FAMILY;
+      ctx.fillText(Math.round(botT) + '℃', x + w + 10, y + h - 18);
+    }
+  }
+
+  // 大号无边框 20 层有机牛排切面
+  function drawOrganicCrossSection(x, y, w, h) {
+    if (!sim) return;
+    var st = sim.state;
+    var cx = x + w * 0.5;
+    var cy = y + h * 0.5;
+    var hw = w * 0.5;
+    var hh = h * 0.5;
+
+    function traceSlice(inset) {
+      var iw = hw - inset;
+      var ih = hh - inset;
+      ctx.beginPath();
+      ctx.moveTo(cx - iw * 0.84, cy - ih * 0.82);
+      ctx.bezierCurveTo(cx - iw * 0.25, cy - ih * 1.04, cx + iw * 0.30, cy - ih * 1.00, cx + iw * 0.85, cy - ih * 0.78);
+      ctx.bezierCurveTo(cx + iw * 1.04, cy - ih * 0.42, cx + iw * 1.03, cy + ih * 0.42, cx + iw * 0.84, cy + ih * 0.82);
+      ctx.bezierCurveTo(cx + iw * 0.28, cy + ih * 1.02, cx - iw * 0.30, cy + ih * 1.00, cx - iw * 0.85, cy + ih * 0.80);
+      ctx.bezierCurveTo(cx - iw * 1.04, cy + ih * 0.44, cx - iw * 1.03, cy - ih * 0.44, cx - iw * 0.84, cy - ih * 0.82);
+      ctx.closePath();
+    }
+
+    ctx.save();
+    ctx.save();
+    ctx.translate(0, 7);
+    traceSlice(0);
+    ctx.fillStyle = 'rgba(43,42,41,0.14)';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    traceSlice(4);
+    ctx.clip();
+
+    var grad = ctx.createLinearGradient(0, y, 0, y + h);
+    for (var i = 0; i < st.N; i++) {
+      var idx = st.N - 1 - i;
+      grad.addColorStop(i / (st.N - 1), rgbStr(donenessColor(st.layerPeakTemp[idx])));
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(x - 6, y - 6, w + 12, h + 12);
+
+    for (var f = 0; f < 34; f++) {
+      var fx = x + 16 + seededRand(f * 13 + 3) * (w - 32);
+      var fy = y + 14 + seededRand(f * 13 + 7) * (h - 28);
+      var flen = 22 + seededRand(f * 13 + 11) * 48;
+      var fang = -0.35 + seededRand(f * 13 + 17) * 0.7;
+      ctx.strokeStyle = f % 2 === 0 ? 'rgba(92,24,26,0.12)' : 'rgba(255,232,220,0.16)';
+      ctx.lineWidth = 1.4 + seededRand(f * 7) * 1.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.quadraticCurveTo(fx + Math.cos(fang) * flen * 0.5, fy + Math.sin(fang) * flen * 0.5 + 4, fx + Math.cos(fang) * flen, fy + Math.sin(fang) * flen);
+      ctx.stroke();
+    }
+
+    var flecks = Math.round(clamp(st.imfPct * 0.75, 4, 22));
+    for (var m = 0; m < flecks; m++) {
+      var mx = x + 36 + seededRand(m * 29 + 4) * (w - 72);
+      var my = y + 24 + seededRand(m * 29 + 8) * (h - 48);
+      ctx.fillStyle = 'rgba(252,240,218,0.34)';
+      ctx.beginPath();
+      ctx.ellipse(mx, my, 9 + (m % 4) * 3.5, 3.0 + (m % 2) * 1.4, (m % 5 - 2) * 0.25, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    var avgCrust = (st.crust[0] + st.crust[1]) * 0.5;
+    var crustCol = lerpRgb([118, 68, 42], [58, 28, 16], clamp(avgCrust / 80, 0, 1));
+    traceSlice(3);
+    ctx.strokeStyle = rgbStr(crustCol);
+    ctx.lineWidth = 9;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // 正六边形六维雷达图（顶点依次：熟度、焦壳、灰边、融脂、香气、汁水）
+  function drawHexRadarChart(cx, cy, radius, dims) {
+    ctx.save();
+    // 3 层同心正六边形浅灰网格
+    var rings = [0.33, 0.66, 1.0];
+    ctx.strokeStyle = PAL.zoneDeep;
+    ctx.lineWidth = 1.8;
+    for (var r = 0; r < rings.length; r++) {
+      var rr = radius * rings[r];
+      ctx.beginPath();
+      for (var i = 0; i < 6; i++) {
+        var ang = -Math.PI * 0.5 + (i * TAU) / 6;
+        var px = cx + Math.cos(ang) * rr;
+        var py = cy + Math.sin(ang) * rr;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      if (r === 2) {
+        ctx.fillStyle = 'rgba(236,232,223,0.52)';
+        ctx.fill();
+      }
+      ctx.stroke();
+    }
+
+    // 6 条径向轴线
+    for (var a = 0; a < 6; a++) {
+      var aAng = -Math.PI * 0.5 + (a * TAU) / 6;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(aAng) * radius, cy + Math.sin(aAng) * radius);
+      ctx.stroke();
+    }
+
+    // 哑光赤陶橙半透明数据多边形
+    var pts = [];
+    ctx.beginPath();
+    for (var k = 0; k < 6; k++) {
+      var val = clamp((dims[k] ? dims[k].score : 0) / 100, 0.08, 1.0);
+      var kAng = -Math.PI * 0.5 + (k * TAU) / 6;
+      var kx = cx + Math.cos(kAng) * radius * val;
+      var ky = cy + Math.sin(kAng) * radius * val;
+      pts.push({ x: kx, y: ky });
+      if (k === 0) ctx.moveTo(kx, ky);
+      else ctx.lineTo(kx, ky);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(200,90,50,0.28)';
+    ctx.fill();
+    ctx.strokeStyle = PAL.accent;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 实心顶点圆点 + 顶点维度与分值标注
+    for (var v = 0; v < 6; v++) {
+      ctx.fillStyle = PAL.accent;
+      ctx.beginPath();
+      ctx.arc(pts[v].x, pts[v].y, 5, 0, TAU);
+      ctx.fill();
+
+      var vAng = -Math.PI * 0.5 + (v * TAU) / 6;
+      var cosA = Math.cos(vAng);
+      var sinA = Math.sin(vAng);
+      var lx = cx + cosA * (radius + 32);
+      var ly = cy + sinA * (radius + 26);
+
+      ctx.textBaseline = 'middle';
+      if (Math.abs(cosA) < 0.15) ctx.textAlign = 'center';
+      else if (cosA > 0) ctx.textAlign = 'left';
+      else ctx.textAlign = 'right';
+
+      var dim = dims[v];
+      ctx.fillStyle = PAL.ink;
+      ctx.font = 'bold 21px ' + FONT_FAMILY;
+      ctx.fillText(dim.label + ' ' + dim.score, lx, ly);
+    }
+
+    ctx.restore();
+  }
+
+  /* =========================================================================
+   * 11. 五屏极简高质渲染
+   * ========================================================================= */
+
+  // 选材页单行居中均分轨道（全部排满，无需横向滑动）
+  function drawCenteredRow(rowKey, y, rowLabel, items, activeIdx, onSelect) {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = 'bold 21px ' + FONT_FAMILY;
+    ctx.fillText(rowLabel, 34, y + 28);
+
+    var tx = 104;
+    var tw = 582;
+    var th = 56;
+    roundRectPath(ctx, tx, y, tw, th, 28);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+
+    var gap = 6;
+    var itemW = (tw - 12 - gap * (items.length - 1)) / items.length;
+    for (var i = 0; i < items.length; i++) {
+      var ix = tx + 6 + i * (itemW + gap);
+      var active = i === activeIdx;
+      if (active) {
+        roundRectPath(ctx, ix, y + 5, itemW, th - 10, 23);
+        ctx.fillStyle = PAL.ink;
+        ctx.fill();
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = active ? '#FCFBF7' : PAL.ink;
+      ctx.font = (active ? 'bold ' : '600 ') + '21px ' + FONT_FAMILY;
+      ctx.fillText(items[i].label, ix + itemW * 0.5, y + th * 0.5 + 1);
+
+      regHit('opt_' + rowKey + '_' + i, ix, y, itemW, th, (function (idx) {
+        return function () {
+          onSelect(idx);
+          playSfx('switch');
+        };
+      })(i));
+    }
+  }
+
+  // 屏 1：选材页
+  function drawTitleScreen() {
+    var top = safeTopY + 8;
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 58px ' + FONT_FAMILY;
+    ctx.fillText(TITLE, 360, top + 34);
+
+    // 居中主角煎锅：仅展示当前选中的牛排部位解剖轮廓、分级霜降雪花与底油（无固定蒜瓣与香草装饰）
+    var panY = top + 240;
+    drawSkilletArt(ctx, 350, panY, 152, curPan().id, {
+      stovePowerW: 0,
+      hasOil: curOil().id !== 'none',
+      butterAdded: false
+    });
+    drawSteakArt(ctx, 346, panY - 6, 100, 65, {
+      cutId: curCut().id,
+      imfPct: curGrade().data.imf_pct.default,
+      crust: 0,
+      thickMm: curThick().mm
+    });
+    regHit('title_pan_start', 170, panY - 165, 380, 330, startPrep);
+
+    var listY = top + 448;
+    var rowGap = 72;
+    drawCenteredRow('cut', listY, '部位', CUT_LIST, cutIdx, function (i) { cutIdx = i; });
+    drawCenteredRow('grade', listY + rowGap, '分级', GRADE_LIST, gradeIdx, function (i) { gradeIdx = i; });
+    drawCenteredRow('thick', listY + rowGap * 2, '厚度', THICK_LIST, thickIdx, function (i) { thickIdx = i; });
+    drawCenteredRow('pan', listY + rowGap * 3, '锅具', PAN_LIST, panIdx, function (i) { panIdx = i; });
+    drawCenteredRow('oil', listY + rowGap * 4, '底油', OIL_LIST, oilIdx, function (i) { oilIdx = i; });
+
+    var btnY = Math.min(safeBottomY - 96, listY + rowGap * 5 + 26);
+    drawKeycap('btn_start', 34, btnY, 652, 86, '开始', {
+      fill: PAL.accent,
+      lip: PAL.accentLip,
+      fontSize: 32,
+      radius: 22,
+      onTap: startPrep
+    });
+  }
+
+  // 屏 2：备料页（直观画面反馈 + 激活开关下方 1 行 <=8 字极简轻提示）
+  function drawPrepScreen() {
+    drawIconButtons(686, safeTopY + 24);
+
+    var matY = safeTopY + 78;
+    var matH = 540;
+    roundRectPath(ctx, 34, matY, 652, matH, 32);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+
+    var steakCx = thermalMirrorOn ? 316 : 360;
+    var steakCy = matY + matH * 0.5;
+    var isWet = !overnightDryOn && prepWipedCount < 2;
+
+    drawSteakArt(ctx, steakCx, steakCy, 162, 104, {
+      cutId: curCut().id,
+      imfPct: curGrade().data.imf_pct.default,
+      thickMm: curThick().mm,
+      wetLevel: isWet ? (prepWipedCount === 0 ? 1.0 : 0.45) : 0,
+      dryMatte: overnightDryOn,
+      droplets: prepDroplets
+    });
+
+    // 开启「热力镜」后，在牛排右侧立刻浮现半透明微型 20 层热力条预览
+    if (thermalMirrorOn) {
+      drawThermalStrip(574, matY + 136, 30, 268, 0, false, true);
+    }
+
+    // 仅未开启风干肉时绘制厨房纸擦拭交互
+    if (!overnightDryOn) {
+      ctx.save();
+      var tx = wipeAnim > 0 ? (steakCx + Math.sin(wipeAnim * Math.PI * 2.5) * 95) : (steakCx + 118);
+      var ty = wipeAnim > 0 ? (steakCy - 6 + Math.cos(wipeAnim * Math.PI * 2) * 26) : (steakCy + 58);
+      var rot = wipeAnim > 0 ? (-0.18 + Math.sin(wipeAnim * Math.PI * 3) * 0.2) : 0.22;
+      ctx.translate(tx, ty);
+      ctx.rotate(rot);
+      roundRectPath(ctx, -60, -42 + 8, 120, 88, 12);
+      ctx.fillStyle = 'rgba(43,42,41,0.10)';
+      ctx.fill();
+      roundRectPath(ctx, -60, -42, 120, 88, 12);
+      ctx.fillStyle = PAL.paper;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(165,155,140,0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-40, -8);
+      ctx.quadraticCurveTo(0, -18, 40, -4);
+      ctx.moveTo(-36, 16);
+      ctx.quadraticCurveTo(4, 10, 42, 20);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    regHit('prep_steak', 54, matY + 24, 596, matH - 48, wipeSteakPrep);
+
+    // 两个无副标题开关 + 开启时正下方淡显 1 行 <=8 字极简轻提示
+    var swY = matY + matH + 28;
+    drawKeycap('sw_mirror', 34, swY, 314, 74, '热力镜', {
+      fill: thermalMirrorOn ? PAL.sage : PAL.zone,
+      lip: thermalMirrorOn ? PAL.sageLip : PAL.zoneLip,
+      textCol: thermalMirrorOn ? '#FCFBF7' : PAL.ink,
+      fontSize: 26,
+      radius: 22,
+      onTap: function () {
+        thermalMirrorOn = !thermalMirrorOn;
+        playSfx('switch');
+      }
+    });
+
+    drawKeycap('sw_dry', 372, swY, 314, 74, '风干肉', {
+      fill: overnightDryOn ? PAL.sage : PAL.zone,
+      lip: overnightDryOn ? PAL.sageLip : PAL.zoneLip,
+      textCol: overnightDryOn ? '#FCFBF7' : PAL.ink,
+      fontSize: 26,
+      radius: 22,
+      onTap: function () {
+        overnightDryOn = !overnightDryOn;
+        playSfx('switch');
+      }
+    });
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = '600 17px ' + FONT_FAMILY;
+    if (thermalMirrorOn) {
+      ctx.fillText('煎时透视20层温场', 34 + 157, swY + 98);
+    }
+    if (overnightDryOn) {
+      ctx.fillText('表皮极干·结壳更快', 372 + 157, swY + 98);
+    }
+
+    var btnY = Math.min(safeBottomY - 92, swY + 126);
+    drawKeycap('btn_drop', 34, btnY, 652, 84, '下锅', {
+      fill: PAL.accent,
+      lip: PAL.accentLip,
+      fontSize: 32,
+      radius: 22,
+      onTap: startSear
+    });
+  }
+
+  // 屏 3：煎制页（独立三香料浮层 + 圆形燃气旋钮 + 牛排夹 180° 翻面动画）
+  function drawSearScreen(alpha) {
+    if (!sim) return;
+    var st = sim.state;
+    var dispPan = lerp(st.prevPanTemp, st.panTemp, alpha);
+    var dispCore = (lerp(st.prevT[9], st.T[9], alpha) + lerp(st.prevT[10], st.T[10], alpha)) * 0.5;
+    var activeScale = getActiveTimeScale();
+
+    var y = safeTopY;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = 'bold 18px ' + FONT_FAMILY;
+    ctx.fillText('锅温', 34, y + 8);
+    ctx.fillStyle = st.oilSmoking || st.coatingOverheat ? PAL.stamp : PAL.ink;
+    ctx.font = '900 40px ' + FONT_FAMILY;
+    ctx.fillText(Math.round(dispPan) + '℃', 34, y + 48);
+
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = 'bold 18px ' + FONT_FAMILY;
+    ctx.fillText('中心温', 196, y + 8);
+    ctx.fillStyle = PAL.accent;
+    ctx.font = '900 40px ' + FONT_FAMILY;
+    ctx.fillText(dispCore.toFixed(1) + '℃', 196, y + 48);
+
+    // 真实物理模拟计时器（与 1倍/4倍 物理步进时间轴严格对齐，等宽不抖动）
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = 'bold 18px ' + FONT_FAMILY;
+    ctx.fillText('计时', 382, y + 8);
+    drawTabularClock(380, y + 48, formatClock(st.searTime), 40, PAL.ink);
+
+    drawIconButtons(686, y + 26);
+    if (activeScale > 1) {
+      drawFastBadge(686, y + 66, '快进中 · 四倍');
+    }
+
+    var shakeX = panShake > 0 ? Math.sin(performance.now() * 0.08) * panShake * 6 : 0;
+    var shakeY = panShake > 0 ? Math.cos(performance.now() * 0.09) * panShake * 4 : 0;
+    var panCx = (thermalMirrorOn ? 286 : 308) + shakeX;
+    var panCy = y + 362 + shakeY;
+    var panR = 196;
+
+    drawSkilletArt(ctx, panCx, panCy, panR, st.pan.id, {
+      stovePowerW: st.stovePowerW,
+      hasOil: !!st.oil,
+      butterAdded: st.butterAdded,
+      panTemp: dispPan
+    });
+
+    // 区分落在锅侧热油区与牛排顶部的动态香料
+    var sideHerbs = {};
+    var topHerbs = {};
+    var hasSideHerb = false;
+    var hasTopHerb = false;
+    var hKeys = ['garlic', 'thyme', 'rosemary'];
+    for (var hk = 0; hk < hKeys.length; hk++) {
+      var hName = hKeys[hk];
+      if (!st.aromatics[hName]) continue;
+      if (!aromaticDrops[hName]) assignAromaticDrop(hName);
+      if (aromaticDrops[hName].onSide || st.aromaticsPlacement === 'pan_oil_pool') {
+        sideHerbs[hName] = true;
+        hasSideHerb = true;
+      } else {
+        topHerbs[hName] = true;
+        hasTopHerb = true;
+      }
+    }
+    var aromDyn = {
+      panTemp: dispPan,
+      basting: st.butterAdded && (st.bastingActiveTimer > 0 || basteSpoon.active),
+      drops: aromaticDrops
+    };
+    if (hasSideHerb) {
+      drawIndependentAromatics(ctx, panCx, panCy + 16, sideHerbs, 0.94, st.aromaticBurnScore > 25, aromDyn);
+    }
+
+    // 计算牛排夹翻面提起高度与 180° 翻转缩放
+    var liftY = 0;
+    var flipScaleY = 1;
+    if (tongsFlip.active && tongsFlip.progress >= 0.22 && tongsFlip.progress <= 0.74) {
+      var fu = (tongsFlip.progress - 0.22) / 0.52;
+      liftY = -Math.sin(fu * Math.PI) * 58;
+      flipScaleY = Math.cos(fu * Math.PI);
+    }
+
+    var wetVis = st.WInit[st.N - 1] > 1e-9 ? clamp(st.W[st.N - 1] / st.WInit[st.N - 1], 0, 1) : 0;
+    drawSteakArt(ctx, panCx, panCy - 6 + liftY, 114, 74, {
+      cutId: st.cut.id,
+      imfPct: st.imfPct,
+      crust: st.crust[1],
+      charAmt: st.charAmt[1],
+      thickMm: st.thicknessMm,
+      wetLevel: wetVis * 0.4,
+      butterGloss: st.butterAdded,
+      aromaticsOnTop: (hasTopHerb && !tongsFlip.active) ? topHerbs : null,
+      aromaticBurnt: st.aromaticBurnScore > 25,
+      aromaticDyn: aromDyn,
+      flipScale: flipScaleY,
+      shadowLift: -liftY
+    });
+
+    // 不锈钢牛排夹前景绘制
+    if (tongsFlip.active) {
+      drawSteakTongs(ctx, panCx, panCy - 6, liftY, tongsFlip.progress);
+    }
+
+    // 淋油银勺动画
+    if (basteSpoon.active || st.bastingActiveTimer > 0) {
+      var sx = panCx + 42 + Math.sin(basteSpoon.phase) * 44;
+      var sy = panCy - 18 + Math.cos(basteSpoon.phase * 0.8) * 18;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(-0.48);
+      ctx.strokeStyle = '#8F8A83';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(16, 0);
+      ctx.lineTo(106, -12);
+      ctx.stroke();
+      ctx.fillStyle = '#D5D0C8';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 24, 15, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = dispPan > 160 ? '#743D18' : '#E2AA3B';
+      ctx.beginPath();
+      ctx.ellipse(-2, 0, 16, 10, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    regHit('sear_steak', panCx - 135, panCy - 102, 270, 204, function () {
+      if (st.butterAdded) doButterAction();
+      else startTongsFlip(0, -1);
+    });
+
+    if (thermalMirrorOn) {
+      drawThermalStrip(552, y + 162, 34, 258, alpha, true, false);
+    }
+
+    var isFast = activeScale > 1;
+    drawKeycap('btn_speed', 546, y + 452, 140, 70, isFast ? '快进4倍' : '真实1倍', {
+      fill: isFast ? PAL.accent : PAL.zone,
+      lip: isFast ? PAL.accentLip : PAL.zoneLip,
+      textCol: isFast ? '#FCFBF7' : PAL.ink,
+      fontSize: 23,
+      radius: 20,
+      onTap: function () { /* pointerdown/up 处理 */ }
+    });
+
+    // 操作键行：翻面 / 淋油 / 香料
+    var ctrlY = Math.min(safeBottomY - 282, y + 602);
+    var gap = 16;
+    var bw = Math.floor((652 - gap * 2) / 3);
+
+    drawKeycap('btn_flip', 34, ctrlY, bw, 74, '翻面', {
+      fill: PAL.accent,
+      lip: PAL.accentLip,
+      fontSize: 28,
+      radius: 20,
+      onTap: function () { startTongsFlip(0, -1); }
+    });
+
+    drawKeycap('btn_butter', 34 + bw + gap, ctrlY, bw, 74, '淋油', {
+      fill: st.butterAdded ? PAL.butter : PAL.zone,
+      lip: st.butterAdded ? PAL.butterLip : PAL.zoneLip,
+      textCol: PAL.ink,
+      fontSize: 28,
+      radius: 20,
+      onTap: doButterAction
+    });
+
+    drawKeycap('btn_aromatics', 34 + (bw + gap) * 2, ctrlY, bw, 74, '香料', {
+      fill: (st.aromaticsAdded || herbsMenuOpen) ? PAL.sage : PAL.zone,
+      lip: (st.aromaticsAdded || herbsMenuOpen) ? PAL.sageLip : PAL.zoneLip,
+      textCol: (st.aromaticsAdded || herbsMenuOpen) ? '#FCFBF7' : PAL.ink,
+      fontSize: 28,
+      radius: 20,
+      onTap: function () {
+        herbsMenuOpen = !herbsMenuOpen;
+        playSfx('tap');
+      }
+    });
+
+    // 底部：极简圆形燃气灶旋钮（左侧居中，0–2100W 连续阻尼）+ 右侧「起锅」
+    var knobCy = Math.min(safeBottomY - 96, ctrlY + 184);
+    drawStoveKnob(196, knobCy);
+
+    var nearPull = dispCore >= st.cut.recommended_core_temp_c.ideal - 7.0;
+    drawKeycap('btn_rest', 376, knobCy - 42, 310, 84, '起锅', {
+      fill: nearPull ? PAL.accent : PAL.ink,
+      lip: nearPull ? PAL.accentLip : '#151413',
+      fontSize: 30,
+      radius: 22,
+      onTap: startRestPhase
+    });
+
+    // 点击「香料」后展开的轻量悬浮多选条（拍蒜 / 百里香 / 迷迭香）
+    if (herbsMenuOpen) {
+      var popW = 368;
+      var popH = 74;
+      var popX = 686 - popW;
+      var popY = ctrlY - popH - 16;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(43,42,41,0.16)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      roundRectPath(ctx, popX, popY, popW, popH, 24);
+      ctx.fillStyle = PAL.paper;
+      ctx.fill();
+      ctx.restore();
+
+      var chipW = (popW - 28) / 3;
+      for (var hi = 0; hi < AROMATIC_UI.length; hi++) {
+        var hItem = AROMATIC_UI[hi];
+        var hx = popX + 8 + hi * (chipW + 6);
+        var activeH = !!st.aromatics[hItem.key];
+        roundRectPath(ctx, hx, popY + 10, chipW, popH - 20, 16);
+        ctx.fillStyle = activeH ? PAL.sage : PAL.zone;
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = activeH ? '#FCFBF7' : PAL.ink;
+        ctx.font = 'bold 21px ' + FONT_FAMILY;
+        ctx.fillText(hItem.label, hx + chipW * 0.5, popY + popH * 0.5 + 1);
+
+        regHit('herb_' + hItem.key, hx, popY + 6, chipW, popH - 12, (function (k, lbl) {
+          return function () {
+            var on = sim.toggleAromatic(k);
+            playSfx('switch');
+            if (on) {
+              assignAromaticDrop(k);
+              spawnPopup('投入' + lbl, 330, safeTopY + 310, PAL.sage);
+            } else {
+              delete aromaticDrops[k];
+            }
+          };
+        })(hItem.key, hItem.label));
+      }
+    }
+  }
+
+  // 屏 4：醒肉页（同步显示真实物理醒肉计时）
+  function drawRestScreen(alpha) {
+    if (!sim) return;
+    var st = sim.state;
+    var activeScale = getActiveTimeScale();
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = 'bold 18px ' + FONT_FAMILY;
+    ctx.fillText('醒肉', 36, safeTopY + 8);
+    drawTabularClock(34, safeTopY + 46, formatClock(st.restTime), 38, PAL.ink);
+
+    drawIconButtons(686, safeTopY + 24);
+    if (activeScale > 1) {
+      drawFastBadge(686, safeTopY + 62, '快进中 · 十五倍');
+    }
+
+    var matY = safeTopY + 108;
+    var matH = 440;
+    roundRectPath(ctx, 34, matY, 652, matH, 32);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+
+    var rackX = thermalMirrorOn ? 74 : 114;
+    var rackW = thermalMirrorOn ? 416 : 492;
+    var rackY = matY + 84;
+    var rackH = 272;
+    ctx.save();
+    ctx.strokeStyle = PAL.rack;
+    ctx.lineWidth = 4;
+    roundRectPath(ctx, rackX, rackY, rackW, rackH, 16);
+    ctx.stroke();
+    ctx.lineWidth = 3;
+    for (var gx = rackX + 34; gx < rackX + rackW - 20; gx += 34) {
+      ctx.beginPath();
+      ctx.moveTo(gx, rackY + 4);
+      ctx.lineTo(gx, rackY + rackH - 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    drawSteakArt(ctx, rackX + rackW * 0.5, rackY + rackH * 0.5 - 4, 146, 92, {
+      cutId: st.cut.id,
+      imfPct: st.imfPct,
+      crust: st.crust[1],
+      charAmt: st.charAmt[1],
+      thickMm: st.thicknessMm,
+      butterGloss: st.butterAdded,
+      aromaticsOnTop: st.aromaticsAdded ? st.aromatics : null,
+      aromaticDyn: { panTemp: 55, basting: false, drops: aromaticDrops }
+    });
+
+    if (thermalMirrorOn) {
+      drawThermalStrip(548, matY + 78, 34, 284, alpha, true, false);
+    }
+
+    var dispCore = (lerp(st.prevT[9], st.T[9], alpha) + lerp(st.prevT[10], st.T[10], alpha)) * 0.5;
+    var riseVal = st.restPeakReached
+      ? Math.max(0, st.peakCoreTemp - st.pullCoreTemp)
+      : Math.max(0, Math.min(st.peakCoreTemp, dispCore) - st.pullCoreTemp);
+    var prog = clamp(st.restPeakReached ? 1 : (st.restTime / restTargetSec), 0, 1);
+
+    var numY = matY + matH + 84;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 66px ' + FONT_FAMILY;
+    ctx.fillText(dispCore.toFixed(1) + '℃', 426, numY);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = st.restPeakReached ? PAL.accent : PAL.sage;
+    ctx.font = '900 32px ' + FONT_FAMILY;
+    ctx.fillText('+' + riseVal.toFixed(1) + '℃', 446, numY + 6);
+
+    var barY = numY + 66;
+    roundRectPath(ctx, 56, barY, 608, 18, 9);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+    roundRectPath(ctx, 56, barY, Math.max(18, 608 * prog), 18, 9);
+    ctx.fillStyle = st.restPeakReached ? PAL.accent : PAL.sage;
+    ctx.fill();
+
+    var btnY = Math.min(safeBottomY - 96, barY + 72);
+    var isFast = activeScale > 1;
+    drawKeycap('btn_speed', 34, btnY, 270, 86, isFast ? '快进15倍' : '真实1倍', {
+      fill: isFast ? PAL.accent : PAL.zone,
+      lip: isFast ? PAL.accentLip : PAL.zoneLip,
+      textCol: isFast ? '#FCFBF7' : PAL.ink,
+      fontSize: 28,
+      radius: 22,
+      onTap: function () { /* pointerdown/up */ }
+    });
+
+    drawKeycap('btn_slice', 324, btnY, 362, 86, '切开', {
+      fill: st.restPeakReached ? PAL.accent : PAL.ink,
+      lip: st.restPeakReached ? PAL.accentLip : '#151413',
+      fontSize: 30,
+      radius: 22,
+      onTap: enterSlicePhase
+    });
+  }
+
+  // 切开页（04）：真实肌纤维 + 逆纹引导线 + 木柄牛排刀斜切动画 + 沿刀口掰开
+  function drawSliceScreen() {
+    if (!sim) return;
+    var st = sim.state;
+    drawIconButtons(686, safeTopY + 24);
+
+    var matY = safeTopY + 86;
+    var matH = 620;
+    roundRectPath(ctx, 34, matY, 652, matH, 32);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+
+    var guide = getSliceGuideCoords();
+    if (!sliced) {
+      drawSteakArt(ctx, guide.cx, guide.cy, 178, 114, {
+        cutId: st.cut.id,
+        imfPct: st.imfPct,
+        crust: st.crust[1],
+        charAmt: st.charAmt[1],
+        thickMm: st.thicknessMm,
+        butterGloss: st.butterAdded,
+        showFibers: true
+      });
+
+      // 柔和「逆纹」下刀引导线（垂直于肌纤维）
+      var pulse = 0.45 + 0.45 * ((Math.sin(performance.now() * 0.006) + 1) * 0.5);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(252,251,247,' + pulse.toFixed(2) + ')';
+      ctx.lineWidth = 4.5;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.moveTo(guide.x1, guide.y1);
+      ctx.lineTo(guide.x2, guide.y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 极简两字「逆纹」标签
+      roundRectPath(ctx, guide.x2 + 12, guide.y2 - 18, 70, 34, 17);
+      ctx.fillStyle = PAL.paper;
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = PAL.accent;
+      ctx.font = 'bold 19px ' + FONT_FAMILY;
+      ctx.fillText('逆纹', guide.x2 + 47, guide.y2);
+      ctx.restore();
+
+      // 手指划过刀痕 + 跟随木柄牛排刀
+      if (sliceTrail.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(72,26,22,0.55)';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sliceTrail[0].x, sliceTrail[0].y);
+        for (var i = 1; i < sliceTrail.length; i++) ctx.lineTo(sliceTrail[i].x, sliceTrail[i].y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (knifeState.active) {
+        drawSteakKnife(ctx, knifeState.x, knifeState.y, knifeState.angle);
+      } else {
+        // 静态轻歇于下刀起点的牛排刀提示
+        var idleShift = Math.sin(performance.now() * 0.004) * 8;
+        drawSteakKnife(ctx, guide.x1 + idleShift * 0.4, guide.y1 + idleShift, guide.ang);
+      }
+
+      regHit('slice_zone', 44, matY, 632, matH, triggerAutoKnifeSlice);
+    } else {
+      // 沿斜切刀口向两侧微微掰开，露出 20 层熟度切面
+      var split = Math.min(1, sliceProgress) * 58;
+      var nx = -Math.sin(guide.ang);
+      var ny = Math.cos(guide.ang);
+
+      drawSteakArt(ctx, guide.cx - nx * split, guide.cy - ny * split - 18, 162, 76, {
+        cutId: st.cut.id,
+        imfPct: st.imfPct,
+        crust: st.crust[1],
+        charAmt: st.charAmt[1],
+        thickMm: st.thicknessMm
+      });
+      var bh = Math.round(162 * Math.min(1, sliceProgress * 1.35));
+      if (bh > 14) {
+        drawOrganicCrossSection(166, guide.cy - bh * 0.5 + 24, 388, bh);
+      }
+    }
+  }
+
+  // 屏 5：结算页（S~D- 印章 + 20层切面 + 诊断毒舌锐评 + 正六边形六维雷达图 + 双键）
+  function drawResultScreen() {
+    if (!resultReport || !sim) return;
+    var r = resultReport;
+    var top = safeTopY + 4;
+
+    // 左上：大号总分 + 熟度
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 54px ' + FONT_FAMILY;
+    ctx.fillText(r.total + ' 分 · ' + r.doneness.name_zh, 36, top + 34);
+
+    // 右上：S 至 D- 多档哑光朱红倾斜印章
+    ctx.save();
+    ctx.translate(616, top + 40);
+    ctx.rotate(-0.14);
+    roundRectPath(ctx, -56, -34, 112, 68, 12);
+    ctx.strokeStyle = PAL.stamp;
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    roundRectPath(ctx, -49, -27, 98, 54, 7);
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.stamp;
+    ctx.font = '900 40px ' + FONT_FAMILY;
+    ctx.fillText(r.stamp, 0, 2);
+    ctx.restore();
+
+    // 中上：大号无边框 20 层有机切面
+    var zoneY = top + 92;
+    var zoneH = 216;
+    roundRectPath(ctx, 34, zoneY, 652, zoneH, 28);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+    drawOrganicCrossSection(118, zoneY + 34, 484, 148);
+
+    // 3 项关键数值（中心温 / 灰边 / 余温）
+    var mY = zoneY + zoneH + 34;
+    var metrics = [
+      { k: '中心温', v: r.coreMax.toFixed(1) + '℃', c: PAL.accent },
+      { k: '灰边', v: r.grayMm.toFixed(1) + '毫米', c: PAL.ink },
+      { k: '余温', v: '+' + r.carryoverC.toFixed(1) + '℃', c: PAL.sage }
+    ];
+    for (var mi = 0; mi < 3; mi++) {
+      var mx = 144 + mi * 216;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = PAL.inkMuted;
+      ctx.font = 'bold 17px ' + FONT_FAMILY;
+      ctx.fillText(metrics[mi].k, mx, mY - 14);
+      ctx.fillStyle = metrics[mi].c;
+      ctx.font = '900 28px ' + FONT_FAMILY;
+      ctx.fillText(metrics[mi].v, mx, mY + 18);
+    }
+
+    // 1 句犀利诊断式锐评
+    var roastY = mY + 62;
+    roundRectPath(ctx, 34, roastY - 22, 652, 46, 23);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = 'bold 21px ' + FONT_FAMILY;
+    ctx.fillText('「' + r.roast + '」', 360, roastY + 1);
+
+    // 正六边形六维雷达图（熟度 / 焦壳 / 灰边 / 融脂 / 香气 / 汁水）
+    var btnY = Math.min(safeBottomY - 92, roastY + 360);
+    var radarCy = (roastY + 26 + btnY) * 0.5;
+    var radarR = clamp((btnY - roastY - 118) * 0.48, 96, 126);
+    drawHexRadarChart(360, radarCy, radarR, r.dims);
+
+    // 底部双键
+    drawKeycap('btn_retry', 34, btnY, 372, 84, '再煎一块', {
+      fill: PAL.accent,
+      lip: PAL.accentLip,
+      fontSize: 30,
+      radius: 22,
+      onTap: startPrep
+    });
+
+    drawKeycap('btn_change', 426, btnY, 260, 84, '换肉', {
+      fill: PAL.zone,
+      lip: PAL.zoneLip,
+      textCol: PAL.ink,
+      fontSize: 30,
+      radius: 22,
+      onTap: goHome
+    });
+  }
+
+  function drawOverlays() {
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      var t = p.age / p.maxAge;
+      var a = (1 - t) * (p.kind === 'smoke' ? 0.34 : (p.kind === 'bubble' ? 0.65 : 0.28));
+      ctx.save();
+      if (p.kind === 'smoke') {
+        ctx.fillStyle = 'rgba(72,68,64,' + a.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * (0.7 + t * 0.9), 0, TAU);
+        ctx.fill();
+      } else if (p.kind === 'bubble') {
+        ctx.fillStyle = p.dark ? ('rgba(82,44,18,' + a.toFixed(2) + ')') : ('rgba(248,224,142,' + a.toFixed(2) + ')');
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, TAU);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(255,253,248,' + a.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * (0.7 + t * 0.8), 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    for (var j = popups.length - 1; j >= 0; j--) {
+      var u = popups[j];
+      var progress = u.age / u.maxAge;
+      var alpha = progress < 0.15 ? (progress / 0.15) : (progress > 0.72 ? (1 - progress) / 0.28 : 1);
+      ctx.save();
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      ctx.font = 'bold 20px ' + FONT_FAMILY;
+      var tw = Math.ceil(ctx.measureText(u.text).width) + 34;
+      var th = 38;
+      roundRectPath(ctx, u.x - tw * 0.5, u.y - th * 0.5, tw, th, 19);
+      ctx.fillStyle = 'rgba(252,251,247,0.95)';
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = u.color;
+      ctx.fillText(u.text, u.x, u.y + 1);
+      ctx.restore();
+    }
+  }
+
+  /* =========================================================================
+   * 12. 指针/触控交互（燃气旋钮旋转拖拽 + 牛排夹滑动翻面 + 逆纹牛排刀拖拽）
+   * ========================================================================= */
+  function toWorld(clientX, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left - ox) / fitScale,
+      y: (clientY - rect.top - oy) / fitScale
+    };
+  }
+
+  function hitTest(pt) {
+    for (var i = hitRegions.length - 1; i >= 0; i--) {
+      var h = hitRegions[i];
+      if (pt.x >= h.x && pt.x <= h.x + h.w && pt.y >= h.y && pt.y <= h.y + h.h) {
+        return h;
+      }
+    }
+    return null;
+  }
+
+  function applyKnobDrag(pt, dx) {
+    if (knobDragKind === 'slide') {
+      // 按住旋钮本体左右双向滑动：向左调小，向右调大
+      var nextDeg = clamp(knobDragStartDeg + dx * 1.65, KNOB_MIN_DEG, KNOB_MAX_DEG);
+      setKnobPowerW(angleToPowerW(nextDeg), false);
+    } else {
+      // 在外圈顺时针/逆时针圆周拖拽，防止底部 ±180° 处突跳
+      var deg = Math.atan2(pt.y - knobCenter.y, pt.x - knobCenter.x) * 180 / Math.PI + 90;
+      if (deg > 180) deg -= 360;
+      if (deg < -180) deg += 360;
+      var clamped = clamp(deg, KNOB_MIN_DEG, KNOB_MAX_DEG);
+      if (Math.abs(clamped - knobTargetDeg) < 160) {
+        setKnobPowerW(angleToPowerW(clamped), false);
+      }
+    }
+  }
+
+  function snapKnobToDetentIfClose() {
+    if (!sim) return;
+    var stepDeg = (KNOB_MAX_DEG - KNOB_MIN_DEG) / 4;
+    for (var i = 0; i < 5; i++) {
+      var d = KNOB_MIN_DEG + i * stepDeg;
+      if (Math.abs(knobTargetDeg - d) <= 9.5) {
+        setKnobPowerW(SI.STOVE_POWERS_W[i], true);
+        return;
+      }
+    }
+  }
+
+  var pointerDownActive = false;
+  function onPointerDown(e) {
+    ensureAudio();
+    pointerDownActive = true;
+    var pt = toWorld(e.clientX, e.clientY);
+    dragStart = { x: pt.x, y: pt.y, moved: false };
+    dragMode = null;
+
+    var hit = hitTest(pt);
+    pressedId = hit ? hit.id : null;
+
+    if (herbsMenuOpen && (!hit || (hit.id.indexOf('herb_') !== 0 && hit.id !== 'btn_aromatics'))) {
+      herbsMenuOpen = false;
+    }
+
+    if (hit && hit.id === 'btn_speed') {
+      speedBtnDownAt = performance.now();
+      speedBtnHolding = true;
+      speedBtnUsedHold = false;
+      return;
+    }
+
+    if (phase === 'playing') {
+      if (subPhase === 'prep' && hit && hit.id === 'prep_steak') {
+        dragMode = 'prep_wipe';
+      } else if (subPhase === 'sear' && hit && hit.id === 'stove_knob') {
+        dragMode = 'knob';
+        var distK = Math.hypot(pt.x - knobCenter.x, pt.y - knobCenter.y);
+        knobDragKind = distK <= knobCenter.r + 4 ? 'slide' : 'ring';
+        knobDragStartDeg = knobTargetDeg;
+      } else if (subPhase === 'sear' && hit && hit.id === 'sear_steak') {
+        dragMode = 'steak_sear';
+      } else if (subPhase === 'slice' && !sliced && !knifeState.autoAnim) {
+        dragMode = 'slice';
+        sliceTrail = [{ x: pt.x, y: pt.y }];
+        knifeState.active = true;
+        knifeState.x = pt.x;
+        knifeState.y = pt.y;
+        knifeState.angle = getSliceGuideCoords().ang;
+      }
+    }
+  }
+
+  function onPointerMove(e) {
+    if (!pointerDownActive) return;
+    var pt = toWorld(e.clientX, e.clientY);
+    var dx = pt.x - dragStart.x;
+    var dy = pt.y - dragStart.y;
+    var moveThreshold = dragMode ? 12 : 24;
+    if (Math.hypot(dx, dy) > moveThreshold) dragStart.moved = true;
+
+    if (dragMode === 'knob' && sim) {
+      if (dragStart.moved) {
+        pressedId = null;
+        applyKnobDrag(pt, dx);
+      }
+      return;
+    }
+
+    if (dragMode === 'prep_wipe' && dragStart.moved) {
+      if (wipeAnim <= 0.1) wipeSteakPrep();
+      return;
+    }
+
+    if (dragMode === 'steak_sear' && sim) {
+      if (!tongsFlip.active && (dy < -42 || (!sim.state.butterAdded && Math.hypot(dx, dy) > 48))) {
+        startTongsFlip(dx, dy);
+        dragMode = null;
+        return;
+      }
+      if (sim.state.butterAdded && Math.abs(dx) > 22) {
+        sim.triggerBaste(0.6);
+        basteSpoon.active = true;
+        basteSpoon.timer = 0.5;
+        dragStart.x = pt.x;
+      }
+      return;
+    }
+
+    if (dragMode === 'slice' && !sliced) {
+      var prev = sliceTrail[sliceTrail.length - 1] || pt;
+      var moveAng = Math.atan2(pt.y - prev.y, pt.x - prev.x);
+      if (Math.hypot(pt.x - prev.x, pt.y - prev.y) > 4) {
+        knifeState.angle = moveAng;
+      }
+      knifeState.x = pt.x;
+      knifeState.y = pt.y;
+      sliceTrail.push({ x: pt.x, y: pt.y });
+      if (sliceTrail.length > 28) sliceTrail.shift();
+      if (Math.hypot(dx, dy) > 135) {
+        completeSlice();
+        dragMode = null;
+      }
+    }
+  }
+
+  function onPointerUp(e) {
+    if (!pointerDownActive) return;
+    pointerDownActive = false;
+    var pt = toWorld(e.clientX, e.clientY);
+
+    if (speedBtnHolding) {
+      speedBtnHolding = false;
+      if (speedBtnUsedHold) holdFastActive = false;
+      else {
+        manualFastMode = !manualFastMode;
+        playSfx('switch');
+      }
+      speedBtnUsedHold = false;
+      pressedId = null;
+      dragMode = null;
+      return;
+    }
+
+    if (dragMode === 'knob' && dragStart.moved) {
+      snapKnobToDetentIfClose();
+    }
+
+    if (dragMode === 'slice' && !sliced && !knifeState.autoAnim) {
+      knifeState.active = false;
+    }
+
+    if (!dragStart.moved) {
+      var hit = hitTest(pt);
+      if (hit && hit.id === pressedId && typeof hit.onTap === 'function') {
+        hit.onTap(pt);
+      }
+    }
+
+    pressedId = null;
+    dragMode = null;
+  }
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove);
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (phase === 'title' || phase === 'won' || phase === 'lost') startPrep();
+      else if (phase === 'playing' && subPhase === 'prep') startSear();
+      else if (phase === 'playing' && subPhase === 'sear') startTongsFlip(0, -1);
+      else if (phase === 'playing' && subPhase === 'slice') triggerAutoKnifeSlice();
+    }
+  });
+
+  /* =========================================================================
+   * 13. 主循环（严格固定步长 dt = 0.1s 累加器）
+   * ========================================================================= */
+  var lastFrameMs = performance.now();
+  var fpsAccum = 0;
+  var fpsFrames = 0;
+
+  function frame(now) {
+    var dt = clamp((now - lastFrameMs) / 1000, 0.001, 0.05);
+    lastFrameMs = now;
+
+    fpsAccum += dt;
+    fpsFrames++;
+    if (fpsAccum >= 0.4) {
+      fps = Math.round(fpsFrames / fpsAccum);
+      fpsAccum = 0;
+      fpsFrames = 0;
+    }
+
+    if (phase === 'playing' && sim && (subPhase === 'sear' || subPhase === 'rest')) {
+      var scale = getActiveTimeScale();
+      physAccum += dt * scale;
+      var subSteps = 0;
+      var maxSteps = 60;
+      while (physAccum >= FIXED_SIM_DT && subSteps < maxSteps) {
+        autoBrakeHitThisStep = false;
+        stepSimOnce();
+        physAccum -= FIXED_SIM_DT;
+        subSteps++;
+        if (autoBrakeHitThisStep) {
+          physAccum = 0;
+          break;
+        }
+      }
+
+      updateCookAudio();
+      particleTimer += dt;
+      if (particleTimer >= 0.11) {
+        particleTimer = 0;
+        emitParticles();
+      }
+    } else {
+      silenceCookLoops();
+    }
+
+    updateVisuals(dt);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(fitScale, fitScale);
+
+    hitRegions.length = 0;
+    if (paperTexCache) ctx.drawImage(paperTexCache, 0, 0, world.w, world.h);
+
+    var alpha = clamp(physAccum / FIXED_SIM_DT, 0, 1);
+    if (phase === 'title') {
+      drawTitleScreen();
+    } else if (phase === 'playing') {
+      if (subPhase === 'prep') drawPrepScreen();
+      else if (subPhase === 'sear') drawSearScreen(alpha);
+      else if (subPhase === 'rest') drawRestScreen(alpha);
+      else if (subPhase === 'slice') drawSliceScreen();
+    } else {
+      drawResultScreen();
+    }
+
+    drawOverlays();
+    ctx.restore();
+    requestAnimationFrame(frame);
+  }
+
+  /* =========================================================================
+   * 14. 缩略图导出与无头托管状态机 window.__autoplay
+   * ========================================================================= */
+  function renderSlots(size) {
+    var out = {};
+    var keys = ['hero', 'enemy', 'pickup'];
+    for (var i = 0; i < keys.length; i++) {
+      var cv = document.createElement('canvas');
+      cv.width = size;
+      cv.height = size;
+      var g = cv.getContext('2d');
+      g.clearRect(0, 0, size, size);
+      g.save();
+      g.scale(size / 256, size / 256);
+      if (keys[i] === 'hero') {
+        drawSteakArt(g, 128, 126, 92, 60, { cutId: 'ribeye', imfPct: 16, crust: 60, thickMm: 30, butterGloss: true });
+      } else if (keys[i] === 'enemy') {
+        drawSkilletArt(g, 114, 118, 86, 'cast_iron', { stovePowerW: 1500, hasOil: true });
+      } else {
+        drawIndependentAromatics(g, 128, 134, { garlic: true, thyme: true, rosemary: true }, 1.45, false);
+      }
+      g.restore();
+      try { out[keys[i]] = cv.toDataURL('image/png'); } catch (_e) { /* ignore */ }
+    }
+    return out;
+  }
+
+  function emitPhase() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ source: 'dsh-game-studio', type: 'phase', phase: phase, score: score }, '*');
+      }
+    } catch (_e) { /* ignore */ }
+  }
+
+  var autoTicks = 0;
+  function autoplayStep() {
+    autoTicks++;
+    if (phase === 'title') {
+      cutIdx = 3;   // 板腱（展示中筋解剖轮廓）
+      gradeIdx = 2; // 澳洲M9级（展示霜降网纹）
+      thickIdx = 0; // 20毫米
+      panIdx = 2;   // 不锈钢锅
+      oilIdx = 0;   // 菜籽油
+      startPrep();
+      return;
+    }
+    if (phase !== 'playing') return;
+
+    if (subPhase === 'prep') {
+      if (autoTicks <= 2) {
+        cutIdx = 3;
+        gradeIdx = 2;
+        thickIdx = 0;
+        panIdx = 2;
+        oilIdx = 0;
+      }
+      if (!thermalMirrorOn) { thermalMirrorOn = true; return; }
+      if (!overnightDryOn) { overnightDryOn = true; return; }
+      if (autoTicks >= 4) startSear();
+      return;
+    }
+
+    if (subPhase === 'sear' && sim) {
+      var st = sim.state;
+      var core = sim.getCoreTemp();
+      var avgCrust = (st.crust[0] + st.crust[1]) * 0.5;
+      var idealCore = st.cut.recommended_core_temp_c.ideal;
+
+      if (!manualFastMode) manualFastMode = true;
+
+      if (st.searTime - st.lastFlipTime >= 16.0 && !tongsFlip.active) {
+        startTongsFlip(0, -1);
+      }
+
+      if (avgCrust < 68) {
+        setKnobPowerW(st.panTemp > 202 ? 700 : 1850, true);
+      } else {
+        setKnobPowerW(st.panTemp > 142 ? 0 : (st.panTemp < 130 ? 850 : 250), true);
+        if (!st.aromatics.garlic && st.panTemp <= 165) {
+          sim.setAromatic('garlic', true);
+          assignAromaticDrop('garlic');
+          sim.setAromatic('thyme', true);
+          assignAromaticDrop('thyme');
+        }
+        if (!st.butterAdded && st.panTemp <= 145) doButterAction();
+        if (st.butterAdded && st.panTemp <= 150) {
+          sim.triggerBaste(0.95);
+          basteSpoon.active = true;
+          basteSpoon.timer = 0.6;
+        }
+      }
+
+      if (core >= idealCore - 8.2) {
+        startRestPhase();
+      }
+      return;
+    }
+
+    if (subPhase === 'rest' && sim) {
+      if (!sim.state.restPeakReached) {
+        manualFastMode = true;
+      } else {
+        manualFastMode = false;
+        enterSlicePhase();
+      }
+      return;
+    }
+
+    if (subPhase === 'slice' && !sliced && !knifeState.autoAnim) {
+      triggerAutoKnifeSlice();
+    }
+  }
+
+  window.__gameState = function () {
+    return {
+      phase: phase,
+      subPhase: subPhase,
+      score: score,
+      hearts: hearts,
+      fps: fps,
+      timeScale: getActiveTimeScale(),
+      stovePowerW: sim ? Math.round(sim.state.stovePowerW) : 0,
+      panTemp: sim ? Math.round(sim.state.panTemp) : 22,
+      coreTemp: sim ? Number(sim.getCoreTemp().toFixed(1)) : 18,
+      grayBandMm: sim ? Number(sim.getGrayBandMm().toFixed(1)) : 0,
+      restPeakReached: sim ? sim.state.restPeakReached : false,
+      hero: { x: 360, y: 540 },
+      pickups: [{ x: 360, y: 540 }],
+      enemies: [],
+      world: { w: world.w, h: world.h }
+    };
+  };
+
+  window.__autoplay = function () {
+    autoplayStep();
+  };
+
+  window.__renderSlots = renderSlots;
+
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ source: 'dsh-game-studio', type: 'renders', renders: renderSlots(256) }, '*');
+    }
+  } catch (_e) { /* ignore */ }
+
+  emitPhase();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
