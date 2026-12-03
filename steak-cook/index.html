@@ -13,7 +13,7 @@
   'use strict';
 
   /* __EMBED_KB_START__ */
-  var EMBEDDED_KB = {"metadata":{"name":"Steak Culinary & Thermal Physics Knowledge Base","schema_version":"1.2.0","created_at":"2026-12-03","domain":"steak_searing_simulation","units":{"temperature":"celsius (_c) / fahrenheit (_f)","mass":"grams (_g) / kilograms (_kg)","length":"millimeters (_mm)","time":"seconds (_s) / minutes (_min) / hours (_h)","percentage":"percent (_pct, 0-100)","ratio":"unitless fraction (_ratio, 0-1)","thermal_conductivity":"W/(m*K) (_w_m_k)","heat_transfer_coeff":"W/(m^2*K) (_w_m2_k)","specific_heat":"J/(kg*K) (_j_kg_k)"},"thermal_constants":{"lean_beef_conductivity_w_m_k":0.48,"beef_fat_conductivity_w_m_k":0.19,"boiling_point_clamp_c":100,"maillard_onset_c":140,"maillard_rapid_range_c":{"min":165,"max":177},"pyrolysis_charring_onset_c":232,"gray_band_threshold_c":65,"severe_moisture_squeeze_c":68},"food_safety_standards":{"source":"USDA FSIS","intact_whole_muscle_min_c":62.8,"intact_whole_muscle_min_f":145,"intact_whole_muscle_rest_min":3,"non_intact_or_ground_min_c":71.1,"non_intact_or_ground_min_f":160,"non_intact_categories":["mechanically_tenderized_blade_or_needle","injected_or_marinated_commercial","reconstituted_or_transglutaminase_glued","ground_beef"],"whole_muscle_sub_63c_rationale":"Pathogens reside primarily on the intact exterior surface and are inactivated rapidly during high-heat surface searing; non-intact meats carry surface pathogens into the core and must reach 71.1 C."},"updated_at":"2026-12-03","wechat_pure_chinese_ui_ready":true},"cuts":[{"id":"filet_mignon","name_zh":"菲力","name_en":"Filet Mignon / Tenderloin","anatomy":"Psoas major (腰大肌)","imf_pct":{"min":3,"max":6,"default":4.5},"fat_distribution":"very_lean_no_fat_cap","connective_tissue":"very_low","tenderness_score":10,"beef_flavor_score":5,"typical_thickness_mm":{"min":30,"max":55,"default":40},"recommended_doneness_ids":["rare","medium_rare"],"recommended_core_temp_c":{"min":50,"max":54,"ideal":53},"has_fat_cap":false,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":false,"basting_importance":"high","physics_notes":"高含水率、导热快、极易过熟发柴；因脂肪极少，需要后段黄油淋油或搭配浓酱补偿风味与润滑感。"},{"id":"ribeye","name_zh":"眼肉 / 肉眼","name_en":"Ribeye","anatomy":"Longissimus dorsi + Spinalis dorsi (肋脊核心 + 老饕上盖肉)","imf_pct":{"min":12,"max":24,"default":16},"fat_distribution":"heavy_marbling_plus_central_fat_eye","connective_tissue":"medium","tenderness_score":8.5,"beef_flavor_score":9.5,"typical_thickness_mm":{"min":25,"max":45,"default":30},"recommended_doneness_ids":["medium_rare","medium"],"recommended_core_temp_c":{"min":56,"max":60,"ideal":58},"has_fat_cap":true,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium","physics_notes":"谷饲眼肉中心有大块脂肪眼，中心温度过低（<54 C）会导致脂肪未充分融化而产生蜡状油腻感，推荐五分熟区间。"},{"id":"striploin","name_zh":"西冷 / 沙朗","name_en":"Striploin / NY Strip","anatomy":"Longissimus lumborum (后腰脊外侧)","imf_pct":{"min":8,"max":15,"default":11},"fat_distribution":"even_marbling_plus_side_fat_cap","connective_tissue":"low_medium","tenderness_score":8,"beef_flavor_score":9,"typical_thickness_mm":{"min":25,"max":40,"default":30},"recommended_doneness_ids":["medium_rare"],"recommended_core_temp_c":{"min":53,"max":57,"ideal":55},"has_fat_cap":true,"requires_fat_cap_presear":true,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium","physics_notes":"单侧带厚白色脂肪帽，建议开局竖立先煎脂肪边 45-60 秒逼出牛油润锅并使脂肪边酥脆。"},{"id":"chuck_eye","name_zh":"上脑","name_en":"Chuck Eye","anatomy":"Anterior Longissimus + adjacent chuck muscles (肩颈近眼肉前段)","imf_pct":{"min":10,"max":18,"default":13},"fat_distribution":"ribeye_like_marbling_with_seams","connective_tissue":"medium_high","tenderness_score":7.5,"beef_flavor_score":9,"typical_thickness_mm":{"min":20,"max":35,"default":25},"recommended_doneness_ids":["medium_rare","medium"],"recommended_core_temp_c":{"min":55,"max":59,"ideal":57},"has_fat_cap":false,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium","physics_notes":"紧邻眼肉，油花丰富但含少量筋膜分隔，控温逻辑近似眼肉，切片需逆纹。"},{"id":"flat_iron","name_zh":"板腱 / 牡蛎肉","name_en":"Flat Iron / Top Blade","anatomy":"Infraspinatus (肩胛外侧)","imf_pct":{"min":8,"max":14,"default":10.5},"fat_distribution":"fine_marbling_with_central_gristle_seam","connective_tissue":"medium_high","tenderness_score":8.5,"beef_flavor_score":8.5,"typical_thickness_mm":{"min":15,"max":25,"default":18},"recommended_doneness_ids":["medium_rare"],"recommended_core_temp_c":{"min":54,"max":57,"ideal":55.5},"has_fat_cap":false,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium_low","physics_notes":"通常厚度偏薄（15-20 mm），灰边容错率极低，需高锅温短时快煎，且出锅后必须严格逆纹斜切。"},{"id":"t_bone_porterhouse","name_zh":"丁骨 / 红屋牛排","name_en":"T-Bone / Porterhouse","anatomy":"Composite lumbar cross-section (Striploin + Tenderloin + T-shaped bone)","imf_pct":{"min":7,"max":14,"default":10},"fat_distribution":"asymmetric_dual_muscle_with_bone","connective_tissue":"low_medium","tenderness_score":9,"beef_flavor_score":9,"typical_thickness_mm":{"min":30,"max":50,"default":38},"recommended_doneness_ids":["medium_rare"],"recommended_core_temp_c":{"min":53,"max":56,"ideal":54.5},"has_fat_cap":true,"requires_fat_cap_presear":true,"has_bone":true,"bone_contact_efficiency_modifier":0.78,"requires_against_grain_slicing":true,"basting_importance":"high","physics_notes":"骨头导热慢且易架空附近肉面导致局部接触不良；菲力侧比西冷侧熟得更快，适合低温反煎或淋油平衡温差。"}],"marbling_grades":{"systems_overview":{"USDA":{"origin":"USA","tiers_ordered":["Select","Choice","Prime"],"primary_metric":"Marbling + Maturity"},"AUS_MEAT_MSA":{"origin":"Australia","tiers_ordered":["M1","M2","M3","M4","M5","M6","M7","M8","M9","M9+"],"primary_metric":"AUS-MEAT Marbling Score (M1-M9+) & MSA Star Grade"},"JMGA":{"origin":"Japan","yield_grades":{"A":">=72% yield","B":"69-72% yield","C":"<69% yield"},"quality_grades":[1,2,3,4,5],"bms_scale":{"min":1,"max":12,"a5_threshold_min":8},"quality_to_bms":{"1":{"min":1,"max":1},"2":{"min":2,"max":2},"3":{"min":3,"max":4},"4":{"min":5,"max":7},"5":{"min":8,"max":12}}}},"normalized_tiers":[{"id":"usda_select","name_zh":"美国标准级","origin_zh":"美国","system":"USDA","label":"USDA Select","bms_equivalent":{"min":1,"max":2},"imf_pct":{"min":2,"max":4,"default":3},"fat_melting_point_c":{"min":50,"max":55,"default":52.5},"thermal_conductivity_w_m_k":0.46,"specific_heat_j_kg_k":3520,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":350},"searing_strategy":"极瘦易柴，严格控温在三分至五分熟，依赖额外高烟点油与黄油淋油。"},{"id":"usda_choice","name_zh":"美国特选级","origin_zh":"美国","system":"USDA","label":"USDA Choice","bms_equivalent":{"min":2,"max":4},"imf_pct":{"min":4.5,"max":8,"default":6.5},"fat_melting_point_c":{"min":48,"max":54,"default":51},"thermal_conductivity_w_m_k":0.44,"specific_heat_j_kg_k":3420,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":380},"searing_strategy":"性价比主流等级，标准厚切高温直煎加末段黄油香料淋油表现稳定。"},{"id":"usda_prime","name_zh":"美国极佳级","origin_zh":"美国","system":"USDA","label":"USDA Prime","bms_equivalent":{"min":4,"max":6},"imf_pct":{"min":8.5,"max":13.5,"default":11},"fat_melting_point_c":{"min":45,"max":51,"default":48},"thermal_conductivity_w_m_k":0.41,"specific_heat_j_kg_k":3280,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":400},"searing_strategy":"肉香与油花达到黄金平衡，非常适合厚切直煎或低温反煎。"},{"id":"aus_m1","name_zh":"澳洲一级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M1","bms_equivalent":{"min":1,"max":1},"imf_pct":{"min":1.5,"max":3,"default":2.2},"fat_melting_point_c":{"min":50,"max":55,"default":52.5},"thermal_conductivity_w_m_k":0.47,"specific_heat_j_kg_k":3540,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":200,"max":320},"searing_strategy":"极瘦草饲常见档位，含水高、导热快、极易煎柴，必须高烟点油起锅并辅以黄油淋油。"},{"id":"aus_m2","name_zh":"澳洲二级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M2","bms_equivalent":{"min":2,"max":2},"imf_pct":{"min":3,"max":5,"default":4},"fat_melting_point_c":{"min":49,"max":54,"default":51.5},"thermal_conductivity_w_m_k":0.46,"specific_heat_j_kg_k":3490,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":350},"searing_strategy":"偏瘦日常口粮牛排，需严格控制三分至五分熟，避免中心过温发干。"},{"id":"aus_m3","name_zh":"澳洲三级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M3","bms_equivalent":{"min":2,"max":3},"imf_pct":{"min":5,"max":7.5,"default":6.2},"fat_melting_point_c":{"min":47,"max":52,"default":49.5},"thermal_conductivity_w_m_k":0.44,"specific_heat_j_kg_k":3430,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":380},"searing_strategy":"商超常见百日谷饲安格斯基准，肉香扎实，适合高温直煎配黄油百里香淋油。"},{"id":"aus_m4","name_zh":"澳洲四级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M4","bms_equivalent":{"min":3,"max":4},"imf_pct":{"min":7.5,"max":10.5,"default":9},"fat_melting_point_c":{"min":45,"max":50,"default":47.5},"thermal_conductivity_w_m_k":0.42,"specific_heat_j_kg_k":3340,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":380},"searing_strategy":"油花分布开始均匀，接近中上等谷饲水准，厚切直煎与高频翻面表现均衡。"},{"id":"aus_m5","name_zh":"澳洲五级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M5","bms_equivalent":{"min":4,"max":5},"imf_pct":{"min":10.5,"max":14,"default":12.2},"fat_melting_point_c":{"min":42,"max":48,"default":45},"thermal_conductivity_w_m_k":0.4,"specific_heat_j_kg_k":3240,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":350},"searing_strategy":"入门澳和与顶级谷饲交界，兼顾浓郁肉香与油润汁水，适合常规厚切。"},{"id":"aus_m6","name_zh":"澳洲六级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M6","bms_equivalent":{"min":5,"max":6},"imf_pct":{"min":14,"max":18,"default":16},"fat_melting_point_c":{"min":38,"max":44,"default":41},"thermal_conductivity_w_m_k":0.38,"specific_heat_j_kg_k":3130,"external_oil_needed":false,"butter_basting_recommended":true,"recommended_portion_g":{"min":200,"max":300},"searing_strategy":"澳和黄金性价比档，薄刷底油即可起锅，后段轻度黄油淋油增香而不腻。"},{"id":"aus_m7","name_zh":"澳洲七级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M7","bms_equivalent":{"min":6,"max":7},"imf_pct":{"min":18,"max":22,"default":20},"fat_melting_point_c":{"min":35,"max":41,"default":38},"thermal_conductivity_w_m_k":0.36,"specific_heat_j_kg_k":3020,"external_oil_needed":false,"butter_basting_recommended":true,"recommended_portion_g":{"min":180,"max":260},"searing_strategy":"雪花丰腴且保留明显肉感，可免额外底油下锅，末段少量黄油点香即可。"},{"id":"aus_m8","name_zh":"澳洲八级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M8","bms_equivalent":{"min":7,"max":8},"imf_pct":{"min":22,"max":27,"default":24.5},"fat_melting_point_c":{"min":32,"max":38,"default":35},"thermal_conductivity_w_m_k":0.34,"specific_heat_j_kg_k":2910,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":140,"max":220},"searing_strategy":"高油花澳和，下锅迅速析出牛脂，无需额外倒油，不建议大块黄油久淋。"},{"id":"aus_m9","name_zh":"澳洲九级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M9","bms_equivalent":{"min":8,"max":9},"imf_pct":{"min":27,"max":32,"default":29.5},"fat_melting_point_c":{"min":29,"max":35,"default":32},"thermal_conductivity_w_m_k":0.32,"specific_heat_j_kg_k":2800,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":120,"max":180},"searing_strategy":"接近日本五级和牛入门，自带充沛低熔点油脂，建议中高火快封并控制份量。"},{"id":"aus_m9_plus","name_zh":"澳洲九级以上","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M9+ (M10-M12)","bms_equivalent":{"min":9,"max":12},"imf_pct":{"min":32,"max":42,"default":36},"fat_melting_point_c":{"min":26,"max":33,"default":29.5},"thermal_conductivity_w_m_k":0.3,"specific_heat_j_kg_k":2690,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":90,"max":150},"searing_strategy":"澳洲纯血和牛顶配，严禁外加油脂与黄油淋油，建议切小块高温快煎配海盐解腻。"},{"id":"jmga_a1_wagyu","name_zh":"日本一级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A1 (BMS 1)","bms_equivalent":{"min":1,"max":1},"imf_pct":{"min":2,"max":4,"default":3},"fat_melting_point_c":{"min":46,"max":52,"default":49},"thermal_conductivity_w_m_k":0.46,"specific_heat_j_kg_k":3510,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":320},"searing_strategy":"几乎无雪花纹路，极瘦易老，需高烟点油煎封并配合黄油淋油保持润口。"},{"id":"jmga_a2_wagyu","name_zh":"日本二级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A2 (BMS 2)","bms_equivalent":{"min":2,"max":2},"imf_pct":{"min":4.5,"max":7.5,"default":6},"fat_melting_point_c":{"min":43,"max":49,"default":46},"thermal_conductivity_w_m_k":0.44,"specific_heat_j_kg_k":3430,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":340},"searing_strategy":"仅有稀疏油花，类似常规瘦牛肉，控温至三分至五分熟并适度淋油提香。"},{"id":"jmga_a3_wagyu","name_zh":"日本三级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A3 (BMS 3-4)","bms_equivalent":{"min":3,"max":4},"imf_pct":{"min":9,"max":15,"default":12},"fat_melting_point_c":{"min":38,"max":44,"default":41},"thermal_conductivity_w_m_k":0.4,"specific_heat_j_kg_k":3250,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":200,"max":320},"searing_strategy":"肉味与细腻油花均衡，类似顶级谷饲牛排但脂香更柔和，非常适合大块厚切直煎。"},{"id":"jmga_a4_wagyu","name_zh":"日本四级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A4 (BMS 5-7)","bms_equivalent":{"min":5,"max":7},"imf_pct":{"min":18,"max":28,"default":23},"fat_melting_point_c":{"min":31,"max":38,"default":34.5},"thermal_conductivity_w_m_k":0.35,"specific_heat_j_kg_k":2940,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":140,"max":220},"searing_strategy":"入口即化与牛肉咀嚼感的黄金平衡点，比五级更耐吃；免外加油脂，高温快封锁汁。"},{"id":"jmga_a5_wagyu","name_zh":"日本五级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A5 (BMS 8-12)","bms_equivalent":{"min":8,"max":12},"imf_pct":{"min":32,"max":50,"default":38},"fat_melting_point_c":{"min":25,"max":35,"default":30},"thermal_conductivity_w_m_k":0.29,"specific_heat_j_kg_k":2650,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":80,"max":140},"searing_strategy":"高油酸极低熔点，严禁额外多加油或大块黄油久淋；推荐切小块或薄厚切高温快封，配海盐山葵解腻。"}],"feeding_and_aging_modifiers":{"grain_fed":{"name_zh":"谷饲","fat_color":"creamy_white","fat_melting_point_offset_c":-2,"flavor_profile":["sweet_milky","buttery","clean_beef"]},"grass_fed":{"name_zh":"草饲","fat_color":"yellowish_beta_carotene","fat_melting_point_offset_c":2,"imf_multiplier":0.75,"flavor_profile":["earthy","mineral","intense_beef"],"note":"整体偏瘦且熟度容错窗口更窄，建议比谷饲提前 1-2 C 离锅。"},"wet_aged":{"name_zh":"湿式熟成","moisture_loss_pct":1,"maillard_rate_multiplier":1,"flavor_profile":["fresh_metallic","clean_juicy"]},"dry_aged_21_45d":{"name_zh":"干式熟成","storage_temp_c":{"min":1,"max":3},"storage_rh_pct":{"min":75,"max":85},"moisture_loss_pct":{"min":12,"max":25},"maillard_rate_multiplier":1.35,"flavor_profile":["nutty","blue_cheese_funk","concentrated_umami"],"note":"表层游离水极少，美拉德上色与焦化显著加速，需略降锅温或缩短单面停留防止过焦。"}}},"cooking_fats_and_oils":[{"id":"refined_avocado_oil","name_zh":"精炼牛油果油","name_en":"Refined Avocado Oil","smoke_point_c":{"min":249,"max":271,"default":260},"smoke_point_f":{"min":480,"max":520},"primary_fat_type":"monounsaturated","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"高温铸铁锅直煎首选底油"},{"id":"ghee_clarified_butter","name_zh":"酥油 / 澄清黄油","name_en":"Ghee / Clarified Butter","smoke_point_c":{"min":232,"max":252,"default":245},"smoke_point_f":{"min":450,"max":485},"primary_fat_type":"saturated_milk_fat","flavor_neutrality":"low_buttery_nutty","suitable_for_initial_high_sear":true,"suitable_for_basting":true,"role":"去除乳固形物与水分，兼顾极高烟点与浓郁黄油坚果香"},{"id":"refined_safflower_oil","name_zh":"精炼红花籽油","name_en":"Refined Safflower Oil","smoke_point_c":{"min":232,"max":266,"default":250},"smoke_point_f":{"min":450,"max":510},"primary_fat_type":"polyunsaturated_or_high_oleic","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"高烟点中性煎油"},{"id":"refined_peanut_oil","name_zh":"精炼花生油","name_en":"Refined Peanut Oil","smoke_point_c":{"min":227,"max":232,"default":230},"smoke_point_f":{"min":440,"max":450},"primary_fat_type":"monounsaturated","flavor_neutrality":"medium_high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"高性价比高温底油"},{"id":"beef_tallow","name_zh":"牛油","name_en":"Beef Tallow","smoke_point_c":{"min":204,"max":215,"default":205},"smoke_point_f":{"min":400,"max":420},"primary_fat_type":"saturated_animal_fat","flavor_neutrality":"low_savory_beef","suitable_for_initial_high_sear":true,"suitable_for_basting":true,"role":"赋予纯正牛脂风味，可用西冷切下的脂肪边现炼"},{"id":"canola_oil","name_zh":"精炼菜籽油","name_en":"Canola Oil","smoke_point_c":{"min":204,"max":205,"default":204},"smoke_point_f":{"min":400,"max":401},"primary_fat_type":"monounsaturated","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"家用常规中性煎油"},{"id":"grapeseed_oil","name_zh":"葡萄籽油","name_en":"Grapeseed Oil","smoke_point_c":{"min":199,"max":216,"default":210},"smoke_point_f":{"min":390,"max":420},"primary_fat_type":"polyunsaturated","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"适合中高温煎制，注意多不饱和脂肪酸偏高"},{"id":"extra_virgin_olive_oil","name_zh":"特级初榨橄榄油","name_en":"Extra Virgin Olive Oil (EVOO)","smoke_point_c":{"min":163,"max":210,"default":190},"smoke_point_f":{"min":325,"max":410},"primary_fat_type":"monounsaturated_polyphenol_rich","flavor_neutrality":"low_fruity_peppery","suitable_for_initial_high_sear":false,"suitable_for_basting":false,"role":"适合中火慢煎或出锅淋油提香，不适合极高温猛火直煎"},{"id":"unsalted_butter","name_zh":"无盐黄油","name_en":"Unsalted Butter","smoke_point_c":{"min":150,"max":175,"default":160},"smoke_point_f":{"min":302,"max":347},"composition_pct":{"milk_fat":82,"water":16,"milk_solids":2},"primary_fat_type":"saturated_milk_fat","flavor_neutrality":"low_dairy_nutty","suitable_for_initial_high_sear":false,"suitable_for_basting":true,"role":"严禁作为起锅首道高温底油，仅用于中后段降温淋油（Arroser/Basting）","basting_thermal_states":[{"stage":"melting","temp_c":{"min":35,"max":99.9},"heat_transfer_coeff_w_m2_k":180,"aroma_generation_rate":0.1,"burn_rate":0,"description":"黄油融化无气泡，传热弱、香气平淡。"},{"stage":"foaming_dehydration","temp_c":{"min":100,"max":119.9},"heat_transfer_coeff_w_m2_k":280,"aroma_generation_rate":0.45,"burn_rate":0,"description":"16% 水分剧烈沸腾产生绵密白沫，起安全控温缓冲作用。"},{"stage":"beurre_noisette_golden","temp_c":{"min":120,"max":145},"heat_transfer_coeff_w_m2_k":400,"aroma_generation_rate":1,"burn_rate":0.02,"description":"乳固形物发生美拉德焦化，释放浓郁榛果、焦糖与内酯香；勺淋顶面换热系数从静止空气 10 跃升至 350-450 W/(m^2*K)。"},{"stage":"scorching_bitter","temp_c":{"min":160,"max":300},"heat_transfer_coeff_w_m2_k":380,"aroma_generation_rate":0,"burn_rate":1,"description":"超过 160-175 C 后乳固形物迅速碳化变黑，产生刺鼻苦味污染焦壳。"}]}],"doneness_windows":{"levels":[{"id":"rare","name_zh":"一分熟","name_en":"Rare","final_core_temp_c":{"min":49,"max":51},"final_core_temp_f":{"min":120,"max":124},"recommended_pull_temp_c_pan_sear":{"min":46,"max":48},"recommended_pull_temp_f_pan_sear":{"min":115,"max":118},"color_hex":"#8B1A24","texture_state":"中心温热深红、极软，普通谷饲脂肪尚未融化","recommended_cuts":["filet_mignon"]},{"id":"medium_rare","name_zh":"三分熟","name_en":"Medium Rare","final_core_temp_c":{"min":54,"max":57},"final_core_temp_f":{"min":130,"max":135},"recommended_pull_temp_c_pan_sear":{"min":49,"max":52},"recommended_pull_temp_f_pan_sear":{"min":120,"max":126},"color_hex":"#C43B46","texture_state":"中心温暖亮红，肌纤维刚定型且脂肪开始析出，多汁度与肉香最佳平衡","recommended_cuts":["filet_mignon","striploin","flat_iron","t_bone_porterhouse","ribeye"]},{"id":"medium","name_zh":"五分熟","name_en":"Medium","final_core_temp_c":{"min":60,"max":63},"final_core_temp_f":{"min":140,"max":145},"recommended_pull_temp_c_pan_sear":{"min":55,"max":57},"recommended_pull_temp_f_pan_sear":{"min":130,"max":135},"color_hex":"#D97B7E","texture_state":"中心热粉红、质地略紧实，高油花谷饲脂肪充分融化油润","recommended_cuts":["ribeye","chuck_eye"]},{"id":"medium_well","name_zh":"七分熟","name_en":"Medium-Well","final_core_temp_c":{"min":65,"max":68},"final_core_temp_f":{"min":150,"max":155},"recommended_pull_temp_c_pan_sear":{"min":61,"max":63},"recommended_pull_temp_f_pan_sear":{"min":142,"max":145},"color_hex":"#B58D82","texture_state":"仅中心留一线微粉，肌纤维明显收缩并开始挤出水分","recommended_cuts":[]},{"id":"well_done","name_zh":"全熟","name_en":"Well Done","final_core_temp_c":{"min":71,"max":85},"final_core_temp_f":{"min":160,"max":185},"recommended_pull_temp_c_pan_sear":{"min":68,"max":71},"recommended_pull_temp_f_pan_sear":{"min":154,"max":160},"color_hex":"#7D6A62","texture_state":"肌原纤维完全变性呈灰褐色，水分流失显著、口感偏干硬（拼接/嫩化肉安全必需）","recommended_cuts":[]}],"carryover_and_resting":{"carryover_rise_c_by_method":{"classic_high_heat_pan_sear":{"min":3,"max":8,"typical_30mm":5},"reverse_sear":{"min":1,"max":2.5,"typical_30mm":1.5},"sous_vide_sear":{"min":0.5,"max":2,"typical_30mm":1},"cold_sear":{"min":2,"max":4,"typical_30mm":3}},"resting_duration_min":{"min":5,"max":10,"rule":"approx_50_pct_of_active_sear_time"},"resting_surface":"warm_wire_rack_preferred_to_preserve_bottom_crust","early_slice_juice_loss_penalty_pct":{"min":25,"max":35}}},"prep_and_surface_moisture":{"surface_states":[{"id":"unwiped_wet","name_zh":"未擦干湿表皮","surface_water_layer_mm":0.35,"crust_modifier":0.75,"water_retention_bonus_pct":0,"mechanism":"表面残留液态水膜，下锅后热量优先耗散于水的汽化潜热，延长 100℃ 沸点钳制。"},{"id":"pat_dry","name_zh":"厨房纸擦干","surface_water_layer_mm":0.02,"crust_modifier":1,"water_retention_bonus_pct":0,"mechanism":"去除表层游离水，约 1 至 3 秒即可突破沸点进入美拉德结壳。"},{"id":"overnight_air_dry","name_zh":"隔夜风干表皮","surface_water_layer_mm":0.015,"crust_modifier":1.4,"water_retention_bonus_pct":8,"storage_temp_c":{"min":1,"max":4},"mechanism":"冰箱冷风裸露架空风干后表皮形成极干薄膜，几乎消除沸点钳制，结壳最快最脆。"}],"thawing_and_tempering":{"recommended_thaw_temp_c":{"min":0,"max":4},"recommended_thaw_duration_h":24,"room_temp_30min_core_rise_c_30mm":{"min":1,"max":2},"pat_dry_surface_water_mm":0.02,"unwiped_wet_surface_water_mm":0.35}},"aromatics_and_extraction":{"placement_thermal_buffers":{"pan_oil_pool":{"temp_offset_c":0,"description":"直接接触锅底热油，萃取最快但焦苦风险最高。"},"atop_steak_basted":{"temp_offset_c":-25,"offset_range_c":{"min":-30,"max":-20},"description":"压在牛排顶部由热油勺淋，有效降低受热温度 20-30 C，大幅抑制焦苦。"}},"ingredients":[{"id":"garlic_crushed_skin_on","name_zh":"整瓣带皮拍扁大蒜","name_en":"Crushed Garlic Cloves (Skin-On)","key_volatiles":["diallyl_disulfide","allicin_derivatives","s_allyl_cysteine"],"solubility":"lipophilic_dominant","optimal_extraction_temp_c":{"min":115,"max":145},"burn_threshold_temp_c":165,"burn_exposure_limit_s":45,"extraction_speed_multiplier":1,"recommended_dosage_per_300g":"2-3 cloves","basting_timing":"last_60_to_90_seconds_after_lowering_heat","notes":"外皮与完整蒜瓣提供热缓冲，在焦化黄油中缓慢释放甜香与焙烤蒜香。"},{"id":"garlic_sliced_or_minced","name_zh":"去皮蒜片 / 蒜末","name_en":"Sliced or Minced Garlic","key_volatiles":["allicin","diallyl_disulfide","diallyl_trisulfide"],"solubility":"lipophilic_dominant","optimal_extraction_temp_c":{"min":110,"max":135},"burn_threshold_temp_c":155,"burn_exposure_limit_s":12,"extraction_speed_multiplier":2.8,"recommended_dosage_per_300g":"1 clove max (guard active)","basting_timing":"off_heat_or_final_15_seconds_only","notes":"细胞破碎率高、比表面积极大，>155 C 持续 12-15 秒即迅速碳化发苦，应触发防呆拦截。"},{"id":"fresh_rosemary","name_zh":"新鲜迷迭香","name_en":"Fresh Rosemary Sprig","key_volatiles":["eucalyptol_1_8_cineole","camphor","alpha_pinene"],"solubility":"strongly_lipophilic","optimal_extraction_temp_c":{"min":120,"max":155},"burn_threshold_temp_c":180,"burn_exposure_limit_s":60,"extraction_speed_multiplier":1,"over_extraction_limit_s":90,"recommended_dosage_per_300g":"1 sprig","basting_timing":"last_60_to_90_seconds","notes":"木质针叶耐热强、穿透力极强；但剂量过大或萃取过久易盖过牛肉本味并产生肥皂/松节油感。"},{"id":"fresh_thyme","name_zh":"新鲜百里香","name_en":"Fresh Thyme Sprigs","key_volatiles":["thymol","linalool","carvacrol"],"solubility":"strongly_lipophilic","optimal_extraction_temp_c":{"min":115,"max":145},"burn_threshold_temp_c":165,"burn_exposure_limit_s":40,"extraction_speed_multiplier":2,"recommended_dosage_per_300g":"2-3 sprigs","basting_timing":"last_60_seconds","notes":"细小叶片比表面积大，萃取速度约迷迭香 2 倍，带来温和草本花香，与焦化黄油契合度最高。"},{"id":"coarse_black_pepper","name_zh":"现磨粗黑胡椒","name_en":"Coarse Cracked Black Pepper","key_volatiles":["piperine","rotundone","beta_caryophyllene","limonene"],"solubility":"lipophilic","optimal_extraction_temp_c":{"min":100,"max":160},"burn_threshold_temp_c":200,"burn_exposure_limit_s":25,"extraction_speed_multiplier":1.5,"recommended_dosage_per_300g":"1-2 g freshly cracked","basting_timing":"post_crust_basting_or_after_slicing","notes":"高温干煎（>200 C）易发苦且粗颗粒会架空肉面影响贴锅导热，建议结壳后或切片装盘时现磨撒上。"}]},"cookware_profiles":[{"id":"cast_iron","name_zh":"厚重铸铁锅","name_en":"Cast Iron Skillet","typical_mass_kg":{"min":2.8,"max":3.5,"default":3.1},"specific_heat_j_kg_k":460,"thermal_capacity_tier":"very_high","heat_uniformity":"low","preheat_time_min":{"min":4,"max":5},"temp_drop_per_300g_steak_c":{"min":15,"max":25,"default":20},"thermal_inertia":"very_high","max_safe_temp_c":300,"fond_capability":"medium","cold_sear_suitable":false,"basting_precaution":"转小火后锅温仍高，下黄油前建议离火晾锅 20-30 秒防黑糊。"},{"id":"carbon_steel","name_zh":"碳钢锅","name_en":"Carbon Steel Pan","typical_mass_kg":{"min":1.6,"max":2.2,"default":1.9},"specific_heat_j_kg_k":490,"thermal_capacity_tier":"medium_high","heat_uniformity":"medium","preheat_time_min":{"min":2,"max":3},"temp_drop_per_300g_steak_c":{"min":25,"max":35,"default":30},"thermal_inertia":"medium","max_safe_temp_c":300,"fond_capability":"medium","cold_sear_suitable":false,"basting_precaution":"兼具蓄热与较快降温响应，转小火后较易平稳切入焦化黄油温窗。"},{"id":"tri_ply_stainless","name_zh":"多层复合不锈钢锅","name_en":"Tri-Ply Stainless Steel Skillet","typical_mass_kg":{"min":1.4,"max":1.8,"default":1.6},"specific_heat_j_kg_k":560,"thermal_capacity_tier":"medium","heat_uniformity":"very_high","preheat_time_min":{"min":1.5,"max":2},"temp_drop_per_300g_steak_c":{"min":30,"max":45,"default":38},"thermal_inertia":"low","max_safe_temp_c":260,"fond_capability":"very_high","cold_sear_suitable":false,"basting_precaution":"极易保留焦化底物（Fond）用于制作红酒融锅酱汁；需充分预热达莱顿弗罗斯特水珠效应后倒油防粘。"},{"id":"non_stick","name_zh":"薄底不粘锅","name_en":"Non-Stick Skillet","typical_mass_kg":{"min":0.7,"max":1,"default":0.85},"specific_heat_j_kg_k":880,"thermal_capacity_tier":"low","heat_uniformity":"high","preheat_time_min":{"min":0.5,"max":1},"temp_drop_per_300g_steak_c":{"min":55,"max":80,"default":68},"thermal_inertia":"very_low","max_safe_temp_c":225,"fond_capability":"very_low","cold_sear_suitable":true,"basting_precaution":"受限于涂层耐温与低蓄热，不适合极高温爆煎，但为冷锅煎制法（Cold Sear）首选。"}],"searing_methods":[{"id":"classic_high_heat_frequent_flip","name_zh":"经典高温直煎 + 高频翻面","name_en":"High-Heat Pan Sear (Frequent Flip)","optimal_thickness_mm":{"min":20,"max":35},"preheat_target_c":{"min":210,"max":230},"flip_interval_s":{"min":30,"max":45},"gray_band_reduction_pct_vs_single_flip":{"min":30,"max":40},"smoke_level":"high","compatible_cookware":["cast_iron","carbon_steel","tri_ply_stainless"]},{"id":"reverse_sear","name_zh":"低温反煎","name_en":"Reverse Sear","optimal_thickness_mm":{"min":35,"max":60},"oven_temp_c":{"min":95,"max":120},"oven_pull_offset_below_target_c":{"min":6,"max":8},"final_sear_per_side_s":{"min":45,"max":60},"smoke_level":"medium","compatible_cookware":["cast_iron","carbon_steel","tri_ply_stainless"]},{"id":"sous_vide_sear","name_zh":"低温慢煮 + 猛火封壳","name_en":"Sous Vide + Flash Sear","optimal_thickness_mm":{"min":25,"max":60},"water_bath_duration_h":{"min":1.5,"max":2.5},"final_sear_per_side_s":{"min":30,"max":45},"smoke_level":"medium_high","critical_requirement":"ice_chill_briefly_and_thoroughly_pat_dry_before_searing","compatible_cookware":["cast_iron","carbon_steel","tri_ply_stainless"]},{"id":"cold_sear","name_zh":"冷锅煎制法","name_en":"Cold Searing","optimal_thickness_mm":{"min":25,"max":35},"external_oil_added":false,"initial_high_heat_per_side_s":120,"subsequent_medium_low_flip_interval_s":{"min":60,"max":120},"smoke_level":"very_low","compatible_cookware":["non_stick"]}]};
+  var EMBEDDED_KB = {"metadata":{"name":"Steak Culinary & Thermal Physics Knowledge Base","schema_version":"1.2.0","created_at":"2026-12-03","domain":"steak_searing_simulation","units":{"temperature":"celsius (_c) / fahrenheit (_f)","mass":"grams (_g) / kilograms (_kg)","length":"millimeters (_mm)","time":"seconds (_s) / minutes (_min) / hours (_h)","percentage":"percent (_pct, 0-100)","ratio":"unitless fraction (_ratio, 0-1)","thermal_conductivity":"W/(m*K) (_w_m_k)","heat_transfer_coeff":"W/(m^2*K) (_w_m2_k)","specific_heat":"J/(kg*K) (_j_kg_k)"},"thermal_constants":{"lean_beef_conductivity_w_m_k":0.48,"beef_fat_conductivity_w_m_k":0.19,"boiling_point_clamp_c":100,"maillard_onset_c":140,"maillard_rapid_range_c":{"min":165,"max":177},"pyrolysis_charring_onset_c":232,"gray_band_threshold_c":65,"severe_moisture_squeeze_c":68},"food_safety_standards":{"source":"USDA FSIS","intact_whole_muscle_min_c":62.8,"intact_whole_muscle_min_f":145,"intact_whole_muscle_rest_min":3,"non_intact_or_ground_min_c":71.1,"non_intact_or_ground_min_f":160,"non_intact_categories":["mechanically_tenderized_blade_or_needle","injected_or_marinated_commercial","reconstituted_or_transglutaminase_glued","ground_beef"],"whole_muscle_sub_63c_rationale":"Pathogens reside primarily on the intact exterior surface and are inactivated rapidly during high-heat surface searing; non-intact meats carry surface pathogens into the core and must reach 71.1 C."},"updated_at":"2026-12-03","wechat_pure_chinese_ui_ready":true},"cuts":[{"id":"filet_mignon","name_zh":"菲力","name_en":"Filet Mignon / Tenderloin","anatomy":"Psoas major (腰大肌)","imf_pct":{"min":3,"max":6,"default":4.5},"fat_distribution":"very_lean_no_fat_cap","connective_tissue":"very_low","tenderness_score":10,"beef_flavor_score":5,"typical_thickness_mm":{"min":30,"max":55,"default":40},"recommended_doneness_ids":["rare","medium_rare"],"recommended_core_temp_c":{"min":50,"max":54,"ideal":53},"has_fat_cap":false,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":false,"basting_importance":"high","physics_notes":"高含水率、导热快、极易过熟发柴；因脂肪极少，需要后段黄油淋油或搭配浓酱补偿风味与润滑感。"},{"id":"ribeye","name_zh":"眼肉 / 肉眼","name_en":"Ribeye","anatomy":"Longissimus dorsi + Spinalis dorsi (肋脊核心 + 老饕上盖肉)","imf_pct":{"min":12,"max":24,"default":16},"fat_distribution":"heavy_marbling_plus_central_fat_eye","connective_tissue":"medium","tenderness_score":8.5,"beef_flavor_score":9.5,"typical_thickness_mm":{"min":25,"max":45,"default":30},"recommended_doneness_ids":["medium_rare","medium"],"recommended_core_temp_c":{"min":56,"max":60,"ideal":58},"has_fat_cap":true,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium","physics_notes":"谷饲眼肉中心有大块脂肪眼，中心温度过低（<54 C）会导致脂肪未充分融化而产生蜡状油腻感，推荐五分熟区间。"},{"id":"striploin","name_zh":"西冷 / 沙朗","name_en":"Striploin / NY Strip","anatomy":"Longissimus lumborum (后腰脊外侧)","imf_pct":{"min":8,"max":15,"default":11},"fat_distribution":"even_marbling_plus_side_fat_cap","connective_tissue":"low_medium","tenderness_score":8,"beef_flavor_score":9,"typical_thickness_mm":{"min":25,"max":40,"default":30},"recommended_doneness_ids":["medium_rare"],"recommended_core_temp_c":{"min":53,"max":57,"ideal":55},"has_fat_cap":true,"requires_fat_cap_presear":true,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium","physics_notes":"单侧带厚白色脂肪帽，建议开局竖立先煎脂肪边 45-60 秒逼出牛油润锅并使脂肪边酥脆。"},{"id":"chuck_eye","name_zh":"上脑","name_en":"Chuck Eye","anatomy":"Anterior Longissimus + adjacent chuck muscles (肩颈近眼肉前段)","imf_pct":{"min":10,"max":18,"default":13},"fat_distribution":"ribeye_like_marbling_with_seams","connective_tissue":"medium_high","tenderness_score":7.5,"beef_flavor_score":9,"typical_thickness_mm":{"min":20,"max":35,"default":25},"recommended_doneness_ids":["medium_rare","medium"],"recommended_core_temp_c":{"min":55,"max":59,"ideal":57},"has_fat_cap":false,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium","physics_notes":"紧邻眼肉，油花丰富但含少量筋膜分隔，控温逻辑近似眼肉，切片需逆纹。"},{"id":"flat_iron","name_zh":"板腱 / 牡蛎肉","name_en":"Flat Iron / Top Blade","anatomy":"Infraspinatus (肩胛外侧)","imf_pct":{"min":8,"max":14,"default":10.5},"fat_distribution":"fine_marbling_with_central_gristle_seam","connective_tissue":"medium_high","tenderness_score":8.5,"beef_flavor_score":8.5,"typical_thickness_mm":{"min":15,"max":25,"default":18},"recommended_doneness_ids":["medium_rare"],"recommended_core_temp_c":{"min":54,"max":57,"ideal":55.5},"has_fat_cap":false,"requires_fat_cap_presear":false,"has_bone":false,"bone_contact_efficiency_modifier":1,"requires_against_grain_slicing":true,"basting_importance":"medium_low","physics_notes":"通常厚度偏薄（15-20 mm），灰边容错率极低，需高锅温短时快煎，且出锅后必须严格逆纹斜切。"},{"id":"t_bone_porterhouse","name_zh":"丁骨 / 红屋牛排","name_en":"T-Bone / Porterhouse","anatomy":"Composite lumbar cross-section (Striploin + Tenderloin + T-shaped bone)","imf_pct":{"min":7,"max":14,"default":10},"fat_distribution":"asymmetric_dual_muscle_with_bone","connective_tissue":"low_medium","tenderness_score":9,"beef_flavor_score":9,"typical_thickness_mm":{"min":30,"max":50,"default":38},"recommended_doneness_ids":["medium_rare"],"recommended_core_temp_c":{"min":53,"max":56,"ideal":54.5},"has_fat_cap":true,"requires_fat_cap_presear":true,"has_bone":true,"bone_contact_efficiency_modifier":0.78,"requires_against_grain_slicing":true,"basting_importance":"high","physics_notes":"骨头导热慢且易架空附近肉面导致局部接触不良；菲力侧比西冷侧熟得更快，适合低温反煎或淋油平衡温差。"}],"marbling_grades":{"systems_overview":{"USDA":{"origin":"USA","tiers_ordered":["Select","Choice","Prime"],"primary_metric":"Marbling + Maturity"},"AUS_MEAT_MSA":{"origin":"Australia","tiers_ordered":["M1","M2","M3","M4","M5","M6","M7","M8","M9","M9+"],"primary_metric":"AUS-MEAT Marbling Score (M1-M9+) & MSA Star Grade"},"JMGA":{"origin":"Japan","yield_grades":{"A":">=72% yield","B":"69-72% yield","C":"<69% yield"},"quality_grades":[1,2,3,4,5],"bms_scale":{"min":1,"max":12,"a5_threshold_min":8},"quality_to_bms":{"1":{"min":1,"max":1},"2":{"min":2,"max":2},"3":{"min":3,"max":4},"4":{"min":5,"max":7},"5":{"min":8,"max":12}}}},"normalized_tiers":[{"id":"usda_select","name_zh":"美国标准级","origin_zh":"美国","system":"USDA","label":"USDA Select","bms_equivalent":{"min":1,"max":2},"imf_pct":{"min":2,"max":4,"default":3},"fat_melting_point_c":{"min":50,"max":55,"default":52.5},"thermal_conductivity_w_m_k":0.46,"specific_heat_j_kg_k":3520,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":350},"searing_strategy":"极瘦易柴，严格控温在三分至五分熟，依赖额外高烟点油与黄油淋油。"},{"id":"usda_choice","name_zh":"美国特选级","origin_zh":"美国","system":"USDA","label":"USDA Choice","bms_equivalent":{"min":2,"max":4},"imf_pct":{"min":4.5,"max":8,"default":6.5},"fat_melting_point_c":{"min":48,"max":54,"default":51},"thermal_conductivity_w_m_k":0.44,"specific_heat_j_kg_k":3420,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":380},"searing_strategy":"性价比主流等级，标准厚切高温直煎加末段黄油香料淋油表现稳定。"},{"id":"usda_prime","name_zh":"美国极佳级","origin_zh":"美国","system":"USDA","label":"USDA Prime","bms_equivalent":{"min":4,"max":6},"imf_pct":{"min":8.5,"max":13.5,"default":11},"fat_melting_point_c":{"min":45,"max":51,"default":48},"thermal_conductivity_w_m_k":0.41,"specific_heat_j_kg_k":3280,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":400},"searing_strategy":"肉香与油花达到黄金平衡，非常适合厚切直煎或低温反煎。"},{"id":"aus_m1","name_zh":"澳洲一级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M1","bms_equivalent":{"min":1,"max":1},"imf_pct":{"min":1.5,"max":3,"default":2.2},"fat_melting_point_c":{"min":50,"max":55,"default":52.5},"thermal_conductivity_w_m_k":0.47,"specific_heat_j_kg_k":3540,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":200,"max":320},"searing_strategy":"极瘦草饲常见档位，含水高、导热快、极易煎柴，必须高烟点油起锅并辅以黄油淋油。"},{"id":"aus_m2","name_zh":"澳洲二级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M2","bms_equivalent":{"min":2,"max":2},"imf_pct":{"min":3,"max":5,"default":4},"fat_melting_point_c":{"min":49,"max":54,"default":51.5},"thermal_conductivity_w_m_k":0.46,"specific_heat_j_kg_k":3490,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":350},"searing_strategy":"偏瘦日常口粮牛排，需严格控制三分至五分熟，避免中心过温发干。"},{"id":"aus_m3","name_zh":"澳洲三级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M3","bms_equivalent":{"min":2,"max":3},"imf_pct":{"min":5,"max":7.5,"default":6.2},"fat_melting_point_c":{"min":47,"max":52,"default":49.5},"thermal_conductivity_w_m_k":0.44,"specific_heat_j_kg_k":3430,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":380},"searing_strategy":"商超常见百日谷饲安格斯基准，肉香扎实，适合高温直煎配黄油百里香淋油。"},{"id":"aus_m4","name_zh":"澳洲四级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M4","bms_equivalent":{"min":3,"max":4},"imf_pct":{"min":7.5,"max":10.5,"default":9},"fat_melting_point_c":{"min":45,"max":50,"default":47.5},"thermal_conductivity_w_m_k":0.42,"specific_heat_j_kg_k":3340,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":250,"max":380},"searing_strategy":"油花分布开始均匀，接近中上等谷饲水准，厚切直煎与高频翻面表现均衡。"},{"id":"aus_m5","name_zh":"澳洲五级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M5","bms_equivalent":{"min":4,"max":5},"imf_pct":{"min":10.5,"max":14,"default":12.2},"fat_melting_point_c":{"min":42,"max":48,"default":45},"thermal_conductivity_w_m_k":0.4,"specific_heat_j_kg_k":3240,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":350},"searing_strategy":"入门澳和与顶级谷饲交界，兼顾浓郁肉香与油润汁水，适合常规厚切。"},{"id":"aus_m6","name_zh":"澳洲六级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M6","bms_equivalent":{"min":5,"max":6},"imf_pct":{"min":14,"max":18,"default":16},"fat_melting_point_c":{"min":38,"max":44,"default":41},"thermal_conductivity_w_m_k":0.38,"specific_heat_j_kg_k":3130,"external_oil_needed":false,"butter_basting_recommended":true,"recommended_portion_g":{"min":200,"max":300},"searing_strategy":"澳和黄金性价比档，薄刷底油即可起锅，后段轻度黄油淋油增香而不腻。"},{"id":"aus_m7","name_zh":"澳洲七级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M7","bms_equivalent":{"min":6,"max":7},"imf_pct":{"min":18,"max":22,"default":20},"fat_melting_point_c":{"min":35,"max":41,"default":38},"thermal_conductivity_w_m_k":0.36,"specific_heat_j_kg_k":3020,"external_oil_needed":false,"butter_basting_recommended":true,"recommended_portion_g":{"min":180,"max":260},"searing_strategy":"雪花丰腴且保留明显肉感，可免额外底油下锅，末段少量黄油点香即可。"},{"id":"aus_m8","name_zh":"澳洲八级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M8","bms_equivalent":{"min":7,"max":8},"imf_pct":{"min":22,"max":27,"default":24.5},"fat_melting_point_c":{"min":32,"max":38,"default":35},"thermal_conductivity_w_m_k":0.34,"specific_heat_j_kg_k":2910,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":140,"max":220},"searing_strategy":"高油花澳和，下锅迅速析出牛脂，无需额外倒油，不建议大块黄油久淋。"},{"id":"aus_m9","name_zh":"澳洲九级","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M9","bms_equivalent":{"min":8,"max":9},"imf_pct":{"min":27,"max":32,"default":29.5},"fat_melting_point_c":{"min":29,"max":35,"default":32},"thermal_conductivity_w_m_k":0.32,"specific_heat_j_kg_k":2800,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":120,"max":180},"searing_strategy":"接近日本五级和牛入门，自带充沛低熔点油脂，建议中高火快封并控制份量。"},{"id":"aus_m9_plus","name_zh":"澳洲九级以上","origin_zh":"澳洲","system":"AUS_MEAT","label":"AUS-MEAT M9+ (M10-M12)","bms_equivalent":{"min":9,"max":12},"imf_pct":{"min":32,"max":42,"default":36},"fat_melting_point_c":{"min":26,"max":33,"default":29.5},"thermal_conductivity_w_m_k":0.3,"specific_heat_j_kg_k":2690,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":90,"max":150},"searing_strategy":"澳洲纯血和牛顶配，严禁外加油脂与黄油淋油，建议切小块高温快煎配海盐解腻。"},{"id":"jmga_a1_wagyu","name_zh":"日本一级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A1 (BMS 1)","bms_equivalent":{"min":1,"max":1},"imf_pct":{"min":2,"max":4,"default":3},"fat_melting_point_c":{"min":46,"max":52,"default":49},"thermal_conductivity_w_m_k":0.46,"specific_heat_j_kg_k":3510,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":320},"searing_strategy":"几乎无雪花纹路，极瘦易老，需高烟点油煎封并配合黄油淋油保持润口。"},{"id":"jmga_a2_wagyu","name_zh":"日本二级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A2 (BMS 2)","bms_equivalent":{"min":2,"max":2},"imf_pct":{"min":4.5,"max":7.5,"default":6},"fat_melting_point_c":{"min":43,"max":49,"default":46},"thermal_conductivity_w_m_k":0.44,"specific_heat_j_kg_k":3430,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":220,"max":340},"searing_strategy":"仅有稀疏油花，类似常规瘦牛肉，控温至三分至五分熟并适度淋油提香。"},{"id":"jmga_a3_wagyu","name_zh":"日本三级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A3 (BMS 3-4)","bms_equivalent":{"min":3,"max":4},"imf_pct":{"min":9,"max":15,"default":12},"fat_melting_point_c":{"min":38,"max":44,"default":41},"thermal_conductivity_w_m_k":0.4,"specific_heat_j_kg_k":3250,"external_oil_needed":true,"butter_basting_recommended":true,"recommended_portion_g":{"min":200,"max":320},"searing_strategy":"肉味与细腻油花均衡，类似顶级谷饲牛排但脂香更柔和，非常适合大块厚切直煎。"},{"id":"jmga_a4_wagyu","name_zh":"日本四级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A4 (BMS 5-7)","bms_equivalent":{"min":5,"max":7},"imf_pct":{"min":18,"max":28,"default":23},"fat_melting_point_c":{"min":31,"max":38,"default":34.5},"thermal_conductivity_w_m_k":0.35,"specific_heat_j_kg_k":2940,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":140,"max":220},"searing_strategy":"入口即化与牛肉咀嚼感的黄金平衡点，比五级更耐吃；免外加油脂，高温快封锁汁。"},{"id":"jmga_a5_wagyu","name_zh":"日本五级和牛","origin_zh":"日本","system":"JMGA","label":"JMGA A5 (BMS 8-12)","bms_equivalent":{"min":8,"max":12},"imf_pct":{"min":32,"max":50,"default":38},"fat_melting_point_c":{"min":25,"max":35,"default":30},"thermal_conductivity_w_m_k":0.29,"specific_heat_j_kg_k":2650,"external_oil_needed":false,"butter_basting_recommended":false,"recommended_portion_g":{"min":80,"max":140},"searing_strategy":"高油酸极低熔点，严禁额外多加油或大块黄油久淋；推荐切小块或薄厚切高温快封，配海盐山葵解腻。"}],"feeding_and_aging_modifiers":{"grain_fed":{"name_zh":"谷饲","fat_color":"creamy_white","fat_melting_point_offset_c":-2,"flavor_profile":["sweet_milky","buttery","clean_beef"]},"grass_fed":{"name_zh":"草饲","fat_color":"yellowish_beta_carotene","fat_melting_point_offset_c":2,"imf_multiplier":0.75,"flavor_profile":["earthy","mineral","intense_beef"],"note":"整体偏瘦且熟度容错窗口更窄，建议比谷饲提前 1-2 C 离锅。"},"wet_aged":{"name_zh":"湿式熟成","moisture_loss_pct":1,"maillard_rate_multiplier":1,"flavor_profile":["fresh_metallic","clean_juicy"]},"dry_aged_21_45d":{"name_zh":"干式熟成","storage_temp_c":{"min":1,"max":3},"storage_rh_pct":{"min":75,"max":85},"moisture_loss_pct":{"min":12,"max":25},"maillard_rate_multiplier":1.35,"flavor_profile":["nutty","blue_cheese_funk","concentrated_umami"],"note":"表层游离水极少，美拉德上色与焦化显著加速，需略降锅温或缩短单面停留防止过焦。"}}},"cooking_fats_and_oils":[{"id":"refined_avocado_oil","name_zh":"精炼牛油果油","name_en":"Refined Avocado Oil","smoke_point_c":{"min":249,"max":271,"default":260},"smoke_point_f":{"min":480,"max":520},"primary_fat_type":"monounsaturated","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"高温铸铁锅直煎首选底油"},{"id":"ghee_clarified_butter","name_zh":"酥油 / 澄清黄油","name_en":"Ghee / Clarified Butter","smoke_point_c":{"min":232,"max":252,"default":245},"smoke_point_f":{"min":450,"max":485},"primary_fat_type":"saturated_milk_fat","flavor_neutrality":"low_buttery_nutty","suitable_for_initial_high_sear":true,"suitable_for_basting":true,"role":"去除乳固形物与水分，兼顾极高烟点与浓郁黄油坚果香"},{"id":"refined_safflower_oil","name_zh":"精炼红花籽油","name_en":"Refined Safflower Oil","smoke_point_c":{"min":232,"max":266,"default":250},"smoke_point_f":{"min":450,"max":510},"primary_fat_type":"polyunsaturated_or_high_oleic","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"高烟点中性煎油"},{"id":"refined_peanut_oil","name_zh":"精炼花生油","name_en":"Refined Peanut Oil","smoke_point_c":{"min":227,"max":232,"default":230},"smoke_point_f":{"min":440,"max":450},"primary_fat_type":"monounsaturated","flavor_neutrality":"medium_high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"高性价比高温底油"},{"id":"beef_tallow","name_zh":"牛油","name_en":"Beef Tallow","smoke_point_c":{"min":204,"max":215,"default":205},"smoke_point_f":{"min":400,"max":420},"primary_fat_type":"saturated_animal_fat","flavor_neutrality":"low_savory_beef","suitable_for_initial_high_sear":true,"suitable_for_basting":true,"role":"赋予纯正牛脂风味，可用西冷切下的脂肪边现炼"},{"id":"canola_oil","name_zh":"精炼菜籽油","name_en":"Canola Oil","smoke_point_c":{"min":204,"max":205,"default":204},"smoke_point_f":{"min":400,"max":401},"primary_fat_type":"monounsaturated","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"家用常规中性煎油"},{"id":"grapeseed_oil","name_zh":"葡萄籽油","name_en":"Grapeseed Oil","smoke_point_c":{"min":199,"max":216,"default":210},"smoke_point_f":{"min":390,"max":420},"primary_fat_type":"polyunsaturated","flavor_neutrality":"high","suitable_for_initial_high_sear":true,"suitable_for_basting":false,"role":"适合中高温煎制，注意多不饱和脂肪酸偏高"},{"id":"extra_virgin_olive_oil","name_zh":"特级初榨橄榄油","name_en":"Extra Virgin Olive Oil (EVOO)","smoke_point_c":{"min":163,"max":210,"default":190},"smoke_point_f":{"min":325,"max":410},"primary_fat_type":"monounsaturated_polyphenol_rich","flavor_neutrality":"low_fruity_peppery","suitable_for_initial_high_sear":false,"suitable_for_basting":false,"role":"适合中火慢煎或出锅淋油提香，不适合极高温猛火直煎"},{"id":"unsalted_butter","name_zh":"无盐黄油","name_en":"Unsalted Butter","smoke_point_c":{"min":150,"max":175,"default":160},"smoke_point_f":{"min":302,"max":347},"composition_pct":{"milk_fat":82,"water":16,"milk_solids":2},"primary_fat_type":"saturated_milk_fat","flavor_neutrality":"low_dairy_nutty","suitable_for_initial_high_sear":false,"suitable_for_basting":true,"role":"严禁作为起锅首道高温底油，仅用于中后段降温淋油（Arroser/Basting）","basting_thermal_states":[{"stage":"melting","temp_c":{"min":35,"max":99.9},"heat_transfer_coeff_w_m2_k":180,"aroma_generation_rate":0.1,"burn_rate":0,"description":"黄油融化无气泡，传热弱、香气平淡。"},{"stage":"foaming_dehydration","temp_c":{"min":100,"max":119.9},"heat_transfer_coeff_w_m2_k":280,"aroma_generation_rate":0.45,"burn_rate":0,"description":"16% 水分剧烈沸腾产生绵密白沫，起安全控温缓冲作用。"},{"stage":"beurre_noisette_golden","temp_c":{"min":120,"max":145},"heat_transfer_coeff_w_m2_k":400,"aroma_generation_rate":1,"burn_rate":0.02,"description":"乳固形物发生美拉德焦化，释放浓郁榛果、焦糖与内酯香；勺淋顶面换热系数从静止空气 10 跃升至 350-450 W/(m^2*K)。"},{"stage":"scorching_bitter","temp_c":{"min":160,"max":300},"heat_transfer_coeff_w_m2_k":380,"aroma_generation_rate":0,"burn_rate":1,"description":"超过 160-175 C 后乳固形物迅速碳化变黑，产生刺鼻苦味污染焦壳。"}]}],"doneness_windows":{"levels":[{"id":"rare","name_zh":"一分熟","name_en":"Rare","final_core_temp_c":{"min":49,"max":51},"final_core_temp_f":{"min":120,"max":124},"recommended_pull_temp_c_pan_sear":{"min":46,"max":48},"recommended_pull_temp_f_pan_sear":{"min":115,"max":118},"color_hex":"#8B1A24","texture_state":"中心温热深红、极软，普通谷饲脂肪尚未融化","recommended_cuts":["filet_mignon"]},{"id":"medium_rare","name_zh":"三分熟","name_en":"Medium Rare","final_core_temp_c":{"min":54,"max":57},"final_core_temp_f":{"min":130,"max":135},"recommended_pull_temp_c_pan_sear":{"min":49,"max":52},"recommended_pull_temp_f_pan_sear":{"min":120,"max":126},"color_hex":"#C43B46","texture_state":"中心温暖亮红，肌纤维刚定型且脂肪开始析出，多汁度与肉香最佳平衡","recommended_cuts":["filet_mignon","striploin","flat_iron","t_bone_porterhouse","ribeye"]},{"id":"medium","name_zh":"五分熟","name_en":"Medium","final_core_temp_c":{"min":60,"max":63},"final_core_temp_f":{"min":140,"max":145},"recommended_pull_temp_c_pan_sear":{"min":55,"max":57},"recommended_pull_temp_f_pan_sear":{"min":130,"max":135},"color_hex":"#D97B7E","texture_state":"中心热粉红、质地略紧实，高油花谷饲脂肪充分融化油润","recommended_cuts":["ribeye","chuck_eye"]},{"id":"medium_well","name_zh":"七分熟","name_en":"Medium-Well","final_core_temp_c":{"min":65,"max":68},"final_core_temp_f":{"min":150,"max":155},"recommended_pull_temp_c_pan_sear":{"min":61,"max":63},"recommended_pull_temp_f_pan_sear":{"min":142,"max":145},"color_hex":"#B58D82","texture_state":"仅中心留一线微粉，肌纤维明显收缩并开始挤出水分","recommended_cuts":[]},{"id":"well_done","name_zh":"全熟","name_en":"Well Done","final_core_temp_c":{"min":71,"max":85},"final_core_temp_f":{"min":160,"max":185},"recommended_pull_temp_c_pan_sear":{"min":68,"max":71},"recommended_pull_temp_f_pan_sear":{"min":154,"max":160},"color_hex":"#7D6A62","texture_state":"肌原纤维完全变性呈灰褐色，水分流失显著、口感偏干硬（拼接/嫩化肉安全必需）","recommended_cuts":[]}],"carryover_and_resting":{"carryover_rise_c_by_method":{"classic_high_heat_pan_sear":{"min":3,"max":8,"typical_30mm":5},"reverse_sear":{"min":1,"max":2.5,"typical_30mm":1.5},"sous_vide_sear":{"min":0.5,"max":2,"typical_30mm":1},"cold_sear":{"min":2,"max":4,"typical_30mm":3}},"resting_duration_min":{"min":5,"max":10,"rule":"approx_50_pct_of_active_sear_time"},"resting_surface":"warm_wire_rack_preferred_to_preserve_bottom_crust","early_slice_juice_loss_penalty_pct":{"min":25,"max":35}}},"prep_and_surface_moisture":{"surface_states":[{"id":"unwiped_wet","name_zh":"未擦干湿表皮","surface_water_layer_mm":0.35,"crust_modifier":0.75,"water_retention_bonus_pct":0,"mechanism":"表面残留液态水膜，下锅后热量优先耗散于水的汽化潜热，延长 100℃ 沸点钳制。"},{"id":"pat_dry","name_zh":"厨房纸擦干","surface_water_layer_mm":0.02,"crust_modifier":1,"water_retention_bonus_pct":0,"mechanism":"去除表层游离水，约 1 至 3 秒即可突破沸点进入美拉德结壳。"},{"id":"overnight_air_dry","name_zh":"隔夜风干表皮","surface_water_layer_mm":0.015,"crust_modifier":1.4,"water_retention_bonus_pct":8,"storage_temp_c":{"min":1,"max":4},"mechanism":"冰箱冷风裸露架空风干后表皮形成极干薄膜，几乎消除沸点钳制，结壳最快最脆。"}],"thawing_and_tempering":{"recommended_thaw_temp_c":{"min":0,"max":4},"recommended_thaw_duration_h":24,"room_temp_30min_core_rise_c_30mm":{"min":1,"max":2},"pat_dry_surface_water_mm":0.02,"unwiped_wet_surface_water_mm":0.35}},"aromatics_and_extraction":{"placement_thermal_buffers":{"pan_oil_pool":{"temp_offset_c":0,"description":"直接接触锅底热油，萃取最快但焦苦风险最高。"},"atop_steak_basted":{"temp_offset_c":-25,"offset_range_c":{"min":-30,"max":-20},"description":"压在牛排顶部由热油勺淋，有效降低受热温度 20-30 C，大幅抑制焦苦。"}},"ingredients":[{"id":"garlic_crushed_skin_on","name_zh":"整瓣带皮拍扁大蒜","name_en":"Crushed Garlic Cloves (Skin-On)","key_volatiles":["diallyl_disulfide","allicin_derivatives","s_allyl_cysteine"],"solubility":"lipophilic_dominant","optimal_extraction_temp_c":{"min":115,"max":145},"burn_threshold_temp_c":165,"burn_exposure_limit_s":45,"extraction_speed_multiplier":1,"recommended_dosage_per_300g":"2-3 cloves","basting_timing":"last_60_to_90_seconds_after_lowering_heat","notes":"外皮与完整蒜瓣提供热缓冲，在焦化黄油中缓慢释放甜香与焙烤蒜香。"},{"id":"garlic_sliced_or_minced","name_zh":"去皮蒜片 / 蒜末","name_en":"Sliced or Minced Garlic","key_volatiles":["allicin","diallyl_disulfide","diallyl_trisulfide"],"solubility":"lipophilic_dominant","optimal_extraction_temp_c":{"min":110,"max":135},"burn_threshold_temp_c":155,"burn_exposure_limit_s":12,"extraction_speed_multiplier":2.8,"recommended_dosage_per_300g":"1 clove max (guard active)","basting_timing":"off_heat_or_final_15_seconds_only","notes":"细胞破碎率高、比表面积极大，>155 C 持续 12-15 秒即迅速碳化发苦，应触发防呆拦截。"},{"id":"fresh_rosemary","name_zh":"新鲜迷迭香","name_en":"Fresh Rosemary Sprig","key_volatiles":["eucalyptol_1_8_cineole","camphor","alpha_pinene"],"solubility":"strongly_lipophilic","optimal_extraction_temp_c":{"min":120,"max":155},"burn_threshold_temp_c":180,"burn_exposure_limit_s":60,"extraction_speed_multiplier":1,"over_extraction_limit_s":90,"recommended_dosage_per_300g":"1 sprig","basting_timing":"last_60_to_90_seconds","notes":"木质针叶耐热强、穿透力极强；但剂量过大或萃取过久易盖过牛肉本味并产生肥皂/松节油感。"},{"id":"fresh_thyme","name_zh":"新鲜百里香","name_en":"Fresh Thyme Sprigs","key_volatiles":["thymol","linalool","carvacrol"],"solubility":"strongly_lipophilic","optimal_extraction_temp_c":{"min":115,"max":145},"burn_threshold_temp_c":165,"burn_exposure_limit_s":40,"extraction_speed_multiplier":2,"recommended_dosage_per_300g":"2-3 sprigs","basting_timing":"last_60_seconds","notes":"细小叶片比表面积大，萃取速度约迷迭香 2 倍，带来温和草本花香，与焦化黄油契合度最高。"},{"id":"coarse_black_pepper","name_zh":"现磨粗黑胡椒","name_en":"Coarse Cracked Black Pepper","key_volatiles":["piperine","rotundone","beta_caryophyllene","limonene"],"solubility":"lipophilic","optimal_extraction_temp_c":{"min":100,"max":160},"burn_threshold_temp_c":200,"burn_exposure_limit_s":25,"extraction_speed_multiplier":1.5,"recommended_dosage_per_300g":"1-2 g freshly cracked","basting_timing":"post_crust_basting_or_after_slicing","notes":"高温干煎（>200 C）易发苦且粗颗粒会架空肉面影响贴锅导热，建议结壳后或切片装盘时现磨撒上。"}]},"cookware_profiles":[{"id":"cast_iron","name_zh":"厚重铸铁锅","name_en":"Cast Iron Skillet","typical_mass_kg":{"min":2.8,"max":3.5,"default":3.1},"specific_heat_j_kg_k":460,"thermal_capacity_tier":"very_high","heat_uniformity":"low","preheat_time_min":{"min":4,"max":5},"temp_drop_per_300g_steak_c":{"min":15,"max":25,"default":20},"thermal_inertia":"very_high","max_safe_temp_c":300,"fond_capability":"medium","cold_sear_suitable":false,"basting_precaution":"转小火后锅温仍高，下黄油前建议离火晾锅 20-30 秒防黑糊。"},{"id":"carbon_steel","name_zh":"碳钢锅","name_en":"Carbon Steel Pan","typical_mass_kg":{"min":1.6,"max":2.2,"default":1.9},"specific_heat_j_kg_k":490,"thermal_capacity_tier":"medium_high","heat_uniformity":"medium","preheat_time_min":{"min":2,"max":3},"temp_drop_per_300g_steak_c":{"min":25,"max":35,"default":30},"thermal_inertia":"medium","max_safe_temp_c":300,"fond_capability":"medium","cold_sear_suitable":false,"basting_precaution":"兼具蓄热与较快降温响应，转小火后较易平稳切入焦化黄油温窗。"},{"id":"tri_ply_stainless","name_zh":"多层复合不锈钢锅","name_en":"Tri-Ply Stainless Steel Skillet","typical_mass_kg":{"min":1.4,"max":1.8,"default":1.6},"specific_heat_j_kg_k":560,"thermal_capacity_tier":"medium","heat_uniformity":"very_high","preheat_time_min":{"min":1.5,"max":2},"temp_drop_per_300g_steak_c":{"min":30,"max":45,"default":38},"thermal_inertia":"low","max_safe_temp_c":260,"fond_capability":"very_high","cold_sear_suitable":false,"basting_precaution":"极易保留焦化底物（Fond）用于制作红酒融锅酱汁；需充分预热达莱顿弗罗斯特水珠效应后倒油防粘。"},{"id":"non_stick","name_zh":"薄底不粘锅","name_en":"Non-Stick Skillet","typical_mass_kg":{"min":0.7,"max":1,"default":0.85},"specific_heat_j_kg_k":880,"thermal_capacity_tier":"low","heat_uniformity":"high","preheat_time_min":{"min":0.5,"max":1},"temp_drop_per_300g_steak_c":{"min":55,"max":80,"default":68},"thermal_inertia":"very_low","max_safe_temp_c":225,"fond_capability":"very_low","cold_sear_suitable":true,"basting_precaution":"受限于涂层耐温与低蓄热，不适合极高温爆煎，但为冷锅煎制法（Cold Sear）首选。"}],"searing_methods":[{"id":"classic_high_heat_frequent_flip","name_zh":"经典高温直煎 + 高频翻面","name_en":"High-Heat Pan Sear (Frequent Flip)","optimal_thickness_mm":{"min":20,"max":35},"preheat_target_c":{"min":210,"max":230},"flip_interval_s":{"min":30,"max":45},"gray_band_reduction_pct_vs_single_flip":{"min":30,"max":40},"smoke_level":"high","compatible_cookware":["cast_iron","carbon_steel","tri_ply_stainless"]},{"id":"reverse_sear","name_zh":"低温反煎","name_en":"Reverse Sear","optimal_thickness_mm":{"min":35,"max":60},"oven_temp_c":{"min":95,"max":120},"oven_pull_offset_below_target_c":{"min":6,"max":8},"final_sear_per_side_s":{"min":45,"max":60},"smoke_level":"medium","compatible_cookware":["cast_iron","carbon_steel","tri_ply_stainless"]},{"id":"sous_vide_sear","name_zh":"低温慢煮 + 猛火封壳","name_en":"Sous Vide + Flash Sear","optimal_thickness_mm":{"min":25,"max":60},"water_bath_duration_h":{"min":1.5,"max":2.5},"final_sear_per_side_s":{"min":30,"max":45},"smoke_level":"medium_high","critical_requirement":"ice_chill_briefly_and_thoroughly_pat_dry_before_searing","compatible_cookware":["cast_iron","carbon_steel","tri_ply_stainless"]},{"id":"cold_sear","name_zh":"冷锅煎制法","name_en":"Cold Searing","optimal_thickness_mm":{"min":25,"max":35},"external_oil_added":false,"initial_high_heat_per_side_s":120,"subsequent_medium_low_flip_interval_s":{"min":60,"max":120},"smoke_level":"very_low","compatible_cookware":["non_stick"]}],"fat_cap_rendering":{"source_notes":"Based on Serious Eats (J. Kenji Lopez-Alt), America's Test Kitchen, and AmazingRibs.com meat science","softening_temp_c":{"min":54,"max":60},"rapid_render_temp_c":{"min":135,"max":205},"char_onset_temp_c":225,"recommended_duration_s":{"min":45,"max":75,"ideal":55},"rendered_tallow_smoke_point_c":205,"rendered_tallow_h_contact_w_m2_k":460,"fat_cap_thermal_conductivity_w_m_k":0.19,"fat_cap_specific_heat_j_kg_k":2200,"penetrates_lean_muscle":false,"impacts":{"rendered_well":{"min_rendered_pct":75,"max_char_pct":20,"crust_bonus":6,"fat_score_bonus":10,"aroma_bonus":12,"description_zh":"白色脂肪帽充分化油焦脆，现炼牛油填补锅面微隙提升传热并赋予浓郁牛脂焦香。"},"under_rendered":{"max_rendered_pct":35,"crust_penalty":6,"fat_score_penalty":18,"aroma_penalty":6,"description_zh":"仅平煎导致侧边厚脂肪帽未获直接导热，残留生韧蜡质感与油腻嚼劲。"},"over_charred":{"min_char_pct":30,"crust_penalty":14,"aroma_penalty":14,"description_zh":"脂肪边高温碳化发黑，产生焦苦烟味污染表面焦壳。"}}}};
   /* __EMBED_KB_END__ */
 
   /* __EMBED_PHYSICS_START__ */
@@ -64,6 +64,10 @@
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * clamp(t, 0, 1);
   }
 
   function hexToRgb(hex) {
@@ -183,6 +187,17 @@
     }
     var butterData = findById(kb.cooking_fats_and_oils, 'unsalted_butter');
     var placementBuffers = kb.aromatics_and_extraction.placement_thermal_buffers;
+    var fatCapCfg = kb.fat_cap_rendering || {
+      char_onset_temp_c: 225.0,
+      rendered_tallow_smoke_point_c: 205.0,
+      rendered_tallow_h_contact_w_m2_k: 460.0,
+      fat_cap_specific_heat_j_kg_k: 2200.0,
+      impacts: {
+        rendered_well: { min_rendered_pct: 75, max_char_pct: 20, crust_bonus: 6, fat_score_bonus: 10, aroma_bonus: 12 },
+        under_rendered: { max_rendered_pct: 35, crust_penalty: 6, fat_score_penalty: 18, aroma_penalty: 6 },
+        over_charred: { min_char_pct: 30, crust_penalty: 14, aroma_penalty: 14 }
+      }
+    };
 
     // 独立三种香料严格读取知识库参数：拍蒜、百里香、迷迭香
     var aromaticSpecs = {
@@ -295,6 +310,16 @@
       butterTime: 0,
       bastingActiveTimer: 0,
 
+      // 西冷等带厚脂肪帽部位的立煎油边与现炼牛油状态
+      hasFatCapEdge: !!(cut.has_fat_cap && cut.requires_fat_cap_presear),
+      posture: 'flat', // 'flat' | 'edge'
+      fatCapTemp: initTempC,
+      fatCapRendered: 0,
+      fatCapChar: 0,
+      fatCapEdgeTime: 0,
+      renderedTallow: 0,
+      fatCapGoldenNotified: false,
+
       // 独立三香料开关与各自受热/萃取/过萃累计
       aromatics: { garlic: false, thyme: false, rosemary: false },
       aromaticsAdded: false,
@@ -372,6 +397,7 @@
 
     function flip() {
       if (state.mode !== 'sear') return;
+      if (state.posture === 'edge') state.posture = 'flat';
       for (var i = 0; i < N_LAYERS / 2; i++) {
         var j = N_LAYERS - 1 - i;
         var tmp;
@@ -449,8 +475,21 @@
       return true;
     }
 
+    function setPosture(p) {
+      if (state.mode !== 'sear' || !state.hasFatCapEdge) return false;
+      state.posture = p === 'edge' ? 'edge' : 'flat';
+      return true;
+    }
+
+    function toggleEdgeSear() {
+      if (state.mode !== 'sear' || !state.hasFatCapEdge) return 'flat';
+      state.posture = state.posture === 'edge' ? 'flat' : 'edge';
+      return state.posture;
+    }
+
     function startRest() {
       state.mode = 'rest';
+      state.posture = 'flat';
       state.restTime = 0;
       state.pullCoreTemp = getCoreTemp();
       state.peakCoreTemp = state.pullCoreTemp;
@@ -479,6 +518,7 @@
         butterGolden: false,
         oilSmokingStart: false,
         aromaticBurning: false,
+        fatCapGolden: false,
         restPeakReached: false
       };
 
@@ -509,14 +549,10 @@
       var powerPanToSteak = 0;
       var powerBasteFromPan = 0;
 
+      var tCavity = T_AMB + (state.panTemp - T_AMB) * 0.60;
+
       if (state.mode === 'sear') {
         state.searTime += dt;
-
-        var hBot = state.butterAdded
-          ? H_CONTACT_OIL * (state.cut.bone_contact_efficiency_modifier || 1.0)
-          : state.baseHContact;
-        qBot = hBot * (state.panTemp - state.T[0]);
-        powerPanToSteak = qBot * state.areaM2;
 
         var topWetFrac = state.WInit[N_LAYERS - 1] > 1e-9 ? clamp(state.W[N_LAYERS - 1] / state.WInit[N_LAYERS - 1], 0, 1) : 0;
         var topAw = 0.12 + 0.72 * topWetFrac;
@@ -524,11 +560,63 @@
           - radFlux(state.T[N_LAYERS - 1], T_AMB, EMISSIVITY_MEAT)
           - evapCoolFlux(state.T[N_LAYERS - 1], topAw);
 
+        if (state.posture === 'edge' && state.hasFatCapEdge) {
+          // 竖立煎油边：厚脂肪帽表层(约1.8mm)直接触锅导热化油，低导热牛脂阻隔肉心使主肉正反面悬空不拉厚灰边
+          state.fatCapEdgeTime += dt;
+          var capArea = clamp(state.perimM * 0.36 * curL, 0.0022, 0.0065);
+          var cCap = RHO_FAT * capArea * 0.0018 * (fatCapCfg.fat_cap_specific_heat_j_kg_k || 2200.0);
+          var tallowLub = clamp((state.oil ? 0.75 : 0) + state.renderedTallow * 1.4, 0, 1);
+          var hCap = lerp(320.0, 480.0, tallowLub);
+          var qCap = hCap * (state.panTemp - state.fatCapTemp);
+          powerPanToSteak = Math.max(0, qCap * capArea);
+          var qCapToMeat = 42.0 * (state.fatCapTemp - getCoreTemp());
+          var dTCap = (qCap - qCapToMeat) * capArea * dt / cCap;
+          state.fatCapTemp = clamp(state.fatCapTemp + dTCap, T_AMB, 310.0);
+
+          if (state.fatCapTemp >= 115.0) {
+            var renderRate = clamp((state.fatCapTemp - 110.0) / 50.0, 0.35, 1.95) * 1.45;
+            state.fatCapRendered = clamp(state.fatCapRendered + renderRate * dt, 0, 100);
+            state.renderedTallow = clamp(state.renderedTallow + renderRate * 0.0115 * dt, 0, 1);
+            state.aromaScore = clamp(state.aromaScore + 0.14 * dt, 0, 100);
+          }
+          var capCharOnset = fatCapCfg.char_onset_temp_c || 225.0;
+          if (state.fatCapTemp > capCharOnset) {
+            state.fatCapChar = clamp(state.fatCapChar + (state.fatCapTemp - capCharOnset) * 0.28 * dt, 0, 100);
+          } else if (state.fatCapRendered > 98.0 && state.fatCapTemp > 195.0) {
+            state.fatCapChar = clamp(state.fatCapChar + (state.fatCapTemp - 195.0) * 0.08 * dt, 0, 100);
+          }
+          if (state.fatCapRendered >= 85.0 && !state.fatCapGoldenNotified) {
+            state.fatCapGoldenNotified = true;
+            events.fatCapGolden = true;
+          }
+
+          var botWetFracE = state.WInit[0] > 1e-9 ? clamp(state.W[0] / state.WInit[0], 0, 1) : 0;
+          var botAwE = 0.12 + 0.72 * botWetFracE;
+          qBot = 14.0 * (tCavity - state.T[0]) + radFlux(tCavity, state.T[0], 0.38) - evapCoolFlux(state.T[0], botAwE);
+          qTop = qTopAir;
+        } else {
+          // 平放煎制：若无外加油但西冷已炼出天然牛油，接触换热系数按炼油量提升
+          var tallowBoostH = (!state.oil && state.renderedTallow > 0)
+            ? lerp(H_CONTACT_DRY, fatCapCfg.rendered_tallow_h_contact_w_m2_k || 460.0, clamp(state.renderedTallow / 0.45, 0, 1)) * (state.cut.bone_contact_efficiency_modifier || 1.0)
+            : state.baseHContact;
+          var hBot = state.butterAdded
+            ? H_CONTACT_OIL * (state.cut.bone_contact_efficiency_modifier || 1.0)
+            : tallowBoostH;
+          qBot = hBot * (state.panTemp - state.T[0]);
+          powerPanToSteak = qBot * state.areaM2;
+
+          // 平放时侧边厚脂肪帽仅受温和锅腔环境影响，无法获得直接触锅高导热
+          if (state.hasFatCapEdge) {
+            var flatCapEq = Math.min(98.0, 68.0 + (state.panTemp - 140.0) * 0.25);
+            state.fatCapTemp += (flatCapEq - state.fatCapTemp) * 0.03 * dt;
+          }
+        }
+
         var pOffset = placementBuffers[state.aromaticsPlacement].temp_offset_c;
         var aromEffTemp = state.panTemp + pOffset;
         var aromKeys = ['garlic', 'thyme', 'rosemary'];
 
-        if (state.butterAdded && state.bastingActiveTimer > 0) {
+        if (state.butterAdded && state.bastingActiveTimer > 0 && state.posture !== 'edge') {
           state.bastingActiveTimer = Math.max(0, state.bastingActiveTimer - dt);
           var bOilT = Math.max(T_AMB, state.panTemp - 4.0);
           var bState = getButterThermalState(bOilT);
@@ -619,7 +707,7 @@
         var prevSmoke = state.oilSmoking;
         var activeSmokePt = state.butterAdded
           ? state.butterData.smoke_point_c.default
-          : (state.oil ? state.oil.smoke_point_c.default : 265.0);
+          : (state.oil ? state.oil.smoke_point_c.default : (state.renderedTallow >= 0.25 ? (fatCapCfg.rendered_tallow_smoke_point_c || 205.0) : 265.0));
         state.oilSmoking = state.panTemp > activeSmokePt;
         if (state.oilSmoking) {
           state.oilSmokePenalty = clamp(state.oilSmokePenalty + (state.panTemp - activeSmokePt) * 0.08 * dt, 0, 35);
@@ -646,7 +734,6 @@
 
       var nextT = new Float64Array(N_LAYERS);
       var sideRatio = (state.perimM * curDx) / state.areaM2;
-      var tCavity = T_AMB + (state.panTemp - T_AMB) * 0.60;
 
       for (var k = 0; k < N_LAYERS; k++) {
         var qIn = 0;
@@ -706,34 +793,36 @@
       }
 
       if (state.mode === 'sear') {
-        var botT = state.T[0];
-        if (prevBotT <= tc.boiling_point_clamp_c + 0.5 && botT > tc.boiling_point_clamp_c + 0.5) {
-          if (state.surfaceBroke100Time[bottomPhysIdx] === null) {
-            state.surfaceBroke100Time[bottomPhysIdx] = state.searTime;
-            events.broke100 = true;
+        if (state.posture === 'flat') {
+          var botT = state.T[0];
+          if (prevBotT <= tc.boiling_point_clamp_c + 0.5 && botT > tc.boiling_point_clamp_c + 0.5) {
+            if (state.surfaceBroke100Time[bottomPhysIdx] === null) {
+              state.surfaceBroke100Time[bottomPhysIdx] = state.searTime;
+              events.broke100 = true;
+            }
           }
-        }
 
-        if (botT >= tc.maillard_onset_c) {
-          if (!state.maillardTriggered) {
-            state.maillardTriggered = true;
-            events.maillardOnset = true;
+          if (botT >= tc.maillard_onset_c) {
+            if (!state.maillardTriggered) {
+              state.maillardTriggered = true;
+              events.maillardOnset = true;
+            }
+            var mRate;
+            if (botT < tc.maillard_rapid_range_c.min) {
+              mRate = 0.55 + 1.15 * ((botT - tc.maillard_onset_c) / (tc.maillard_rapid_range_c.min - tc.maillard_onset_c));
+            } else if (botT <= tc.maillard_rapid_range_c.max) {
+              mRate = 2.15;
+            } else {
+              mRate = 2.35;
+            }
+            state.crust[0] = clamp(state.crust[0] + mRate * state.surfaceState.crust_modifier * dt, 0, 100);
           }
-          var mRate;
-          if (botT < tc.maillard_rapid_range_c.min) {
-            mRate = 0.55 + 1.15 * ((botT - tc.maillard_onset_c) / (tc.maillard_rapid_range_c.min - tc.maillard_onset_c));
-          } else if (botT <= tc.maillard_rapid_range_c.max) {
-            mRate = 2.15;
-          } else {
-            mRate = 2.35;
-          }
-          state.crust[0] = clamp(state.crust[0] + mRate * state.surfaceState.crust_modifier * dt, 0, 100);
-        }
 
-        if (botT > tc.pyrolysis_charring_onset_c) {
-          state.charAmt[0] = clamp(state.charAmt[0] + (botT - tc.pyrolysis_charring_onset_c) * 0.22 * dt, 0, 100);
-        } else if (state.crust[0] > 97.0 && botT > 195.0) {
-          state.charAmt[0] = clamp(state.charAmt[0] + (botT - 195.0) * 0.04 * dt, 0, 100);
+          if (botT > tc.pyrolysis_charring_onset_c) {
+            state.charAmt[0] = clamp(state.charAmt[0] + (botT - tc.pyrolysis_charring_onset_c) * 0.22 * dt, 0, 100);
+          } else if (state.crust[0] > 97.0 && botT > 195.0) {
+            state.charAmt[0] = clamp(state.charAmt[0] + (botT - 195.0) * 0.04 * dt, 0, 100);
+          }
         }
       } else {
         var cNow = getCoreTemp();
@@ -799,6 +888,15 @@
       if (butterBurn > 30.0 || aromBurn > 25.0) {
         return '锅温拉满炼焦蒜，苦得米其林主厨连夜辞职';
       }
+      var fImpR = (fatCapCfg && fatCapCfg.impacts) || {};
+      var overCharMin = (fImpR.over_charred && fImpR.over_charred.min_char_pct) || 30.0;
+      var underRendMax = (fImpR.under_rendered && fImpR.under_rendered.max_rendered_pct) || 35.0;
+      if (state.hasFatCapEdge && state.fatCapChar >= overCharMin) {
+        return '西冷油边炼过头焦黑了，苦味抢了肉香';
+      }
+      if (state.hasFatCapEdge && state.fatCapRendered < underRendMax && total < 90) {
+        return '西冷厚油边没立着煎，嚼起来像白橡皮筋';
+      }
       if (total >= 90) {
         return '刀落粉心、灰边如纸，后厨主厨的位置让给你';
       }
@@ -844,6 +942,25 @@
         sAroma = Math.round(clamp(20 + state.aromaScore * 0.8 - state.butterBurnScore * 0.9 - state.aromaticBurnScore * 0.85, 5, 100));
       }
 
+      // 仅对带可立煎厚脂肪帽的部位（如西冷）按知识库 fat_cap_rendering.impacts 联动评分
+      if (state.hasFatCapEdge && fatCapCfg && fatCapCfg.impacts) {
+        var rw = fatCapCfg.impacts.rendered_well;
+        var ur = fatCapCfg.impacts.under_rendered;
+        var oc = fatCapCfg.impacts.over_charred;
+        if (oc && state.fatCapChar >= oc.min_char_pct) {
+          sCrust = Math.round(clamp(sCrust - oc.crust_penalty, 5, 100));
+          sAroma = Math.round(clamp(sAroma - oc.aroma_penalty, 5, 100));
+        } else if (rw && state.fatCapRendered >= rw.min_rendered_pct && state.fatCapChar < rw.max_char_pct) {
+          sCrust = Math.round(clamp(sCrust + rw.crust_bonus, 5, 100));
+          sFat = Math.round(clamp(sFat + rw.fat_score_bonus, 10, 100));
+          sAroma = Math.round(clamp(sAroma + rw.aroma_bonus, 5, 100));
+        } else if (ur && state.fatCapRendered < ur.max_rendered_pct) {
+          sCrust = Math.round(clamp(sCrust - ur.crust_penalty, 5, 100));
+          sFat = Math.round(clamp(sFat - ur.fat_score_penalty, 10, 100));
+          sAroma = Math.round(clamp(sAroma - ur.aroma_penalty, 5, 100));
+        }
+      }
+
       var over68 = 0;
       for (var j = 1; j < N_LAYERS - 1; j++) {
         if (state.layerPeakTemp[j] > tc.severe_moisture_squeeze_c) over68++;
@@ -878,6 +995,10 @@
         carryoverC: Math.max(0, state.peakCoreTemp - state.pullCoreTemp),
         avgCrust: avgCrust,
         avgChar: avgChar,
+        hasFatCapEdge: state.hasFatCapEdge,
+        fatCapRendered: state.fatCapRendered,
+        fatCapChar: state.fatCapChar,
+        renderedTallow: state.renderedTallow,
         dims: [
           { label: '熟度', score: sDoneness },
           { label: '焦壳', score: sCrust },
@@ -897,6 +1018,8 @@
       getButterThermalState: getButterThermalState,
       getDonenessInfo: getDonenessInfo,
       flip: flip,
+      setPosture: setPosture,
+      toggleEdgeSear: toggleEdgeSear,
       setStoveLevel: setStoveLevel,
       setStovePowerW: setStovePowerW,
       addButter: addButter,
@@ -1289,7 +1412,12 @@
    * 5. 游戏全局状态、燃气旋钮角度与动效状态机
    * ========================================================================= */
   var phase = 'title';    // 'title' | 'playing' | 'won' | 'lost'
+  var titleView = 'menu'; // 'menu' | 'setup' | 'guide'
   var subPhase = 'prep';  // 'prep' | 'sear' | 'rest' | 'slice'
+  var guideTab = 0;       // 0: 部位 | 1: 等级厚度 | 2: 锅具底油 | 3: 满分节奏
+  var guideScrollY = 0;
+  var guideMaxScroll = 0;
+  var guideViewport = { x: 34, y: 200, w: 652, h: 900 };
   var score = 0;
   var hearts = 3;
   var fps = 60;
@@ -1317,6 +1445,41 @@
   var autoBrakeHitThisStep = false;
   var nearPullNotified = false;
   var restTargetSec = 300;
+
+  // 新手引导状态机（首次进入自动开启，支持随时跳过与首页重看）
+  var TUT_STORAGE_KEY = 'steak_perfect_mr_tut_v1';
+  function readTutDone() {
+    try {
+      if (isWechat && typeof wx.getStorageSync === 'function') {
+        return wx.getStorageSync(TUT_STORAGE_KEY) === '1';
+      }
+      if (typeof window !== 'undefined' && window.localStorage) {
+        return window.localStorage.getItem(TUT_STORAGE_KEY) === '1';
+      }
+    } catch (_e) { /* ignore */ }
+    return false;
+  }
+  function writeTutDone(done) {
+    try {
+      var val = done ? '1' : '';
+      if (isWechat && typeof wx.setStorageSync === 'function') {
+        wx.setStorageSync(TUT_STORAGE_KEY, val);
+      } else if (typeof window !== 'undefined' && window.localStorage) {
+        if (done) window.localStorage.setItem(TUT_STORAGE_KEY, '1');
+        else window.localStorage.removeItem(TUT_STORAGE_KEY);
+      }
+    } catch (_e) { /* ignore */ }
+  }
+  var initialTutDone = readTutDone();
+  var tutorial = {
+    active: !initialTutDone,
+    done: initialTutDone,
+    usedSearFast: false,
+    bastedOnce: false,
+    usedRestFast: false,
+    justFinished: false
+  };
+  var tutAnchors = {};
 
   // 煎制页：香料浮层、动态香料落点、燃气旋钮（阻尼角度映射 0–2100W）、牛排夹翻面动效
   var herbsMenuOpen = false;
@@ -1411,8 +1574,9 @@
   var speedBtnDownAt = 0;
   var speedBtnHolding = false;
   var speedBtnUsedHold = false;
-  var dragMode = null; // null | 'prep_wipe' | 'steak_sear' | 'knob' | 'slice'
+  var dragMode = null; // null | 'prep_wipe' | 'steak_sear' | 'knob' | 'slice' | 'guide_scroll'
   var dragStart = { x: 0, y: 0, moved: false };
+  var guideScrollStart = 0;
 
   function curCut() { return CUT_LIST[cutIdx]; }
   function curGrade() { return GRADE_LIST[gradeIdx]; }
@@ -1508,11 +1672,77 @@
   /* =========================================================================
    * 6. 流程状态切换与交互动作
    * ========================================================================= */
+  function startTutorial(resetToHome) {
+    ensureAudio();
+    playSfx('tap');
+    tutorial.active = true;
+    tutorial.usedSearFast = false;
+    tutorial.bastedOnce = false;
+    tutorial.usedRestFast = false;
+    tutorial.justFinished = false;
+    if (resetToHome) {
+      if (phase !== 'title') goHome();
+      titleView = 'setup';
+    }
+  }
+
+  function openGuide() {
+    ensureAudio();
+    playSfx('tap');
+    phase = 'title';
+    titleView = 'guide';
+    guideTab = 0;
+    guideScrollY = 0;
+    emitPhase();
+  }
+
+  function applyGuidePreset(preset) {
+    ensureAudio();
+    playSfx('switch');
+    for (var i = 0; i < CUT_LIST.length; i++) {
+      if (CUT_LIST[i].id === preset.cutId) { cutIdx = i; break; }
+    }
+    for (var g = 0; g < GRADE_LIST.length; g++) {
+      if (GRADE_LIST[g].id === preset.gradeId) { gradeIdx = g; break; }
+    }
+    for (var t = 0; t < THICK_LIST.length; t++) {
+      if (THICK_LIST[t].mm === preset.thickMm) { thickIdx = t; break; }
+    }
+    for (var p = 0; p < PAN_LIST.length; p++) {
+      if (PAN_LIST[p].id === preset.panId) { panIdx = p; break; }
+    }
+    for (var o = 0; o < OIL_LIST.length; o++) {
+      if (OIL_LIST[o].id === preset.oilId) { oilIdx = o; break; }
+    }
+    phase = 'title';
+    titleView = 'setup';
+    spawnPopup('已套用推荐配置', 360, safeTopY + 120, PAL.sage);
+  }
+
+  function skipTutorial() {
+    ensureAudio();
+    playSfx('tap');
+    tutorial.active = false;
+    tutorial.justFinished = false;
+    tutorial.done = true;
+    writeTutDone(true);
+    spawnPopup('已跳过引导', 360, safeTopY + 130, PAL.inkSoft);
+  }
+
+  function completeTutorial() {
+    if (!tutorial.active) return;
+    tutorial.active = false;
+    tutorial.done = true;
+    tutorial.justFinished = true;
+    writeTutDone(true);
+  }
+
   function startPrep() {
     ensureAudio();
     playSfx('tap');
     phase = 'playing';
     subPhase = 'prep';
+    tutorial.justFinished = false;
     prepWipedCount = 0;
     wipeAnim = 0;
     manualFastMode = false;
@@ -1543,6 +1773,8 @@
     subPhase = 'sear';
     manualFastMode = false;
     holdFastActive = false;
+    tutorial.usedSearFast = false;
+    tutorial.bastedOnce = false;
     herbsMenuOpen = false;
     aromaticDrops = {};
     aromaticDropSeq = 0;
@@ -1605,6 +1837,7 @@
       sim.triggerBaste(0.95);
       basteSpoon.active = true;
       basteSpoon.timer = 0.85;
+      tutorial.bastedOnce = true;
       playSfx('tap');
     }
   }
@@ -1619,6 +1852,7 @@
     herbsMenuOpen = false;
     manualFastMode = false;
     holdFastActive = false;
+    tutorial.usedRestFast = false;
     physAccum = 0;
     particles = [];
     popups = [];
@@ -1687,14 +1921,15 @@
     popups = [];
     particles = [];
     silenceCookLoops();
+    completeTutorial();
     emitPhase();
   }
 
-  function goHome() {
-    playSfx('tap');
+  function resetRoundVisualState() {
     silenceCookLoops();
     phase = 'title';
     subPhase = 'prep';
+    tutorial.justFinished = false;
     sliced = false;
     sliceProgress = 0;
     manualFastMode = false;
@@ -1708,6 +1943,18 @@
     particles = [];
     popups = [];
     emitPhase();
+  }
+
+  function goHome() {
+    playSfx('tap');
+    titleView = 'menu';
+    resetRoundVisualState();
+  }
+
+  function goSetup() {
+    playSfx('tap');
+    titleView = 'setup';
+    resetRoundVisualState();
   }
 
   /* =========================================================================
@@ -1737,6 +1984,10 @@
       }
       if (ev.oilSmokingStart) spawnPopup('油烟过热', anchorX - 24, anchorY - 16, PAL.stamp);
       if (ev.aromaticBurning) spawnPopup('蒜香焦苦', anchorX + 18, anchorY - 20, PAL.stamp);
+      if (ev.fatCapGolden) {
+        spawnPopup('油边金黄', anchorX, anchorY - 12, PAL.butterLip);
+        triggerAutoBrake('油边金黄', PAL.butterLip);
+      }
 
       var pullEst = st.cut.recommended_core_temp_c.ideal - 5.2;
       if (!nearPullNotified && sim.getCoreTemp() >= pullEst - 3.0) {
@@ -1785,6 +2036,28 @@
           r: 18 + Math.random() * 18,
           age: 0, maxAge: 1.35, kind: 'smoke'
         });
+      } else if (st.posture === 'edge' && st.fatCapTemp >= 115) {
+        if (Math.random() < 0.78) {
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 130,
+            y: cy + 28 + (Math.random() - 0.5) * 20,
+            vx: (Math.random() - 0.5) * 22,
+            vy: -16 - Math.random() * 16,
+            r: 3 + Math.random() * 4,
+            age: 0, maxAge: 0.55, kind: 'bubble',
+            dark: st.fatCapChar > 25
+          });
+        }
+        if (Math.random() < 0.45) {
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 120,
+            y: cy + 12,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -32 - Math.random() * 18,
+            r: 9 + Math.random() * 9,
+            age: 0, maxAge: 0.95, kind: 'steam'
+          });
+        }
       } else if (botT >= 96) {
         var wet = st.WInit[0] > 1e-9 ? st.W[0] / st.WInit[0] : 0;
         if (wet > 0.08 || Math.random() < 0.45) {
@@ -1860,6 +2133,8 @@
     if (speedBtnHolding && performance.now() - speedBtnDownAt >= 280) {
       holdFastActive = true;
       speedBtnUsedHold = true;
+      if (subPhase === 'sear') tutorial.usedSearFast = true;
+      else if (subPhase === 'rest') tutorial.usedRestFast = true;
     }
 
     // 切开页：自动刀切动画（点按或托管模式下完整播放牛排刀沿逆纹斜切过程）
@@ -1943,13 +2218,10 @@
     if (opts.onTap) regHit(id, x, y, w, h + 4, opts.onTap, opts.meta);
   }
 
-  function drawIconButtons(rightEdgeX, centerY) {
+  function drawMuteIcon(cx, cy) {
     var iconSize = 48;
-    var refreshCx = rightEdgeX - 24;
-    var soundCx = refreshCx - 64;
-
     ctx.save();
-    ctx.translate(soundCx, centerY);
+    ctx.translate(cx, cy);
     var sCol = muted ? PAL.inkMuted : PAL.ink;
     ctx.fillStyle = sCol;
     ctx.strokeStyle = sCol;
@@ -1981,11 +2253,18 @@
       ctx.stroke();
     }
     ctx.restore();
-    regHit('icon_mute', soundCx - iconSize * 0.5, centerY - iconSize * 0.5, iconSize, iconSize, function () {
+    regHit('icon_mute', cx - iconSize * 0.5, cy - iconSize * 0.5, iconSize, iconSize, function () {
       muted = !muted;
       if (muted) silenceCookLoops();
       else playSfx('tap');
     });
+  }
+
+  function drawIconButtons(rightEdgeX, centerY) {
+    var iconSize = 48;
+    var refreshCx = rightEdgeX - 24;
+    var soundCx = refreshCx - 64;
+    drawMuteIcon(soundCx, centerY);
 
     ctx.save();
     ctx.translate(refreshCx, centerY);
@@ -2169,7 +2448,7 @@
   }
 
   // 四种部位标志性解剖结构（眼肉脂肪眼+上盖筋膜 / 西冷脂肪帽+平行肌纤维 / 板腱标志性中筋）
-  function drawCutAnatomyFeatures(g, cutId, rx, ry, crustVal, showFibers) {
+  function drawCutAnatomyFeatures(g, cutId, rx, ry, crustVal, showFibers, fatCapRendered, fatCapChar) {
     var fatRaw = [247, 236, 217];
     var fatSeared = [194, 142, 82];
     var fatRgb = lerpRgb(fatRaw, fatSeared, clamp(crustVal / 85, 0, 1));
@@ -2194,8 +2473,16 @@
       g.closePath();
       g.fill();
     } else if (cutId === 'striploin') {
-      // 1) 单侧厚实乳白脂肪帽（贴合上缘）
-      g.fillStyle = rgbStr(fatRgb, (fatAlpha + 0.05).toFixed(2));
+      // 1) 单侧厚实脂肪帽（贴合上缘，随立煎化油呈现乳白 → 金黄 → 焦酥 → 碳化色泽）
+      var capRgb = fatRgb;
+      if ((fatCapRendered || 0) > 0 || (fatCapChar || 0) > 0) {
+        var rFrac = clamp((fatCapRendered || 0) / 90, 0, 1);
+        capRgb = lerpRgb([247, 238, 222], [186, 118, 48], rFrac);
+        if ((fatCapChar || 0) > 5) {
+          capRgb = lerpRgb(capRgb, [56, 32, 20], clamp((fatCapChar || 0) / 55, 0, 1));
+        }
+      }
+      g.fillStyle = rgbStr(capRgb, Math.min(0.98, fatAlpha + 0.08).toFixed(2));
       g.beginPath();
       g.moveTo(-rx * 1.05, -ry * 0.95);
       g.lineTo(rx * 1.05, -ry * 0.95);
@@ -2417,7 +2704,7 @@
     g.clip();
 
     drawGradeMarbling(g, cutId, rx, ry, imfPct, crustVal);
-    drawCutAnatomyFeatures(g, cutId, rx, ry, crustVal, !!opts.showFibers);
+    drawCutAnatomyFeatures(g, cutId, rx, ry, crustVal, !!opts.showFibers, opts.fatCapRendered || 0, opts.fatCapChar || 0);
 
     // 美拉德酥脆焦壳肌理斑点
     if (crustVal > 18) {
@@ -2688,7 +2975,122 @@
           g.fill();
         }
       }
+    } else if ((opts.renderedTallow || 0) > 0.05) {
+      // 西冷立煎现炼出的天然牛油在锅底形成暖金色亮油池
+      var tFrac = clamp(opts.renderedTallow, 0, 1);
+      var tg = g.createRadialGradient(-r * 0.08, 0, 12, 0, 0, r * (0.45 + tFrac * 0.36));
+      tg.addColorStop(0, 'rgba(224,174,78,' + (0.28 + tFrac * 0.28).toFixed(2) + ')');
+      tg.addColorStop(1, 'rgba(212,158,64,0)');
+      g.fillStyle = tg;
+      g.beginPath();
+      g.arc(0, 0, r * 0.82, 0, TAU);
+      g.fill();
     }
+
+    g.restore();
+  }
+
+  // 西冷竖立煎油边专属视觉：厚脂肪帽压锅起泡化油 + 侧立红肉断面 + 不锈钢夹稳固夹持 + 极简金黄进度条
+  function drawStriploinEdgeArt(g, cx, cy, thickMm, opts) {
+    opts = opts || {};
+    var rendered = opts.fatCapRendered || 0;
+    var charAmt = opts.fatCapChar || 0;
+    var crustVal = opts.crustAvg || 0;
+    var panTemp = opts.panTemp || 22;
+
+    var w = 188;
+    var h = clamp(44 + (thickMm - 20) * 0.9, 44, 68);
+    var rFrac = clamp(rendered / 90, 0, 1);
+    var capRgb = lerpRgb([247, 238, 222], [192, 122, 46], rFrac);
+    if (charAmt > 5) capRgb = lerpRgb(capRgb, [56, 32, 20], clamp(charAmt / 55, 0, 1));
+    var meatRgb = SI.crustColorFromState([186, 68, 66], crustVal * 0.45, 0);
+
+    g.save();
+    g.translate(cx, cy);
+
+    // 接触锅底的牛油热油晕
+    if (rendered > 4 || panTemp > 120) {
+      g.fillStyle = 'rgba(224,174,74,' + clamp(0.16 + rFrac * 0.32, 0.14, 0.48).toFixed(2) + ')';
+      g.beginPath();
+      g.ellipse(0, 22, w * 0.62, 22, 0, 0, TAU);
+      g.fill();
+    }
+
+    // 柔和阴影
+    g.fillStyle = 'rgba(43,42,41,0.18)';
+    roundRectPath(g, -w * 0.5 + 3, 14, w, 16, 8);
+    g.fill();
+
+    // 侧立厚牛排本体（上层是主瘦肉截面，最底部是贴锅的厚脂肪帽）
+    var x0 = -w * 0.5;
+    var y0 = 20 - h;
+    g.save();
+    roundRectPath(g, x0, y0, w, h, 14);
+    g.fillStyle = rgbStr(meatRgb);
+    g.fill();
+    g.clip();
+
+    // 底部贴锅厚脂肪帽带（占侧高约32%）
+    var capH = Math.round(h * 0.34);
+    g.fillStyle = rgbStr(capRgb);
+    g.fillRect(x0 - 4, 20 - capH, w + 8, capH + 6);
+
+    // 主肉侧缘微妙雪花与焦壳边线
+    g.strokeStyle = 'rgba(249,239,224,0.42)';
+    g.lineWidth = 1.6;
+    for (var s = -3; s <= 3; s++) {
+      g.beginPath();
+      g.moveTo(s * 24 - 6, y0 + 8);
+      g.lineTo(s * 24 + 8, 20 - capH - 4);
+      g.stroke();
+    }
+    g.restore();
+
+    // 锅底接触线细密沸腾牛油泡
+    if (panTemp >= 115) {
+      var now = performance.now() * 0.008;
+      g.fillStyle = charAmt > 25 ? 'rgba(92,50,24,0.7)' : 'rgba(246,216,122,0.75)';
+      for (var b = 0; b < 9; b++) {
+        var bx = lerp(-w * 0.44, w * 0.44, b / 8) + Math.sin(now + b * 2.1) * 4;
+        var by = 21 + Math.cos(now * 1.3 + b) * 2.5;
+        g.beginPath();
+        g.arc(bx, by, 3.2 + (b % 3) * 1.4, 0, TAU);
+        g.fill();
+      }
+    }
+
+    // 夹持竖立西冷的不锈钢牛排夹
+    g.save();
+    g.translate(8, y0 - 8);
+    g.rotate(-0.42);
+    g.strokeStyle = PAL.steel;
+    g.lineWidth = 9;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(-6, -12);
+    g.lineTo(138, -22);
+    g.moveTo(-2, 12);
+    g.lineTo(138, -14);
+    g.stroke();
+    g.strokeStyle = PAL.steelHi;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.moveTo(-2, -13);
+    g.lineTo(132, -23);
+    g.stroke();
+    g.restore();
+
+    // 极简无文字金黄进度细条（贴于牛排左侧，满格转金黄提示炼油到位）
+    var barX = -w * 0.5 - 24;
+    var barH = 56;
+    var barY = 20 - barH;
+    roundRectPath(g, barX, barY, 8, barH, 4);
+    g.fillStyle = 'rgba(43,42,41,0.16)';
+    g.fill();
+    var fillH = Math.max(8, barH * clamp(rendered / 100, 0, 1));
+    roundRectPath(g, barX, barY + barH - fillH, 8, fillH, 4);
+    g.fillStyle = charAmt > 25 ? PAL.stamp : (rendered >= 85 ? PAL.butter : PAL.accent);
+    g.fill();
 
     g.restore();
   }
@@ -3117,6 +3519,158 @@
    * 11. 五屏极简高质渲染
    * ========================================================================= */
 
+  // 知识库实战方案指南数据（提炼自知识库 JSON，100% 纯中文）
+  var GUIDE_TABS = ['部位', '等级厚度', '锅具底油', '满分节奏'];
+  var GUIDE_DATA = {
+    cuts: [
+      {
+        cutId: 'filet_mignon',
+        name: '菲力（腰大肌）',
+        tag: '一分至三分熟 · 50–54℃',
+        summary: '质感极嫩几乎无筋膜，但油花仅约4.5%、含水高导热极快，极易过熟发柴。',
+        plan: '推荐 40毫米 ＋ 铸铁锅 ＋ 菜籽油：大火快封双面焦壳后，降温用黄油与拍蒜勺淋补足润口脂香。',
+        preset: { cutId: 'filet_mignon', gradeId: 'aus_m3', thickMm: 40, panId: 'cast_iron', oilId: 'canola_oil' }
+      },
+      {
+        cutId: 'ribeye',
+        name: '眼肉（肋脊核心＋上盖肉）',
+        tag: '三分至五分熟 · 56–60℃',
+        summary: '油花丰沛且中心带有大块脂肪眼，牛肉风味最浓；若中心低于54℃脂肪未化会略显蜡腻。',
+        plan: '推荐 30毫米 ＋ 铸铁锅 ＋ 菜籽油：煎至三分偏五分熟，中心脂肪充分融化后口感最油润多汁。',
+        preset: { cutId: 'ribeye', gradeId: 'aus_m6', thickMm: 30, panId: 'cast_iron', oilId: 'canola_oil' }
+      },
+      {
+        cutId: 'striploin',
+        name: '西冷（后腰脊外侧）',
+        tag: '三分熟 · 53–57℃',
+        summary: '肉质紧实有嚼感且鲜甜，单侧带厚白色脂肪帽；仅平煎会导致脂肪边生韧嚼不动。',
+        plan: '推荐 30毫米 ＋ 铸铁锅：下锅可点「立边」竖煎脂肪边45–60秒炼出牛油润锅再放平（可选无油干煎），出锅逆纹斜切。',
+        preset: { cutId: 'striploin', gradeId: 'aus_m3', thickMm: 30, panId: 'cast_iron', oilId: 'none' }
+      },
+      {
+        cutId: 'flat_iron',
+        name: '板腱（肩胛外侧）',
+        tag: '三分熟 · 54–57℃',
+        summary: '中央贯穿标志性脆中筋，羽状雪花细腻，价格亲民且肉香浓；但通常偏薄，灰边容错率低。',
+        plan: '推荐 20毫米 ＋ 不锈钢锅 ＋ 菜籽油：高锅温短时快煎、每30秒勤翻压薄灰边，醒肉后务必沿虚线逆纹斜切。',
+        preset: { cutId: 'flat_iron', gradeId: 'aus_m6', thickMm: 20, panId: 'tri_ply_stainless', oilId: 'canola_oil' }
+      }
+    ],
+    gradesAndThick: [
+      {
+        title: '澳洲M3级（百日谷饲）',
+        badge: '油花约6.2% · 熔点49.5℃',
+        body: '瘦肉比例较高、肉香扎实、性价比高。导热较快，需使用菜籽油等底油起锅，并在后段用黄油勺淋提香保润。'
+      },
+      {
+        title: '澳洲M6级（黄金雪花）',
+        badge: '油花约16% · 熔点41℃',
+        body: '雪花均匀丰腴，兼顾牛肉嚼劲与油脂甘香。薄刷底油即可下锅，末段少量黄油点香而不腻，适合多数厚切。'
+      },
+      {
+        title: '澳洲M9级（高油花和牛）',
+        badge: '油花约29.5% · 熔点32℃',
+        body: '脂肪熔点极低、受热即化出充沛油汁。强烈建议选「无油干煎」高温快封，无需额外大块黄油久淋以免过腻。'
+      },
+      {
+        title: '20毫米（薄切快煎）',
+        badge: '总煎时约2–3分钟',
+        body: '热量极易穿透中心，每30秒左右翻面一次；中心温距目标只差3–4℃即可起锅，网架醒肉约3分钟余温爬升3–4℃。'
+      },
+      {
+        title: '30毫米（经典标准厚切）',
+        badge: '总煎时约4–5分钟',
+        body: '最容错的厚切比例，约200℃锅温每30–45秒勤翻；距目标温差5℃离锅，醒肉3–5分钟余温稳定爬升4–6℃。'
+      },
+      {
+        title: '40毫米（超厚牛排）',
+        badge: '总煎时约6–8分钟',
+        body: '外焦内生风险高，结壳后应转中高火或中火勤翻慢慢推进中心温；提前6℃离锅，醒肉约6分钟防切开狂流血水。'
+      }
+    ],
+    gearAndOil: [
+      {
+        title: '铸铁锅',
+        badge: '蓄热极强 · 掉温最少',
+        body: '厚重铸铁蓄热最稳，牛排下锅几乎不掉温、焦壳上色最快；缺点是关火后降温慢，下黄油前建议提前转小火晾锅。'
+      },
+      {
+        title: '不锈钢锅',
+        badge: '导热均匀 · 万能均衡',
+        body: '多层复合结构受热均匀且升降温响应干脆，既适合高温封壳也方便迅速降温转入黄油勺淋温窗，容错极高。'
+      },
+      {
+        title: '不粘锅',
+        badge: '蓄热较弱 · 耐温上限225℃',
+        body: '轻薄蓄热低、下肉掉温明显，适合中火稳煎与少油料理；注意锅温严禁长期突破225℃，以免涂层过热受损扣分。'
+      },
+      {
+        title: '菜籽油（烟点204℃）',
+        badge: '高温直煎主力底油',
+        body: '风味中性、热稳定性高，适合搭配菲力、眼肉、板腱在200℃左右高温煎出酥脆深褐的美拉德焦壳而不易冒烟。'
+      },
+      {
+        title: '橄榄油（烟点190℃）',
+        badge: '中火温煎清香',
+        body: '特级初榨带有果木草本风味，但不耐猛火干烧，建议将锅温控制在185℃以内，以免超出烟点产生刺鼻焦烟。'
+      },
+      {
+        title: '无油干煎（零外加油）',
+        badge: '高油花 / 西冷现炼牛油',
+        body: '直接下锅初期传热较温和；但配合澳洲M9级高油花，或用西冷开局点「立边」现炼天然牛油（烟点205℃），焦壳同样酥脆牛脂香。'
+      }
+    ],
+    rhythm: [
+      {
+        title: '① 备料去水：破除100℃沸点拖延',
+        badge: '擦干 / 风干肉',
+        body: '表面液态水蒸发时会把锅底热能锁死在100℃。下锅前务必用厨房纸擦干水珠或开启「风干肉」，入锅数秒即可冲刺焦壳。'
+      },
+      {
+        title: '② 西冷独有：竖立先煎脂肪边',
+        badge: '立边 45–60秒',
+        body: '西冷单侧厚脂肪帽在平煎时悬空难熟、易成白橡皮筋。开局先点「立边」竖煎至金黄，可化油酥脆、现炼牛油润锅且完全不拉厚灰边。'
+      },
+      {
+        title: '③ 高温勤翻：把灰边压成一条细线',
+        badge: '每30–45秒翻面',
+        body: '约200℃锅温下每隔30–45秒勤翻，让双面轮流贴锅与透气散热，比单面死煎减少三成以上熟老灰边，同时双面焦壳照样酥脆。'
+      },
+      {
+        title: '④ 降温淋油：120–145℃榛果焦香窗',
+        badge: '黄油＋拍蒜＋香草',
+        body: '焦壳成型后左滑旋钮转小火，等锅温降至145℃以下再放黄油、拍蒜与百里香/迷迭香并连续勺淋；超160℃黄油与蒜极易焦苦扣分。'
+      },
+      {
+        title: '⑤ 提前起锅：网架醒肉达峰后逆纹切',
+        badge: '提前4–6℃离锅',
+        body: '中心温差4–6℃时及时「起锅」，用网架醒肉3–6分钟等待余温自然爬升并回流锁汁，达峰后再沿虚线逆纹斜切咬感最嫩。'
+      }
+    ]
+  };
+
+  function wrapTextLines(g, text, maxW) {
+    var lines = [];
+    var cur = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (ch === '\n') {
+        lines.push(cur);
+        cur = '';
+        continue;
+      }
+      var next = cur + ch;
+      if (cur.length > 0 && g.measureText(next).width > maxW) {
+        lines.push(cur);
+        cur = ch;
+      } else {
+        cur = next;
+      }
+    }
+    if (cur.length > 0) lines.push(cur);
+    return lines;
+  }
+
   // 选材页单行居中均分轨道（全部排满，无需横向滑动）
   function drawCenteredRow(rowKey, y, rowLabel, items, activeIdx, onSelect) {
     ctx.textAlign = 'left';
@@ -3157,15 +3711,134 @@
     }
   }
 
-  // 屏 1：选材页
-  function drawTitleScreen() {
-    var top = safeTopY + 8;
+  // 正式开始菜单（开始游戏 / 新手教程 / 牛排知识库）
+  function drawMenuScreen() {
+    var top = safeTopY + 12;
+    drawMuteIcon(662, top + 34);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PAL.ink;
-    ctx.font = '900 58px ' + FONT_FAMILY;
+    ctx.font = '900 66px ' + FONT_FAMILY;
+    ctx.fillText(TITLE, 360, top + 46);
+
+    var stageY = top + 340;
+    roundRectPath(ctx, 74, stageY - 216, 572, 432, 44);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+
+    drawSkilletArt(ctx, 346, stageY + 8, 172, 'cast_iron', {
+      stovePowerW: 900,
+      hasOil: true,
+      butterAdded: false,
+      panTemp: 195
+    });
+    drawSteakArt(ctx, 342, stageY + 2, 112, 72, {
+      cutId: curCut().id,
+      imfPct: 16,
+      crust: 54,
+      thickMm: 30,
+      butterGloss: true
+    });
+
+    // 锅面轻盈上升的热气线条
+    var now = performance.now() * 0.0022;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 3.2;
+    for (var s = -1; s <= 1; s++) {
+      var sx = 342 + s * 54;
+      var phaseS = (now + s * 0.9) % 1;
+      var sy = stageY - 56 - phaseS * 44;
+      var aS = Math.sin(phaseS * Math.PI) * 0.36;
+      ctx.strokeStyle = 'rgba(122,119,114,' + aS.toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx + 8, sy - 16, sx - 2, sy - 32);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    regHit('menu_pan_play', 140, stageY - 170, 420, 340, function () {
+      playSfx('tap');
+      titleView = 'setup';
+    });
+
+    var subBtnY = Math.min(safeBottomY - 94, stageY + 382);
+    var playBtnY = subBtnY - 114;
+
+    drawKeycap('btn_menu_play', 34, playBtnY, 652, 92, '开始游戏', {
+      fill: PAL.accent,
+      lip: PAL.accentLip,
+      fontSize: 34,
+      radius: 24,
+      onTap: function () {
+        playSfx('tap');
+        titleView = 'setup';
+      }
+    });
+
+    var gap = 18;
+    var hw = (652 - gap) * 0.5;
+    drawKeycap('btn_menu_tut', 34, subBtnY, hw, 82, '新手教程', {
+      fill: PAL.zone,
+      lip: PAL.zoneLip,
+      textCol: PAL.ink,
+      fontSize: 28,
+      radius: 22,
+      onTap: function () { startTutorial(true); }
+    });
+    if (!tutorial.done) {
+      ctx.fillStyle = PAL.accent;
+      ctx.beginPath();
+      ctx.arc(34 + hw - 22, subBtnY + 20, 6, 0, TAU);
+      ctx.fill();
+    }
+
+    drawKeycap('btn_menu_guide', 34 + hw + gap, subBtnY, hw, 82, '牛排知识库', {
+      fill: PAL.zone,
+      lip: PAL.zoneLip,
+      textCol: PAL.ink,
+      fontSize: 28,
+      radius: 22,
+      onTap: openGuide
+    });
+  }
+
+  // 屏 1：选材配置页
+  function drawSetupScreen() {
+    var top = safeTopY + 8;
+
+    roundRectPath(ctx, 34, top + 14, 92, 40, 20);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkSoft;
+    ctx.font = 'bold 20px ' + FONT_FAMILY;
+    ctx.fillText('← 返回', 80, top + 35);
+    regHit('btn_back_menu', 28, top + 10, 104, 48, function () {
+      playSfx('tap');
+      titleView = 'menu';
+    });
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 54px ' + FONT_FAMILY;
     ctx.fillText(TITLE, 360, top + 34);
+
+    if (!tutorial.active) {
+      roundRectPath(ctx, 604, top + 14, 82, 40, 20);
+      ctx.fillStyle = PAL.zone;
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = PAL.inkSoft;
+      ctx.font = 'bold 20px ' + FONT_FAMILY;
+      ctx.fillText('教学', 645, top + 35);
+      regHit('btn_tutorial_replay', 600, top + 10, 90, 48, function () { startTutorial(false); });
+    }
 
     // 居中主角煎锅：仅展示当前选中的牛排部位解剖轮廓、分级霜降雪花与底油（无固定蒜瓣与香草装饰）
     var panY = top + 240;
@@ -3198,6 +3871,222 @@
       radius: 22,
       onTap: startPrep
     });
+
+    tutAnchors.titleBannerY = (btnY + 100 + 68 <= safeBottomY) ? (btnY + 100) : (listY - 72);
+    tutAnchors.btn_start = { x: 34, y: btnY, w: 652, h: 86, r: 22 };
+  }
+
+  // 牛排知识库页（基于知识库推荐方案的可滑动纯中文图鉴）
+  function drawGuideScreen() {
+    var top = safeTopY + 8;
+
+    roundRectPath(ctx, 34, top + 12, 92, 42, 21);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkSoft;
+    ctx.font = 'bold 20px ' + FONT_FAMILY;
+    ctx.fillText('← 返回', 80, top + 34);
+    regHit('btn_guide_back', 28, top + 8, 104, 50, function () {
+      playSfx('tap');
+      titleView = 'menu';
+    });
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 36px ' + FONT_FAMILY;
+    ctx.fillText('牛排知识库', 360, top + 34);
+    drawMuteIcon(662, top + 34);
+
+    // 4 分类切换条
+    var tabY = top + 76;
+    var tabH = 54;
+    roundRectPath(ctx, 34, tabY, 652, tabH, 27);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+
+    var tabGap = 6;
+    var tabW = (652 - 12 - tabGap * 3) / 4;
+    for (var ti = 0; ti < GUIDE_TABS.length; ti++) {
+      var tx = 34 + 6 + ti * (tabW + tabGap);
+      var activeT = ti === guideTab;
+      if (activeT) {
+        roundRectPath(ctx, tx, tabY + 5, tabW, tabH - 10, 22);
+        ctx.fillStyle = PAL.ink;
+        ctx.fill();
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = activeT ? '#FCFBF7' : PAL.ink;
+      ctx.font = (activeT ? 'bold ' : '600 ') + '21px ' + FONT_FAMILY;
+      ctx.fillText(GUIDE_TABS[ti], tx + tabW * 0.5, tabY + tabH * 0.5 + 1);
+      regHit('guide_tab_' + ti, tx, tabY, tabW, tabH, (function (idx) {
+        return function () {
+          if (guideTab !== idx) {
+            guideTab = idx;
+            guideScrollY = 0;
+            playSfx('switch');
+          }
+        };
+      })(ti));
+    }
+
+    var vpX = 34;
+    var vpY = tabY + tabH + 20;
+    var vpW = 652;
+    var vpH = Math.max(360, safeBottomY - vpY - 8);
+    guideViewport = { x: vpX, y: vpY, w: vpW, h: vpH };
+
+    // 计算当前页全部卡片高度以便支持平滑滚动
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(vpX - 4, vpY, vpW + 8, vpH);
+    ctx.clip();
+
+    var curY = vpY - guideScrollY;
+    var contentBottom = 0;
+
+    if (guideTab === 0) {
+      var cuts = GUIDE_DATA.cuts;
+      for (var ci = 0; ci < cuts.length; ci++) {
+        var cItem = cuts[ci];
+        ctx.font = '600 20px ' + FONT_FAMILY;
+        var sumLines = wrapTextLines(ctx, cItem.summary, 456);
+        var planLines = wrapTextLines(ctx, cItem.plan, 456);
+        var cardH = Math.max(212, 76 + (sumLines.length + planLines.length) * 28 + 64);
+
+        if (curY + cardH >= vpY - 20 && curY <= vpY + vpH + 20) {
+          roundRectPath(ctx, vpX, curY, vpW, cardH, 26);
+          ctx.fillStyle = PAL.paper;
+          ctx.fill();
+
+          // 左侧程序化部位解剖小图
+          roundRectPath(ctx, vpX + 16, curY + 18, 138, 118, 20);
+          ctx.fillStyle = PAL.zone;
+          ctx.fill();
+          drawSteakArt(ctx, vpX + 85, curY + 75, 48, 32, {
+            cutId: cItem.cutId,
+            imfPct: cItem.preset.gradeId === 'aus_m6' ? 16 : 6.2,
+            crust: 0,
+            thickMm: cItem.preset.thickMm
+          });
+
+          // 标题 + 熟度标签
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = PAL.ink;
+          ctx.font = '900 26px ' + FONT_FAMILY;
+          ctx.fillText(cItem.name, vpX + 170, curY + 34);
+
+          ctx.fillStyle = PAL.accent;
+          ctx.font = 'bold 18px ' + FONT_FAMILY;
+          ctx.fillText(cItem.tag, vpX + 170, curY + 62);
+
+          var ly = curY + 92;
+          ctx.fillStyle = PAL.inkSoft;
+          ctx.font = '600 20px ' + FONT_FAMILY;
+          for (var sl = 0; sl < sumLines.length; sl++) {
+            ctx.fillText(sumLines[sl], vpX + 170, ly);
+            ly += 27;
+          }
+          ctx.fillStyle = PAL.ink;
+          ctx.font = 'bold 20px ' + FONT_FAMILY;
+          for (var pl = 0; pl < planLines.length; pl++) {
+            ctx.fillText(planLines[pl], vpX + 170, ly);
+            ly += 27;
+          }
+
+          var applyW = 148;
+          var applyH = 44;
+          var applyX = vpX + vpW - applyW - 18;
+          var applyY = curY + cardH - applyH - 16;
+          if (applyY >= vpY - 8 && applyY + applyH <= vpY + vpH + 8) {
+            drawKeycap('guide_apply_' + ci, applyX, applyY, applyW, applyH, '按此选材', {
+              fill: PAL.accent,
+              lip: PAL.accentLip,
+              fontSize: 20,
+              radius: 16,
+              onTap: (function (p) {
+                return function () { applyGuidePreset(p); };
+              })(cItem.preset)
+            });
+          } else {
+            drawKeycap('guide_apply_vis_' + ci, applyX, applyY, applyW, applyH, '按此选材', {
+              fill: PAL.accent,
+              lip: PAL.accentLip,
+              fontSize: 20,
+              radius: 16
+            });
+          }
+        }
+        curY += cardH + 16;
+      }
+      contentBottom = curY + guideScrollY;
+    } else {
+      var list = guideTab === 1 ? GUIDE_DATA.gradesAndThick : (guideTab === 2 ? GUIDE_DATA.gearAndOil : GUIDE_DATA.rhythm);
+      for (var li = 0; li < list.length; li++) {
+        var gItem = list[li];
+        ctx.font = '600 21px ' + FONT_FAMILY;
+        var bLines = wrapTextLines(ctx, gItem.body, vpW - 44);
+        var gH = 82 + bLines.length * 30;
+
+        if (curY + gH >= vpY - 20 && curY <= vpY + vpH + 20) {
+          roundRectPath(ctx, vpX, curY, vpW, gH, 24);
+          ctx.fillStyle = PAL.paper;
+          ctx.fill();
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = PAL.ink;
+          ctx.font = '900 25px ' + FONT_FAMILY;
+          ctx.fillText(gItem.title, vpX + 22, curY + 32);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = guideTab === 3 ? PAL.sage : PAL.accent;
+          ctx.font = 'bold 18px ' + FONT_FAMILY;
+          ctx.fillText(gItem.badge, vpX + vpW - 22, curY + 32);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = PAL.inkSoft;
+          ctx.font = '600 21px ' + FONT_FAMILY;
+          for (var bi = 0; bi < bLines.length; bi++) {
+            ctx.fillText(bLines[bi], vpX + 22, curY + 72 + bi * 30);
+          }
+        }
+        curY += gH + 14;
+      }
+      contentBottom = curY + guideScrollY;
+    }
+
+    ctx.restore();
+
+    guideMaxScroll = Math.max(0, (contentBottom - vpY) - vpH);
+    guideScrollY = clamp(guideScrollY, 0, guideMaxScroll);
+
+    // 极简右侧滚动指示条
+    if (guideMaxScroll > 4) {
+      var barX = vpX + vpW + 8;
+      var thumbH = Math.max(46, (vpH / (vpH + guideMaxScroll)) * vpH);
+      var thumbY = vpY + (guideScrollY / guideMaxScroll) * (vpH - thumbH);
+      roundRectPath(ctx, barX, vpY, 5, vpH, 2.5);
+      ctx.fillStyle = PAL.zoneDeep;
+      ctx.fill();
+      roundRectPath(ctx, barX, thumbY, 5, thumbH, 2.5);
+      ctx.fillStyle = PAL.inkMuted;
+      ctx.fill();
+    }
+  }
+
+  function drawTitleScreen() {
+    if (titleView === 'guide') {
+      drawGuideScreen();
+    } else if (titleView === 'setup') {
+      drawSetupScreen();
+    } else {
+      drawMenuScreen();
+    }
   }
 
   // 屏 2：备料页（直观画面反馈 + 激活开关下方 1 行 <=8 字极简轻提示）
@@ -3300,6 +4189,11 @@
       radius: 22,
       onTap: startSear
     });
+
+    tutAnchors.prepBannerY = matY + 16;
+    tutAnchors.prep_steak = { x: steakCx - 170, y: steakCy - 112, w: 340, h: 224, r: 42 };
+    tutAnchors.sw_mirror = { x: 34, y: swY, w: 314, h: 74, r: 22 };
+    tutAnchors.btn_drop = { x: 34, y: btnY, w: 652, h: 84, r: 22 };
   }
 
   // 屏 3：煎制页（独立三香料浮层 + 圆形燃气旋钮 + 牛排夹 180° 翻面动画）
@@ -3348,6 +4242,7 @@
       stovePowerW: st.stovePowerW,
       hasOil: !!st.oil,
       butterAdded: st.butterAdded,
+      renderedTallow: st.renderedTallow,
       panTemp: dispPan
     });
 
@@ -3388,20 +4283,31 @@
     }
 
     var wetVis = st.WInit[st.N - 1] > 1e-9 ? clamp(st.W[st.N - 1] / st.WInit[st.N - 1], 0, 1) : 0;
-    drawSteakArt(ctx, panCx, panCy - 6 + liftY, 114, 74, {
-      cutId: st.cut.id,
-      imfPct: st.imfPct,
-      crust: st.crust[1],
-      charAmt: st.charAmt[1],
-      thickMm: st.thicknessMm,
-      wetLevel: wetVis * 0.4,
-      butterGloss: st.butterAdded,
-      aromaticsOnTop: (hasTopHerb && !tongsFlip.active) ? topHerbs : null,
-      aromaticBurnt: st.aromaticBurnScore > 25,
-      aromaticDyn: aromDyn,
-      flipScale: flipScaleY,
-      shadowLift: -liftY
-    });
+    if (st.posture === 'edge' && st.hasFatCapEdge && !tongsFlip.active) {
+      drawStriploinEdgeArt(ctx, panCx, panCy - 4, st.thicknessMm, {
+        fatCapRendered: st.fatCapRendered,
+        fatCapChar: st.fatCapChar,
+        crustAvg: (st.crust[0] + st.crust[1]) * 0.5,
+        panTemp: dispPan
+      });
+    } else {
+      drawSteakArt(ctx, panCx, panCy - 6 + liftY, 114, 74, {
+        cutId: st.cut.id,
+        imfPct: st.imfPct,
+        crust: st.crust[1],
+        charAmt: st.charAmt[1],
+        thickMm: st.thicknessMm,
+        wetLevel: wetVis * 0.4,
+        butterGloss: st.butterAdded,
+        fatCapRendered: st.fatCapRendered,
+        fatCapChar: st.fatCapChar,
+        aromaticsOnTop: (hasTopHerb && !tongsFlip.active) ? topHerbs : null,
+        aromaticBurnt: st.aromaticBurnScore > 25,
+        aromaticDyn: aromDyn,
+        flipScale: flipScaleY,
+        shadowLift: -liftY
+      });
+    }
 
     // 不锈钢牛排夹前景绘制
     if (tongsFlip.active) {
@@ -3452,33 +4358,56 @@
       onTap: function () { /* pointerdown/up 处理 */ }
     });
 
-    // 操作键行：翻面 / 淋油 / 香料
+    // 操作键行：西冷带厚脂肪帽时支持「立边 / 放平 + 翻面 + 淋油 + 香料」，其余部位为 3 键
     var ctrlY = Math.min(safeBottomY - 282, y + 602);
-    var gap = 16;
-    var bw = Math.floor((652 - gap * 2) / 3);
+    var hasEdgeBtn = !!st.hasFatCapEdge;
+    var gap = hasEdgeBtn ? 12 : 16;
+    var bw = hasEdgeBtn ? Math.floor((652 - gap * 3) / 4) : Math.floor((652 - gap * 2) / 3);
+    var xFlip = hasEdgeBtn ? (34 + bw + gap) : 34;
+    var xButter = hasEdgeBtn ? (34 + (bw + gap) * 2) : (34 + bw + gap);
+    var xArom = hasEdgeBtn ? (34 + (bw + gap) * 3) : (34 + (bw + gap) * 2);
+    var btnFs = hasEdgeBtn ? 26 : 28;
 
-    drawKeycap('btn_flip', 34, ctrlY, bw, 74, '翻面', {
+    if (hasEdgeBtn) {
+      var isEdge = st.posture === 'edge';
+      drawKeycap('btn_edge', 34, ctrlY, bw, 74, isEdge ? '放平' : '立边', {
+        fill: isEdge ? PAL.accent : PAL.zone,
+        lip: isEdge ? PAL.accentLip : PAL.zoneLip,
+        textCol: isEdge ? '#FCFBF7' : PAL.ink,
+        fontSize: btnFs,
+        radius: 20,
+        onTap: function () {
+          if (tongsFlip.active) return;
+          ensureAudio();
+          playSfx('switch');
+          herbsMenuOpen = false;
+          sim.toggleEdgeSear();
+        }
+      });
+    }
+
+    drawKeycap('btn_flip', xFlip, ctrlY, bw, 74, '翻面', {
       fill: PAL.accent,
       lip: PAL.accentLip,
-      fontSize: 28,
+      fontSize: btnFs,
       radius: 20,
       onTap: function () { startTongsFlip(0, -1); }
     });
 
-    drawKeycap('btn_butter', 34 + bw + gap, ctrlY, bw, 74, '淋油', {
+    drawKeycap('btn_butter', xButter, ctrlY, bw, 74, '淋油', {
       fill: st.butterAdded ? PAL.butter : PAL.zone,
       lip: st.butterAdded ? PAL.butterLip : PAL.zoneLip,
       textCol: PAL.ink,
-      fontSize: 28,
+      fontSize: btnFs,
       radius: 20,
       onTap: doButterAction
     });
 
-    drawKeycap('btn_aromatics', 34 + (bw + gap) * 2, ctrlY, bw, 74, '香料', {
+    drawKeycap('btn_aromatics', xArom, ctrlY, bw, 74, '香料', {
       fill: (st.aromaticsAdded || herbsMenuOpen) ? PAL.sage : PAL.zone,
       lip: (st.aromaticsAdded || herbsMenuOpen) ? PAL.sageLip : PAL.zoneLip,
       textCol: (st.aromaticsAdded || herbsMenuOpen) ? '#FCFBF7' : PAL.ink,
-      fontSize: 28,
+      fontSize: btnFs,
       radius: 20,
       onTap: function () {
         herbsMenuOpen = !herbsMenuOpen;
@@ -3542,7 +4471,18 @@
           };
         })(hItem.key, hItem.label));
       }
+      tutAnchors.herbs_pop = { x: popX, y: popY, w: popW, h: popH, r: 24 };
     }
+
+    tutAnchors.searBannerY = y + 96;
+    tutAnchors.pan_temp = { x: 24, y: y - 10, w: 148, h: 82, r: 16 };
+    tutAnchors.core_temp = { x: 186, y: y - 10, w: 172, h: 82, r: 16 };
+    tutAnchors.btn_speed = { x: 546, y: y + 452, w: 140, h: 70, r: 20 };
+    tutAnchors.btn_flip = { x: xFlip, y: ctrlY, w: bw, h: 74, r: 20 };
+    tutAnchors.btn_butter = { x: xButter, y: ctrlY, w: bw, h: 74, r: 20 };
+    tutAnchors.btn_aromatics = { x: xArom, y: ctrlY, w: bw, h: 74, r: 20 };
+    tutAnchors.stove_knob = { x: 196 - 86, y: knobCy - 86, w: 172, h: 172, r: 86 };
+    tutAnchors.btn_rest = { x: 376, y: knobCy - 42, w: 310, h: 84, r: 22 };
   }
 
   // 屏 4：醒肉页（同步显示真实物理醒肉计时）
@@ -3594,6 +4534,8 @@
       charAmt: st.charAmt[1],
       thickMm: st.thicknessMm,
       butterGloss: st.butterAdded,
+      fatCapRendered: st.fatCapRendered,
+      fatCapChar: st.fatCapChar,
       aromaticsOnTop: st.aromaticsAdded ? st.aromatics : null,
       aromaticDyn: { panTemp: 55, basting: false, drops: aromaticDrops }
     });
@@ -3646,6 +4588,10 @@
       radius: 22,
       onTap: enterSlicePhase
     });
+
+    tutAnchors.restBannerY = matY + 12;
+    tutAnchors.btn_speed = { x: 34, y: btnY, w: 270, h: 86, r: 22 };
+    tutAnchors.btn_slice = { x: 324, y: btnY, w: 362, h: 86, r: 22 };
   }
 
   // 切开页（04）：真实肌纤维 + 逆纹引导线 + 木柄牛排刀斜切动画 + 沿刀口掰开
@@ -3669,6 +4615,8 @@
         charAmt: st.charAmt[1],
         thickMm: st.thicknessMm,
         butterGloss: st.butterAdded,
+        fatCapRendered: st.fatCapRendered,
+        fatCapChar: st.fatCapChar,
         showFibers: true
       });
 
@@ -3717,6 +4665,8 @@
       }
 
       regHit('slice_zone', 44, matY, 632, matH, triggerAutoKnifeSlice);
+      tutAnchors.sliceBannerY = matY + 14;
+      tutAnchors.slice_guide = guide;
     } else {
       // 沿斜切刀口向两侧微微掰开，露出 20 层熟度切面
       var split = Math.min(1, sliceProgress) * 58;
@@ -3826,8 +4776,471 @@
       textCol: PAL.ink,
       fontSize: 30,
       radius: 22,
-      onTap: goHome
+      onTap: goSetup
     });
+  }
+
+  function getTutorialSpec() {
+    if (!tutorial.active) return null;
+
+    if (phase === 'title') {
+      if (titleView !== 'setup') return null;
+      return {
+        id: 'title_start',
+        dot: 1,
+        text: '选好牛排配置，点「开始」进入备料',
+        bannerX: 34,
+        bannerY: tutAnchors.titleBannerY || (safeTopY + 940),
+        bannerW: 652,
+        target: tutAnchors.btn_start || null,
+        gesture: 'tap'
+      };
+    }
+
+    if (phase !== 'playing') return null;
+
+    if (subPhase === 'prep') {
+      var byP = tutAnchors.prepBannerY || (safeTopY + 94);
+      if (!overnightDryOn && prepWipedCount < 2) {
+        return {
+          id: 'prep_wipe',
+          dot: 2,
+          text: '点击或划动牛排，用厨房纸擦干水珠',
+          bannerX: 52,
+          bannerY: byP,
+          bannerW: 616,
+          target: tutAnchors.prep_steak || null,
+          gesture: 'swipe_h'
+        };
+      }
+      if (!thermalMirrorOn) {
+        return {
+          id: 'prep_mirror',
+          dot: 3,
+          text: '打开「热力镜」，煎时透视20层熟度',
+          bannerX: 52,
+          bannerY: byP,
+          bannerW: 616,
+          target: tutAnchors.sw_mirror || null,
+          gesture: 'tap'
+        };
+      }
+      return {
+        id: 'prep_drop',
+        dot: 3,
+        text: '准备就绪，点「下锅」开始高温煎制',
+        bannerX: 52,
+        bannerY: byP,
+        bannerW: 616,
+        target: tutAnchors.btn_drop || null,
+        gesture: 'tap'
+      };
+    }
+
+    if (subPhase === 'sear' && sim) {
+      var st = sim.state;
+      var core = sim.getCoreTemp();
+      var ideal = st.cut.recommended_core_temp_c.ideal;
+      var pullTarget = Math.round(ideal - 5);
+      var avgCrust = (st.crust[0] + st.crust[1]) * 0.5;
+      var byS = tutAnchors.searBannerY || (safeTopY + 100);
+
+      if (core >= pullTarget) {
+        return {
+          id: 'sear_pull',
+          dot: 6,
+          text: '中心达标！点「起锅」离火醒肉锁汁',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: tutAnchors.btn_rest || null,
+          gesture: 'tap'
+        };
+      }
+      if (st.flipCount === 0 && !tutorial.usedSearFast && st.searTime < 26) {
+        return {
+          id: 'sear_speed',
+          dot: 4,
+          text: '点「真实1倍」可切4倍快进，临近自动停',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: tutAnchors.btn_speed || null,
+          gesture: 'tap'
+        };
+      }
+      if (st.flipCount === 0 && st.searTime < 25 && st.crust[0] < 15) {
+        return {
+          id: 'sear_wait_first',
+          dot: 4,
+          text: '大火煎出底面焦壳，约30秒后翻面',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: null,
+          gesture: null
+        };
+      }
+      if (st.flipCount === 0) {
+        return {
+          id: 'sear_flip',
+          dot: 4,
+          text: '点「翻面」或上划牛排，减少灰边',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: tutAnchors.btn_flip || null,
+          gesture: 'tap'
+        };
+      }
+      if (!st.butterAdded && avgCrust < 32 && st.flipCount < 2 && core < pullTarget - 12) {
+        if (st.searTime - st.lastFlipTime >= 28) {
+          return {
+            id: 'sear_flip_again',
+            dot: 4,
+            text: '再点「翻面」，勤翻面让灰边更薄',
+            bannerX: 34,
+            bannerY: byS,
+            bannerW: 652,
+            target: tutAnchors.btn_flip || null,
+            gesture: 'tap'
+          };
+        }
+        return {
+          id: 'sear_wait_crust',
+          dot: 4,
+          text: '继续煎出双面焦壳，约30秒可再翻面',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: null,
+          gesture: null
+        };
+      }
+      if (!st.butterAdded && st.panTemp > 152 && st.stovePowerW > 300) {
+        return {
+          id: 'sear_lower_heat',
+          dot: 5,
+          text: '向左滑燃气旋钮转小火，降温下黄油',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: tutAnchors.stove_knob || null,
+          gesture: 'knob_left'
+        };
+      }
+      if (!st.butterAdded && st.panTemp > 152 && st.stovePowerW <= 300) {
+        return {
+          id: 'sear_cool_wait',
+          dot: 5,
+          text: '等待锅温降至145℃以下再放黄油',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: tutAnchors.pan_temp || null,
+          gesture: null
+        };
+      }
+      if (!st.aromaticsAdded && !st.butterAdded && st.panTemp <= 152) {
+        if (herbsMenuOpen) {
+          return {
+            id: 'sear_pick_herb',
+            dot: 5,
+            text: '点选拍蒜、百里香或迷迭香入锅',
+            bannerX: 34,
+            bannerY: byS,
+            bannerW: 652,
+            target: tutAnchors.herbs_pop || null,
+            gesture: 'tap'
+          };
+        }
+        return {
+          id: 'sear_open_herb',
+          dot: 5,
+          text: '锅温正好！点「香料」放蒜瓣香草',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: tutAnchors.btn_aromatics || null,
+          gesture: 'tap'
+        };
+      }
+      if (!st.butterAdded) {
+        return {
+          id: 'sear_butter',
+          dot: 5,
+          text: '点「淋油」放黄油，低温焦化更香',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: tutAnchors.btn_butter || null,
+          gesture: 'tap'
+        };
+      }
+      if (st.butterAdded && !tutorial.bastedOnce) {
+        return {
+          id: 'sear_baste',
+          dot: 6,
+          text: '再点「淋油」或划肉，勺淋热黄油',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: tutAnchors.btn_butter || null,
+          gesture: 'tap'
+        };
+      }
+      return {
+        id: 'sear_wait_pull',
+        dot: 6,
+        text: '中心温接近' + pullTarget + '℃时点「起锅」',
+        bannerX: 34,
+        bannerY: byS,
+        bannerW: 652,
+        target: tutAnchors.core_temp || null,
+        gesture: null
+      };
+    }
+
+    if (subPhase === 'rest' && sim) {
+      var stR = sim.state;
+      var byR = tutAnchors.restBannerY || (safeTopY + 120);
+      if (stR.restPeakReached) {
+        return {
+          id: 'rest_slice',
+          dot: 7,
+          text: '余温达峰锁汁完成！点「切开」验成果',
+          bannerX: 52,
+          bannerY: byR,
+          bannerW: 616,
+          target: tutAnchors.btn_slice || null,
+          gesture: 'tap'
+        };
+      }
+      if (!manualFastMode && !holdFastActive && !tutorial.usedRestFast) {
+        return {
+          id: 'rest_fast',
+          dot: 7,
+          text: '醒肉时余温还会上升，点「真实1倍」快进',
+          bannerX: 52,
+          bannerY: byR,
+          bannerW: 616,
+          target: tutAnchors.btn_speed || null,
+          gesture: 'tap'
+        };
+      }
+      return {
+        id: 'rest_wait',
+        dot: 7,
+        text: '等待余温达峰自动刹车后再切开',
+        bannerX: 52,
+        bannerY: byR,
+        bannerW: 616,
+        target: null,
+        gesture: null
+      };
+    }
+
+    if (subPhase === 'slice' && !sliced) {
+      return {
+        id: 'slice_cut',
+        dot: 8,
+        text: '沿虚线划过或轻点牛排，逆纹斜切',
+        bannerX: 52,
+        bannerY: tutAnchors.sliceBannerY || (safeTopY + 100),
+        bannerW: 616,
+        target: null,
+        gesture: 'slice_line'
+      };
+    }
+
+    return null;
+  }
+
+  function drawTutorialOverlay() {
+    var now = performance.now();
+
+    // 首次完整完成新手引导后，在结算页显示极简鼠尾草绿提示条
+    if (!tutorial.active && tutorial.justFinished && (phase === 'won' || phase === 'lost')) {
+      var tx = 34;
+      var ty = safeTopY + 64;
+      var tw = 468;
+      var th = 30;
+      roundRectPath(ctx, tx, ty, tw, th, 15);
+      ctx.fillStyle = PAL.sage;
+      ctx.fill();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FCFBF7';
+      ctx.font = 'bold 16px ' + FONT_FAMILY;
+      ctx.fillText('新手教学已完成 · 可随时在首页重看', tx + 16, ty + th * 0.5 + 0.5);
+
+      roundRectPath(ctx, tx + tw - 54, ty + 3, 48, 24, 12);
+      ctx.fillStyle = 'rgba(252,251,247,0.22)';
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FCFBF7';
+      ctx.font = 'bold 15px ' + FONT_FAMILY;
+      ctx.fillText('好', tx + tw - 30, ty + th * 0.5 + 0.5);
+      regHit('btn_tut_done_ok', tx + tw - 62, ty - 6, 68, th + 12, function () {
+        tutorial.justFinished = false;
+        playSfx('tap');
+      });
+      return;
+    }
+
+    var spec = getTutorialSpec();
+    if (!spec) return;
+
+    var pulse = (Math.sin(now * 0.0065) + 1) * 0.5;
+
+    // 1. 非阻塞高亮呼吸脉冲框 + 手势引导动效
+    if (spec.target) {
+      var tgt = spec.target;
+      var pad = 5 + pulse * 4;
+      var rad = (tgt.r || 20) + 4;
+
+      ctx.save();
+      roundRectPath(ctx, tgt.x - pad, tgt.y - pad, tgt.w + pad * 2, tgt.h + pad * 2, rad + 3);
+      ctx.strokeStyle = 'rgba(200,90,50,' + (0.20 + pulse * 0.24).toFixed(2) + ')';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      roundRectPath(ctx, tgt.x - 3, tgt.y - 3, tgt.w + 6, tgt.h + 6, rad);
+      ctx.strokeStyle = PAL.accent;
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      if (spec.gesture === 'tap') {
+        var cx = tgt.x + tgt.w * 0.5;
+        var tipY = tgt.y - 10 - Math.sin(now * 0.0075) * 6;
+        ctx.fillStyle = PAL.accent;
+        ctx.beginPath();
+        ctx.moveTo(cx, tipY);
+        ctx.lineTo(cx - 10, tipY - 14);
+        ctx.lineTo(cx + 10, tipY - 14);
+        ctx.closePath();
+        ctx.fill();
+      } else if (spec.gesture === 'swipe_h') {
+        var swU = Math.sin(now * 0.0045);
+        var sx = tgt.x + tgt.w * 0.5 + swU * 72;
+        var sy = tgt.y + tgt.h * 0.5;
+        ctx.strokeStyle = 'rgba(252,251,247,0.72)';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(tgt.x + tgt.w * 0.5 - 72, sy);
+        ctx.lineTo(tgt.x + tgt.w * 0.5 + 72, sy);
+        ctx.stroke();
+        ctx.fillStyle = PAL.accent;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 12, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = '#FCFBF7';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      } else if (spec.gesture === 'knob_left') {
+        var kcx = tgt.x + tgt.w * 0.5;
+        var kcy = tgt.y + tgt.h * 0.5;
+        var kR = tgt.w * 0.5 + 10;
+        var kT = (now * 0.0018) % 1;
+        var kAng = lerp(-0.35, -2.05, kT);
+        ctx.strokeStyle = PAL.accent;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(kcx, kcy, kR, -2.05, -0.35);
+        ctx.stroke();
+        var kx = kcx + Math.cos(kAng) * kR;
+        var ky = kcy + Math.sin(kAng) * kR;
+        ctx.fillStyle = PAL.accent;
+        ctx.beginPath();
+        ctx.arc(kx, ky, 9, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = '#FCFBF7';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (spec.gesture === 'slice_line' && tutAnchors.slice_guide) {
+      var gd = tutAnchors.slice_guide;
+      var sT = (now * 0.0014) % 1;
+      var gx = lerp(gd.x1, gd.x2, sT);
+      var gy = lerp(gd.y1, gd.y2, sT);
+      ctx.save();
+      ctx.fillStyle = 'rgba(200,90,50,0.32)';
+      ctx.beginPath();
+      ctx.arc(gx, gy, 20, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = PAL.accent;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 10, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = '#FCFBF7';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. 顶部/空区极简悬浮引导条（哑光深炭灰胶囊 + 进度圆点 + 跳过）
+    var bx = spec.bannerX;
+    var by = spec.bannerY;
+    var bw = spec.bannerW;
+    var bh = 58;
+    var skipW = 84;
+    var skipH = 38;
+    var skipX = bx + bw - skipW - 12;
+    var skipY = by + (bh - skipH) * 0.5;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(43,42,41,0.18)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 5;
+    roundRectPath(ctx, bx, by, bw, bh, 18);
+    ctx.fillStyle = 'rgba(43,42,41,0.93)';
+    ctx.fill();
+    ctx.restore();
+
+    // 左端赤陶橙脉冲指示点
+    ctx.fillStyle = PAL.accent;
+    ctx.beginPath();
+    ctx.arc(bx + 24, by + 23, 5.2 + pulse * 1.4, 0, TAU);
+    ctx.fill();
+
+    // 纯中文引导文案（自动按宽度适配字号）
+    var maxTextW = skipX - (bx + 44) - 10;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FCFBF7';
+    var fs = 20;
+    ctx.font = 'bold ' + fs + 'px ' + FONT_FAMILY;
+    if (ctx.measureText(spec.text).width > maxTextW) {
+      fs = 18;
+      ctx.font = 'bold ' + fs + 'px ' + FONT_FAMILY;
+    }
+    ctx.fillText(spec.text, bx + 42, by + 23);
+
+    // 8 颗极简进度圆点
+    for (var d = 1; d <= 8; d++) {
+      var dx = bx + 46 + (d - 1) * 18;
+      var dy = by + 46;
+      ctx.fillStyle = d <= spec.dot ? PAL.accent : 'rgba(252,251,247,0.26)';
+      ctx.beginPath();
+      ctx.arc(dx, dy, d === spec.dot ? 4.0 : 3.0, 0, TAU);
+      ctx.fill();
+    }
+
+    // 右侧「跳过」按钮（独立热区，扩大点击容错）
+    roundRectPath(ctx, skipX, skipY, skipW, skipH, 16);
+    ctx.fillStyle = 'rgba(252,251,247,0.14)';
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ECE8DF';
+    ctx.font = 'bold 19px ' + FONT_FAMILY;
+    ctx.fillText('跳过', skipX + skipW * 0.5, skipY + skipH * 0.5 + 1);
+    regHit('btn_tut_skip', skipX - 6, skipY - 6, skipW + 12, skipH + 12, skipTutorial);
   }
 
   function drawOverlays() {
@@ -3947,6 +5360,12 @@
       return;
     }
 
+    if (phase === 'title' && titleView === 'guide' && pt.y >= guideViewport.y) {
+      dragMode = 'guide_scroll';
+      guideScrollStart = guideScrollY;
+      return;
+    }
+
     if (phase === 'playing') {
       if (subPhase === 'prep' && hit && hit.id === 'prep_steak') {
         dragMode = 'prep_wipe';
@@ -3957,7 +5376,7 @@
         knobDragStartDeg = knobTargetDeg;
       } else if (subPhase === 'sear' && hit && hit.id === 'sear_steak') {
         dragMode = 'steak_sear';
-      } else if (subPhase === 'slice' && !sliced && !knifeState.autoAnim) {
+      } else if (subPhase === 'slice' && !sliced && !knifeState.autoAnim && (!hit || hit.id === 'slice_zone')) {
         dragMode = 'slice';
         sliceTrail = [{ x: pt.x, y: pt.y }];
         knifeState.active = true;
@@ -3975,6 +5394,12 @@
     var dy = pt.y - dragStart.y;
     var moveThreshold = dragMode ? 12 : 24;
     if (Math.hypot(dx, dy) > moveThreshold) dragStart.moved = true;
+
+    if (dragMode === 'guide_scroll') {
+      if (dragStart.moved) pressedId = null;
+      guideScrollY = clamp(guideScrollStart - dy, 0, guideMaxScroll);
+      return;
+    }
 
     if (dragMode === 'knob' && sim) {
       if (dragStart.moved) {
@@ -3999,6 +5424,7 @@
         sim.triggerBaste(0.6);
         basteSpoon.active = true;
         basteSpoon.timer = 0.5;
+        tutorial.bastedOnce = true;
         dragStart.x = pt.x;
       }
       return;
@@ -4031,6 +5457,10 @@
       if (speedBtnUsedHold) holdFastActive = false;
       else {
         manualFastMode = !manualFastMode;
+        if (manualFastMode) {
+          if (subPhase === 'sear') tutorial.usedSearFast = true;
+          else if (subPhase === 'rest') tutorial.usedRestFast = true;
+        }
         playSfx('switch');
       }
       speedBtnUsedHold = false;
@@ -4062,6 +5492,11 @@
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
+  window.addEventListener('wheel', function (e) {
+    if (phase === 'title' && titleView === 'guide') {
+      guideScrollY = clamp(guideScrollY + e.deltaY * 0.65, 0, guideMaxScroll);
+    }
+  }, { passive: true });
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Space' || e.code === 'Enter') {
       if (phase === 'title' || phase === 'won' || phase === 'lost') startPrep();
@@ -4127,6 +5562,7 @@
     ctx.scale(fitScale, fitScale);
 
     hitRegions.length = 0;
+    tutAnchors = {};
     if (paperTexCache) ctx.drawImage(paperTexCache, 0, 0, world.w, world.h);
 
     var alpha = clamp(physAccum / FIXED_SIM_DT, 0, 1);
@@ -4141,6 +5577,7 @@
       drawResultScreen();
     }
 
+    drawTutorialOverlay();
     drawOverlays();
     ctx.restore();
     requestAnimationFrame(frame);
@@ -4184,6 +5621,10 @@
   var autoTicks = 0;
   function autoplayStep() {
     autoTicks++;
+    if (tutorial.active || tutorial.justFinished) {
+      tutorial.active = false;
+      tutorial.justFinished = false;
+    }
     if (phase === 'title') {
       cutIdx = 3;   // 板腱（展示中筋解剖轮廓）
       gradeIdx = 2; // 澳洲M9级（展示霜降网纹）
@@ -4263,6 +5704,7 @@
   window.__gameState = function () {
     return {
       phase: phase,
+      titleView: phase === 'title' ? titleView : null,
       subPhase: subPhase,
       score: score,
       hearts: hearts,
@@ -4272,7 +5714,12 @@
       panTemp: sim ? Math.round(sim.state.panTemp) : 22,
       coreTemp: sim ? Number(sim.getCoreTemp().toFixed(1)) : 18,
       grayBandMm: sim ? Number(sim.getGrayBandMm().toFixed(1)) : 0,
+      posture: sim ? sim.state.posture : 'flat',
+      fatCapRendered: sim ? Number(sim.state.fatCapRendered.toFixed(1)) : 0,
+      renderedTallow: sim ? Number(sim.state.renderedTallow.toFixed(2)) : 0,
       restPeakReached: sim ? sim.state.restPeakReached : false,
+      tutorialActive: tutorial.active,
+      tutorialStep: tutorial.active && getTutorialSpec() ? getTutorialSpec().id : null,
       hero: { x: 360, y: 540 },
       pickups: [{ x: 360, y: 540 }],
       enemies: [],
