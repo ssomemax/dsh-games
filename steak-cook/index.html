@@ -1476,6 +1476,7 @@
     done: initialTutDone,
     usedSearFast: false,
     bastedOnce: false,
+    basteSimSec: 0,
     usedRestFast: false,
     justFinished: false
   };
@@ -1678,6 +1679,7 @@
     tutorial.active = true;
     tutorial.usedSearFast = false;
     tutorial.bastedOnce = false;
+    tutorial.basteSimSec = 0;
     tutorial.usedRestFast = false;
     tutorial.justFinished = false;
     if (resetToHome) {
@@ -1775,6 +1777,7 @@
     holdFastActive = false;
     tutorial.usedSearFast = false;
     tutorial.bastedOnce = false;
+    tutorial.basteSimSec = 0;
     herbsMenuOpen = false;
     aromaticDrops = {};
     aromaticDropSeq = 0;
@@ -1962,8 +1965,11 @@
    * ========================================================================= */
   function stepSimOnce() {
     if (!sim) return;
+    var stPre = sim.state;
+    var wasBasting = subPhase === 'sear' && stPre.butterAdded && stPre.bastingActiveTimer > 0 && stPre.posture !== 'edge';
     var ev = sim.step();
     var st = sim.state;
+    if (wasBasting) tutorial.basteSimSec += SI.FIXED_DT;
     var anchorX = thermalMirrorOn ? 295 : 340;
     var anchorY = safeTopY + 320;
 
@@ -3585,7 +3591,7 @@
       {
         title: '40毫米（超厚牛排）',
         badge: '总煎时约6–8分钟',
-        body: '外焦内生风险高，结壳后应转中高火或中火勤翻慢慢推进中心温；提前6℃离锅，醒肉约6分钟防切开狂流血水。'
+        body: '外焦内生风险高，结壳后应转中高火或中火勤翻慢慢推进中心温；提前6℃离锅，醒肉约6分钟防切开狂流肉汁。'
       }
     ],
     gearAndOil: [
@@ -3610,7 +3616,7 @@
         body: '风味中性、热稳定性高，适合搭配菲力、眼肉、板腱在200℃左右高温煎出酥脆深褐的美拉德焦壳而不易冒烟。'
       },
       {
-        title: '橄榄油（烟点190℃）',
+        title: '特级初榨橄榄油（烟点190℃）',
         badge: '中火温煎清香',
         body: '特级初榨带有果木草本风味，但不耐猛火干烧，建议将锅温控制在185℃以内，以免超出烟点产生刺鼻焦烟。'
       },
@@ -4723,7 +4729,8 @@
     ctx.restore();
 
     // 中上：大号无边框 20 层有机切面
-    var zoneY = top + 92;
+    var tutDoneGap = (!tutorial.active && tutorial.justFinished) ? 76 : 0;
+    var zoneY = top + 92 + tutDoneGap;
     var zoneH = 216;
     roundRectPath(ctx, 34, zoneY, 652, zoneH, 28);
     ctx.fillStyle = PAL.zone;
@@ -4760,7 +4767,7 @@
     ctx.fillText('「' + r.roast + '」', 360, roastY + 1);
 
     // 正六边形六维雷达图（熟度 / 焦壳 / 灰边 / 融脂 / 香气 / 汁水）
-    var btnY = Math.min(safeBottomY - 92, roastY + 360);
+    var btnY = Math.min(safeBottomY - 92, roastY + (tutDoneGap > 0 ? 320 : 360));
     var radarCy = (roastY + 26 + btnY) * 0.5;
     var radarR = clamp((btnY - roastY - 118) * 0.48, 96, 126);
     drawHexRadarChart(360, radarCy, radarR, r.dims);
@@ -4897,12 +4904,13 @@
           gesture: 'tap'
         };
       }
-      if (!st.butterAdded && avgCrust < 32 && st.flipCount < 2 && core < pullTarget - 12) {
+      var flipsBeforeLower = st.thicknessMm <= 20 ? 2 : 3;
+      if (!st.butterAdded && avgCrust < 45 && st.flipCount < flipsBeforeLower && core < pullTarget - 12) {
         if (st.searTime - st.lastFlipTime >= 28) {
           return {
             id: 'sear_flip_again',
             dot: 4,
-            text: '再点「翻面」，勤翻面让灰边更薄',
+            text: '再点「翻面」，勤翻面让双面焦壳均匀',
             bannerX: 34,
             bannerY: byS,
             bannerW: 652,
@@ -4921,7 +4929,7 @@
           gesture: null
         };
       }
-      if (!st.butterAdded && st.panTemp > 152 && st.stovePowerW > 300) {
+      if (!st.butterAdded && st.panTemp > 145 && st.stovePowerW > 300) {
         return {
           id: 'sear_lower_heat',
           dot: 5,
@@ -4933,7 +4941,19 @@
           gesture: 'knob_left'
         };
       }
-      if (!st.butterAdded && st.panTemp > 152 && st.stovePowerW <= 300) {
+      if (!st.butterAdded && st.panTemp > 145 && st.stovePowerW <= 300) {
+        if (st.searTime - st.lastFlipTime >= 45) {
+          return {
+            id: 'sear_flip_cool',
+            dot: 5,
+            text: '降温中再点「翻面」，避免单面过熟',
+            bannerX: 34,
+            bannerY: byS,
+            bannerW: 652,
+            target: tutAnchors.btn_flip || null,
+            gesture: 'tap'
+          };
+        }
         return {
           id: 'sear_cool_wait',
           dot: 5,
@@ -4945,7 +4965,7 @@
           gesture: null
         };
       }
-      if (!st.aromaticsAdded && !st.butterAdded && st.panTemp <= 152) {
+      if (!st.aromaticsAdded && !st.butterAdded && st.panTemp <= 145) {
         if (herbsMenuOpen) {
           return {
             id: 'sear_pick_herb',
@@ -4981,15 +5001,40 @@
           gesture: 'tap'
         };
       }
-      if (st.butterAdded && !tutorial.bastedOnce) {
+      if (st.butterAdded && st.stovePowerW < 100 && st.panTemp < 135) {
+        return {
+          id: 'sear_relight_low',
+          dot: 6,
+          text: '锅温偏低，右滑旋钮回「小火」继续推温',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: tutAnchors.stove_knob || null,
+          gesture: 'knob_right'
+        };
+      }
+      if (st.butterAdded && tutorial.basteSimSec < 15) {
+        var basteSecDisp = Math.min(15, Math.floor(tutorial.basteSimSec));
         return {
           id: 'sear_baste',
           dot: 6,
-          text: '再点「淋油」或划肉，勺淋热黄油',
+          text: '连点「淋油」或划肉勺淋热黄油（' + basteSecDisp + '/15秒）',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
           target: tutAnchors.btn_butter || null,
+          gesture: 'tap'
+        };
+      }
+      if (st.searTime - st.lastFlipTime >= 45) {
+        return {
+          id: 'sear_flip_wait',
+          dot: 6,
+          text: '继续每45秒点「翻面」，均匀推高中心温',
+          bannerX: 34,
+          bannerY: byS,
+          bannerW: 652,
+          target: tutAnchors.btn_flip || null,
           gesture: 'tap'
         };
       }
@@ -5063,29 +5108,33 @@
   function drawTutorialOverlay() {
     var now = performance.now();
 
-    // 首次完整完成新手引导后，在结算页显示极简鼠尾草绿提示条
+    // 首次完整完成新手引导后，在结算页显示极简鼠尾草绿提示卡
     if (!tutorial.active && tutorial.justFinished && (phase === 'won' || phase === 'lost')) {
       var tx = 34;
-      var ty = safeTopY + 64;
-      var tw = 468;
-      var th = 30;
-      roundRectPath(ctx, tx, ty, tw, th, 15);
+      var ty = safeTopY + 88;
+      var tw = 652;
+      var th = 68;
+      roundRectPath(ctx, tx, ty, tw, th, 18);
       ctx.fillStyle = PAL.sage;
       ctx.fill();
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FCFBF7';
-      ctx.font = 'bold 16px ' + FONT_FAMILY;
-      ctx.fillText('新手教学已完成 · 可随时在首页重看', tx + 16, ty + th * 0.5 + 0.5);
+      ctx.font = 'bold 19px ' + FONT_FAMILY;
+      ctx.fillText('新手教学已完成 · 教程并非完美方案', tx + 18, ty + 23);
 
-      roundRectPath(ctx, tx + tw - 54, ty + 3, 48, 24, 12);
+      ctx.fillStyle = 'rgba(252,251,247,0.92)';
+      ctx.font = '600 16px ' + FONT_FAMILY;
+      ctx.fillText('试试调火控烟、勤翻面与延长淋油，自己探索更高分', tx + 18, ty + 47);
+
+      roundRectPath(ctx, tx + tw - 92, ty + 17, 78, 34, 17);
       ctx.fillStyle = 'rgba(252,251,247,0.22)';
       ctx.fill();
       ctx.textAlign = 'center';
       ctx.fillStyle = '#FCFBF7';
-      ctx.font = 'bold 15px ' + FONT_FAMILY;
-      ctx.fillText('好', tx + tw - 30, ty + th * 0.5 + 0.5);
-      regHit('btn_tut_done_ok', tx + tw - 62, ty - 6, 68, th + 12, function () {
+      ctx.font = 'bold 16px ' + FONT_FAMILY;
+      ctx.fillText('知道了', tx + tw - 53, ty + 34.5);
+      regHit('btn_tut_done_ok', tx + tw - 98, ty + 10, 90, 48, function () {
         tutorial.justFinished = false;
         playSfx('tap');
       });
@@ -5142,12 +5191,12 @@
         ctx.strokeStyle = '#FCFBF7';
         ctx.lineWidth = 3;
         ctx.stroke();
-      } else if (spec.gesture === 'knob_left') {
+      } else if (spec.gesture === 'knob_left' || spec.gesture === 'knob_right') {
         var kcx = tgt.x + tgt.w * 0.5;
         var kcy = tgt.y + tgt.h * 0.5;
         var kR = tgt.w * 0.5 + 10;
         var kT = (now * 0.0018) % 1;
-        var kAng = lerp(-0.35, -2.05, kT);
+        var kAng = spec.gesture === 'knob_right' ? lerp(-2.05, -0.35, kT) : lerp(-0.35, -2.05, kT);
         ctx.strokeStyle = PAL.accent;
         ctx.lineWidth = 4;
         ctx.lineCap = 'round';

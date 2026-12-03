@@ -3,7 +3,7 @@
   "version": 1,
   "name": "ssomemax 的小游戏",
   "author": "ssomemax",
-  "updatedAt": "2026-12-03T12:14:47.038Z",
+  "updatedAt": "2026-12-03T13:18:14.558Z",
   "games": [
     {
       "slug": "steak-cook",
@@ -12,7 +12,7 @@
       "cover": "steak-cook/cover.jpg",
       "dimension": "2d",
       "orientation": "portrait",
-      "publishedAt": "2026-12-03T12:14:47.038Z"
+      "publishedAt": "2026-12-03T13:18:14.558Z"
     }
   ],
   "wall": null
