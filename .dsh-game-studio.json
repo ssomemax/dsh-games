@@ -3,10 +3,10 @@
   "version": 1,
   "games": {
     "steak-cook": {
-      "title": "完美五分熟",
+      "title": "你会煎牛排吗",
       "source": "7669bd053b6101dd",
-      "publishedAt": "2026-12-03T13:18:14.558Z",
-      "buildId": "275a65a483ea",
+      "publishedAt": "2026-12-03T14:52:30.264Z",
+      "buildId": "a22fa253fbc8",
       "dimension": "2d",
       "orientation": "portrait",
       "cover": "steak-cook/cover.jpg"

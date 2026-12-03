@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
-<title>完美五分熟</title>
+<title>你会煎牛排吗</title>
 <style>html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}</style></head><body><canvas id="game" tabindex="0"></canvas>
-<script>window.addEventListener("keydown",function(e){if(e.key==="Escape")try{parent.postMessage({type:"dsh-wall-escape"},"*")}catch(_){}});window.GAME={"title":"完美五分熟","rules":{"duration":360,"defaultSpeed":1,"searFastScale":4,"restFastScale":15,"physicsHz":10,"layers":20,"noAdFallbackMode":"free","knowledgeBase":"data/steak_culinary_knowledge_base.json"},"slots":{"hero":{"tile":false,"custom":false},"enemy":{"tile":false,"custom":false},"pickup":{"tile":false,"custom":false},"background":{"tile":true,"custom":false}},"assets":{"hero":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+DQogIDwhLS0gTGl0dGxlIHJvdW5kIGFkdmVudHVyZXIsIGZhY2luZyB0aGUgdmlld2VyLiBGbGF0IGNhcnRvb24sIGRhcmsgb3V0bGluZS4gLS0+DQogIDwhLS0gR3JvdW5kIHNoYWRvdyAtLT4NCiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjIyOCIgcng9IjU4IiByeT0iMTYiIGZpbGw9IiMxZjRkMmUiIG9wYWNpdHk9IjAuMzUiLz4NCiAgPCEtLSBCYWNrcGFjayAtLT4NCiAgPHJlY3QgeD0iNTYiIHk9IjEyMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjUyIiByeD0iMTIiIGZpbGw9IiNlOGExM2MiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxwYXRoIGQ9Ik01NiAxMzJoNDAiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogIDwhLS0gTGVncyAtLT4NCiAgPHJlY3QgeD0iODYiIHk9IjE2OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjQ0IiByeD0iMTIiIGZpbGw9IiMyZjZiNGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9IjEzNCIgeT0iMTY4IiB3aWR0aD0iMjYiIGhlaWdodD0iNDQiIHJ4PSIxMiIgZmlsbD0iIzJmNmI0ZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCb290cyAtLT4NCiAgPHJlY3QgeD0iNzgiIHk9IjE5OCIgd2lkdGg9IjQyIiBoZWlnaHQ9IjIyIiByeD0iMTAiIGZpbGw9IiM3YTRhMmIiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9IjEyOCIgeT0iMTk4IiB3aWR0aD0iNDIiIGhlaWdodD0iMjIiIHJ4PSIxMCIgZmlsbD0iIzdhNGEyYiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCb2R5IC0tPg0KICA8cGF0aCBkPSJNNzYgOTZjMC0yNiAyMC00NiA0Ni00NmgxMmMyNiAwIDQ2IDIwIDQ2IDQ2djYyYzAgMjItMTYgNDAtMzggNDJoLTI4Yy0yMi0yLTM4LTIwLTM4LTQyeiIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCZWx0IC0tPg0KICA8cmVjdCB4PSI3NiIgeT0iMTUwIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjE0IiBmaWxsPSIjMmIxYjEyIi8+DQogIDxyZWN0IHg9IjExOCIgeT0iMTQ4IiB3aWR0aD0iMjAiIGhlaWdodD0iMTgiIHJ4PSI0IiBmaWxsPSIjZjJjMTRlIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICA8IS0tIFNjYXJmIGtub3QgLS0+DQogIDxwYXRoIGQ9Ik05NiA5OGM4IDggMjAgMTIgMzIgMTJzMjQtNCAzMi0xMmwtMTAgMThjLTYgNi0xNiA4LTIyIDhzLTE2LTItMjItOHoiIGZpbGw9IiMzZjhmNWEiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI3Ii8+DQogIDwhLS0gQXJtcyAtLT4NCiAgPHJlY3QgeD0iNDQiIHk9IjEwOCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjU0IiByeD0iMTUiIGZpbGw9IiNlODVkM2QiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9IjE4MiIgeT0iMTA4IiB3aWR0aD0iMzAiIGhlaWdodD0iNTQiIHJ4PSIxNSIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPGNpcmNsZSBjeD0iNTkiIGN5PSIxNzAiIHI9IjE0IiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KICA8Y2lyY2xlIGN4PSIxOTciIGN5PSIxNzAiIHI9IjE0IiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KICA8IS0tIEhlYWQgLS0+DQogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjgyIiByPSI0MiIgZmlsbD0iI2Y3ZDlhOCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBFeWVzIC0tPg0KICA8ZWxsaXBzZSBjeD0iMTEyIiBjeT0iNzgiIHJ4PSI2IiByeT0iOCIgZmlsbD0iIzJiMWIxMiIvPg0KICA8ZWxsaXBzZSBjeD0iMTQ2IiBjeT0iNzgiIHJ4PSI2IiByeT0iOCIgZmlsbD0iIzJiMWIxMiIvPg0KICA8Y2lyY2xlIGN4PSIxMTQiIGN5PSI3NSIgcj0iMi40IiBmaWxsPSIjZmZmZmZmIi8+DQogIDxjaXJjbGUgY3g9IjE0OCIgY3k9Ijc1IiByPSIyLjQiIGZpbGw9IiNmZmZmZmYiLz4NCiAgPCEtLSBDaGVla3MgLS0+DQogIDxjaXJjbGUgY3g9Ijk4IiBjeT0iOTIiIHI9IjciIGZpbGw9IiNmMDhhNmUiIG9wYWNpdHk9IjAuOCIvPg0KICA8Y2lyY2xlIGN4PSIxNTgiIGN5PSI5MiIgcj0iNyIgZmlsbD0iI2YwOGE2ZSIgb3BhY2l0eT0iMC44Ii8+DQogIDwhLS0gTW91dGggLS0+DQogIDxwYXRoIGQ9Ik0xMTggOTZjNCA1IDE2IDUgMjAgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8IS0tIEhhdCAtLT4NCiAgPHBhdGggZD0iTTg0IDY2YzAtMjAgMTYtMzYgMzYtMzZoMTZjMjAgMCAzNiAxNiAzNiAzNnYxNEg4NHoiIGZpbGw9IiMzZjhmNWEiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9Ijc4IiB5PSI3MiIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiMyZjZiNGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQo8L3N2Zz4NCg==","enemy":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+DQogIDwhLS0gR3J1bXB5IHNwaWt5IGJsb2IuIEZsYXQgY2FydG9vbiwgZGFyayBvdXRsaW5lLiAtLT4NCiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjIzMCIgcng9IjYyIiByeT0iMTQiIGZpbGw9IiMxZjRkMmUiIG9wYWNpdHk9IjAuMzUiLz4NCiAgPCEtLSBTcGlrZXMgLS0+DQogIDxwYXRoIGQ9Ik0xMjggMjZsMTQgMzQtMzggOHoiIGZpbGw9IiM1YTRhOGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDxwYXRoIGQ9Ik03NCA1MmwzMCAyMC0zMCAyNHoiIGZpbGw9IiM1YTRhOGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDxwYXRoIGQ9Ik0xODIgNTJsLTMwIDIwIDMwIDI0eiIgZmlsbD0iIzVhNGE4ZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCiAgPHBhdGggZD0iTTE5NiAxMTZsLTMwIDYgMTIgMzB6IiBmaWxsPSIjNWE0YThmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNNjAgMTE2bDMwIDYtMTIgMzB6IiBmaWxsPSIjNWE0YThmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8IS0tIEJvZHkgLS0+DQogIDxwYXRoIGQ9Ik03OCA4MmMwLTM4IDI0LTU4IDUwLTU4czUwIDIwIDUwIDU4YzAgNjAtMjIgODgtNTAgODhzLTUwLTI4LTUwLTg4eiIgZmlsbD0iIzhhNzRkNiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCZWxseSAtLT4NCiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjE1MCIgcng9IjI4IiByeT0iMjIiIGZpbGw9IiNjM2I0ZjAiIG9wYWNpdHk9IjAuODUiLz4NCiAgPCEtLSBFeWVzIC0tPg0KICA8cGF0aCBkPSJNOTYgMTA0YzgtMTAgMTYtMTAgMjIgMCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNMTM4IDEwNGM2LTEwIDE0LTEwIDIyIDAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCiAgPGNpcmNsZSBjeD0iMTA3IiBjeT0iMTEyIiByPSI2IiBmaWxsPSIjMmIxYjEyIi8+DQogIDxjaXJjbGUgY3g9IjE0OSIgY3k9IjExMiIgcj0iNiIgZmlsbD0iIzJiMWIxMiIvPg0KICA8IS0tIEFuZ3J5IGJyb3dzIC0tPg0KICA8cGF0aCBkPSJNOTQgOTBsMjAgNiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNMTYyIDkwbC0yMCA2IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogIDwhLS0gTW91dGggLS0+DQogIDxwYXRoIGQ9Ik0xMTIgMTM2YzEyLTEwIDIyLTEwIDMyIDAiIGZpbGw9IiMyYjFiMTIiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgPCEtLSBUZWV0aCAtLT4NCiAgPHBhdGggZD0iTTExOCAxMzZsNSA5IDUtOSA1IDkgNS05IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDwhLS0gRmVldCAtLT4NCiAgPGVsbGlwc2UgY3g9IjEwMCIgY3k9IjIwOCIgcng9IjIyIiByeT0iMTYiIGZpbGw9IiM1YTRhOGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxlbGxpcHNlIGN4PSIxNTYiIGN5PSIyMDgiIHJ4PSIyMiIgcnk9IjE2IiBmaWxsPSIjNWE0YThmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KPC9zdmc+DQo=","pickup":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+DQogIDwhLS0gR2xvd2luZyBwYXBlciBsYW50ZXJuLiBGbGF0IGNhcnRvb24sIGRhcmsgb3V0bGluZS4gLS0+DQogIDwhLS0gU29mdCBnbG93IC0tPg0KICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxNDIiIHI9Ijg0IiBmaWxsPSIjZmZkNjZiIiBvcGFjaXR5PSIwLjI4Ii8+DQogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjE0MiIgcj0iNjAiIGZpbGw9IiNmZmM5NGQiIG9wYWNpdHk9IjAuNCIvPg0KICA8IS0tIEhhbmdpbmcgc3RyaW5nIC0tPg0KICA8bGluZSB4MT0iMTI4IiB5MT0iMTYiIHgyPSIxMjgiIHkyPSI0NiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8IS0tIFRvcCBjYXAgLS0+DQogIDxyZWN0IHg9IjkyIiB5PSI0NCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjE4IiByeD0iOCIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBSaWJzIC0tPg0KICA8cGF0aCBkPSJNMTEyIDYwYzAgNDIgMTYgNjggMTYgOTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q5OGEyYiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogIDxwYXRoIGQ9Ik0xNDQgNjBjMCA0Mi0xNiA2OC0xNiA5NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDk4YTJiIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgPHBhdGggZD0iTTEyOCA2MHY5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDk4YTJiIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgPCEtLSBMYW50ZXJuIGJvZHkgLS0+DQogIDxwYXRoIGQ9Ik04OCA2MmMwIDU0IDE4IDg0IDQwIDg0czQwLTMwIDQwLTg0YzAtNi04LTEyLTIwLTEyaC00MGMtMTIgMC0yMCA2LTIwIDEyeiIgZmlsbD0iI2ZmYzk0ZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPHBhdGggZD0iTTg4IDY2aDgwIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogIDxwYXRoIGQ9Ik05MiAxNDZjMCA4IDggMTIgMTQgMTJoNDRjNiAwIDE0LTQgMTQtMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgPCEtLSBCb3R0b20gY2FwIC0tPg0KICA8cmVjdCB4PSI5NCIgeT0iMTUwIiB3aWR0aD0iNjgiIGhlaWdodD0iMTYiIHJ4PSI4IiBmaWxsPSIjZTg1ZDNkIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KICA8IS0tIFRhc3NlbCAtLT4NCiAgPGxpbmUgeDE9IjEyOCIgeTE9IjE2NiIgeDI9IjEyOCIgeTI9IjE5MiIgc3Ryb2tlPSIjZTg1ZDNkIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNMTIwIDE5MmM0IDEyIDEyIDEyIDE2IDB6IiBmaWxsPSIjZTg1ZDNkIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8IS0tIElubmVyIGdsb3cgLS0+DQogIDxlbGxpcHNlIGN4PSIxMjgiIGN5PSIxMTYiIHJ4PSIyMiIgcnk9IjMwIiBmaWxsPSIjZmZmM2M0IiBvcGFjaXR5PSIwLjkiLz4NCjwvc3ZnPg0K","background":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+DQogIDwhLS0gVG9wLWRvd24gZ3Jhc3MgbWVhZG93IHRpbGUuIE9wYXF1ZSwgc2VhbWxlc3M7IGRldGFpbHMga2VwdCBjbGVhciBvZiBlZGdlcy4gLS0+DQogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSIjN2ZiZjVhIi8+DQogIDwhLS0gU29mdCBtb3R0bGluZyAtLT4NCiAgPGNpcmNsZSBjeD0iODAiIGN5PSI5MCIgcj0iNzAiIGZpbGw9IiM3NGIxNTEiIG9wYWNpdHk9IjAuNyIvPg0KICA8Y2lyY2xlIGN4PSI0MzAiIGN5PSIxMjAiIHI9IjgwIiBmaWxsPSIjOGFjODY2IiBvcGFjaXR5PSIwLjYiLz4NCiAgPGNpcmNsZSBjeD0iMTIwIiBjeT0iNDIwIiByPSI5MCIgZmlsbD0iIzhhYzg2NiIgb3BhY2l0eT0iMC41Ii8+DQogIDxjaXJjbGUgY3g9IjQwMCIgY3k9IjQwMCIgcj0iNzAiIGZpbGw9IiM3NGIxNTEiIG9wYWNpdHk9IjAuNyIvPg0KICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjEyMCIgZmlsbD0iIzc2YjM1MiIgb3BhY2l0eT0iMC4zNSIvPg0KICA8IS0tIEJsYWRlcyBvZiBncmFzcyAtLT4NCiAgPGcgc3Ryb2tlPSIjNWU5YTQxIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iMC44NSI+DQogICAgPHBhdGggZD0iTTkwIDE2MGM4LTE0IDYtMjYgMC0zNCIvPg0KICAgIDxwYXRoIGQ9Ik0xNTAgMzQwYzEwLTE2IDgtMzAgMC00MCIvPg0KICAgIDxwYXRoIGQ9Ik0zNjAgMTkwYzgtMTQgNi0yNiAwLTM0Ii8+DQogICAgPHBhdGggZD0iTTMwMCA0MjBjMTAtMTYgOC0zMCAwLTQwIi8+DQogICAgPHBhdGggZD0iTTQyMCAzMDBjOC0xNCA2LTI2IDAtMzQiLz4NCiAgICA8cGF0aCBkPSJNMTkwIDI0MGM4LTE0IDYtMjYgMC0zNCIvPg0KICAgIDxwYXRoIGQ9Ik0zMzAgMzMwYzgtMTQgNi0yNiAwLTM0Ii8+DQogIDwvZz4NCiAgPCEtLSBQZWJibGVzIC0tPg0KICA8ZWxsaXBzZSBjeD0iMjIwIiBjeT0iMTQwIiByeD0iMjAiIHJ5PSIxNCIgZmlsbD0iI2I5YzRiMCIgc3Ryb2tlPSIjOGY5YTg4IiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgPGVsbGlwc2UgY3g9IjIzMiIgY3k9IjE0NiIgcng9IjEwIiByeT0iNyIgZmlsbD0iI2NmZDhjNyIgb3BhY2l0eT0iMC45Ii8+DQogIDxlbGxpcHNlIGN4PSIzNTAiIGN5PSIzNjAiIHJ4PSIxNiIgcnk9IjExIiBmaWxsPSIjYjljNGIwIiBzdHJva2U9IiM4ZjlhODgiIHN0cm9rZS13aWR0aD0iNiIvPg0KICA8ZWxsaXBzZSBjeD0iMzAwIiBjeT0iMTgwIiByeD0iMTIiIHJ5PSI4IiBmaWxsPSIjYzRjZGJjIiBzdHJva2U9IiM4ZjlhODgiIHN0cm9rZS13aWR0aD0iNSIvPg0KICA8IS0tIEZsb3dlciAxIC0tPg0KICA8Zz4NCiAgICA8bGluZSB4MT0iMTUwIiB5MT0iMzAwIiB4Mj0iMTUwIiB5Mj0iMzUwIiBzdHJva2U9IiMzYzdhMmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogICAgPGNpcmNsZSBjeD0iMTM0IiBjeT0iMjkyIiByPSIxMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgICA8Y2lyY2xlIGN4PSIxNjYiIGN5PSIyOTIiIHI9IjEyIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICAgIDxjaXJjbGUgY3g9IjE1MCIgY3k9IjI3NiIgcj0iMTIiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMzA4IiByPSIxMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgICA8Y2lyY2xlIGN4PSIxNTAiIGN5PSIyOTIiIHI9IjEwIiBmaWxsPSIjZjJjMTRlIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNSIvPg0KICA8L2c+DQogIDwhLS0gRmxvd2VyIDIgLS0+DQogIDxnPg0KICAgIDxsaW5lIHgxPSIzOTAiIHkxPSIyNTAiIHgyPSIzOTAiIHkyPSIyOTQiIHN0cm9rZT0iIzNjN2EyZiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgICA8Y2lyY2xlIGN4PSIzNzYiIGN5PSIyNDQiIHI9IjEwIiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICAgIDxjaXJjbGUgY3g9IjQwNCIgY3k9IjI0NCIgcj0iMTAiIGZpbGw9IiNmN2Q5YTgiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMjMwIiByPSIxMCIgZmlsbD0iI2Y3ZDlhOCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTAiIGN5PSIyNTgiIHI9IjEwIiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICAgIDxjaXJjbGUgY3g9IjM5MCIgY3k9IjI0NCIgcj0iOSIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjUiLz4NCiAgPC9nPg0KICA8IS0tIEZsb3dlciAzIChzbWFsbCBidWQpIC0tPg0KICA8Zz4NCiAgICA8bGluZSB4MT0iMjYwIiB5MT0iODYiIHgyPSIyNjAiIHkyPSIxMTIiIHN0cm9rZT0iIzNjN2EyZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgICA8Y2lyY2xlIGN4PSIyNjAiIGN5PSI4MCIgcj0iOSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjUiLz4NCiAgICA8Y2lyY2xlIGN4PSIyNjAiIGN5PSI4MCIgcj0iNC41IiBmaWxsPSIjZjJjMTRlIi8+DQogIDwvZz4NCjwvc3ZnPg0K"}};</script>
+<script>window.addEventListener("keydown",function(e){if(e.key==="Escape")try{parent.postMessage({type:"dsh-wall-escape"},"*")}catch(_){}});window.GAME={"title":"你会煎牛排吗","rules":{"duration":360,"defaultSpeed":1,"searFastScale":4,"restFastScale":15,"physicsHz":10,"layers":20,"noAdFallbackMode":"free","knowledgeBase":"data/steak_culinary_knowledge_base.json"},"slots":{"hero":{"tile":false,"custom":false},"enemy":{"tile":false,"custom":false},"pickup":{"tile":false,"custom":false},"background":{"tile":true,"custom":false}},"assets":{"hero":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+DQogIDwhLS0gTGl0dGxlIHJvdW5kIGFkdmVudHVyZXIsIGZhY2luZyB0aGUgdmlld2VyLiBGbGF0IGNhcnRvb24sIGRhcmsgb3V0bGluZS4gLS0+DQogIDwhLS0gR3JvdW5kIHNoYWRvdyAtLT4NCiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjIyOCIgcng9IjU4IiByeT0iMTYiIGZpbGw9IiMxZjRkMmUiIG9wYWNpdHk9IjAuMzUiLz4NCiAgPCEtLSBCYWNrcGFjayAtLT4NCiAgPHJlY3QgeD0iNTYiIHk9IjEyMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjUyIiByeD0iMTIiIGZpbGw9IiNlOGExM2MiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxwYXRoIGQ9Ik01NiAxMzJoNDAiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogIDwhLS0gTGVncyAtLT4NCiAgPHJlY3QgeD0iODYiIHk9IjE2OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjQ0IiByeD0iMTIiIGZpbGw9IiMyZjZiNGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9IjEzNCIgeT0iMTY4IiB3aWR0aD0iMjYiIGhlaWdodD0iNDQiIHJ4PSIxMiIgZmlsbD0iIzJmNmI0ZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCb290cyAtLT4NCiAgPHJlY3QgeD0iNzgiIHk9IjE5OCIgd2lkdGg9IjQyIiBoZWlnaHQ9IjIyIiByeD0iMTAiIGZpbGw9IiM3YTRhMmIiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9IjEyOCIgeT0iMTk4IiB3aWR0aD0iNDIiIGhlaWdodD0iMjIiIHJ4PSIxMCIgZmlsbD0iIzdhNGEyYiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCb2R5IC0tPg0KICA8cGF0aCBkPSJNNzYgOTZjMC0yNiAyMC00NiA0Ni00NmgxMmMyNiAwIDQ2IDIwIDQ2IDQ2djYyYzAgMjItMTYgNDAtMzggNDJoLTI4Yy0yMi0yLTM4LTIwLTM4LTQyeiIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCZWx0IC0tPg0KICA8cmVjdCB4PSI3NiIgeT0iMTUwIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjE0IiBmaWxsPSIjMmIxYjEyIi8+DQogIDxyZWN0IHg9IjExOCIgeT0iMTQ4IiB3aWR0aD0iMjAiIGhlaWdodD0iMTgiIHJ4PSI0IiBmaWxsPSIjZjJjMTRlIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICA8IS0tIFNjYXJmIGtub3QgLS0+DQogIDxwYXRoIGQ9Ik05NiA5OGM4IDggMjAgMTIgMzIgMTJzMjQtNCAzMi0xMmwtMTAgMThjLTYgNi0xNiA4LTIyIDhzLTE2LTItMjItOHoiIGZpbGw9IiMzZjhmNWEiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI3Ii8+DQogIDwhLS0gQXJtcyAtLT4NCiAgPHJlY3QgeD0iNDQiIHk9IjEwOCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjU0IiByeD0iMTUiIGZpbGw9IiNlODVkM2QiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9IjE4MiIgeT0iMTA4IiB3aWR0aD0iMzAiIGhlaWdodD0iNTQiIHJ4PSIxNSIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPGNpcmNsZSBjeD0iNTkiIGN5PSIxNzAiIHI9IjE0IiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KICA8Y2lyY2xlIGN4PSIxOTciIGN5PSIxNzAiIHI9IjE0IiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KICA8IS0tIEhlYWQgLS0+DQogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjgyIiByPSI0MiIgZmlsbD0iI2Y3ZDlhOCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBFeWVzIC0tPg0KICA8ZWxsaXBzZSBjeD0iMTEyIiBjeT0iNzgiIHJ4PSI2IiByeT0iOCIgZmlsbD0iIzJiMWIxMiIvPg0KICA8ZWxsaXBzZSBjeD0iMTQ2IiBjeT0iNzgiIHJ4PSI2IiByeT0iOCIgZmlsbD0iIzJiMWIxMiIvPg0KICA8Y2lyY2xlIGN4PSIxMTQiIGN5PSI3NSIgcj0iMi40IiBmaWxsPSIjZmZmZmZmIi8+DQogIDxjaXJjbGUgY3g9IjE0OCIgY3k9Ijc1IiByPSIyLjQiIGZpbGw9IiNmZmZmZmYiLz4NCiAgPCEtLSBDaGVla3MgLS0+DQogIDxjaXJjbGUgY3g9Ijk4IiBjeT0iOTIiIHI9IjciIGZpbGw9IiNmMDhhNmUiIG9wYWNpdHk9IjAuOCIvPg0KICA8Y2lyY2xlIGN4PSIxNTgiIGN5PSI5MiIgcj0iNyIgZmlsbD0iI2YwOGE2ZSIgb3BhY2l0eT0iMC44Ii8+DQogIDwhLS0gTW91dGggLS0+DQogIDxwYXRoIGQ9Ik0xMTggOTZjNCA1IDE2IDUgMjAgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8IS0tIEhhdCAtLT4NCiAgPHBhdGggZD0iTTg0IDY2YzAtMjAgMTYtMzYgMzYtMzZoMTZjMjAgMCAzNiAxNiAzNiAzNnYxNEg4NHoiIGZpbGw9IiMzZjhmNWEiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxyZWN0IHg9Ijc4IiB5PSI3MiIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxNiIgcng9IjgiIGZpbGw9IiMyZjZiNGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQo8L3N2Zz4NCg==","enemy":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+DQogIDwhLS0gR3J1bXB5IHNwaWt5IGJsb2IuIEZsYXQgY2FydG9vbiwgZGFyayBvdXRsaW5lLiAtLT4NCiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjIzMCIgcng9IjYyIiByeT0iMTQiIGZpbGw9IiMxZjRkMmUiIG9wYWNpdHk9IjAuMzUiLz4NCiAgPCEtLSBTcGlrZXMgLS0+DQogIDxwYXRoIGQ9Ik0xMjggMjZsMTQgMzQtMzggOHoiIGZpbGw9IiM1YTRhOGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDxwYXRoIGQ9Ik03NCA1MmwzMCAyMC0zMCAyNHoiIGZpbGw9IiM1YTRhOGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDxwYXRoIGQ9Ik0xODIgNTJsLTMwIDIwIDMwIDI0eiIgZmlsbD0iIzVhNGE4ZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCiAgPHBhdGggZD0iTTE5NiAxMTZsLTMwIDYgMTIgMzB6IiBmaWxsPSIjNWE0YThmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNNjAgMTE2bDMwIDYtMTIgMzB6IiBmaWxsPSIjNWE0YThmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8IS0tIEJvZHkgLS0+DQogIDxwYXRoIGQ9Ik03OCA4MmMwLTM4IDI0LTU4IDUwLTU4czUwIDIwIDUwIDU4YzAgNjAtMjIgODgtNTAgODhzLTUwLTI4LTUwLTg4eiIgZmlsbD0iIzhhNzRkNiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBCZWxseSAtLT4NCiAgPGVsbGlwc2UgY3g9IjEyOCIgY3k9IjE1MCIgcng9IjI4IiByeT0iMjIiIGZpbGw9IiNjM2I0ZjAiIG9wYWNpdHk9IjAuODUiLz4NCiAgPCEtLSBFeWVzIC0tPg0KICA8cGF0aCBkPSJNOTYgMTA0YzgtMTAgMTYtMTAgMjIgMCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNMTM4IDEwNGM2LTEwIDE0LTEwIDIyIDAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCiAgPGNpcmNsZSBjeD0iMTA3IiBjeT0iMTEyIiByPSI2IiBmaWxsPSIjMmIxYjEyIi8+DQogIDxjaXJjbGUgY3g9IjE0OSIgY3k9IjExMiIgcj0iNiIgZmlsbD0iIzJiMWIxMiIvPg0KICA8IS0tIEFuZ3J5IGJyb3dzIC0tPg0KICA8cGF0aCBkPSJNOTQgOTBsMjAgNiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNMTYyIDkwbC0yMCA2IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogIDwhLS0gTW91dGggLS0+DQogIDxwYXRoIGQ9Ik0xMTIgMTM2YzEyLTEwIDIyLTEwIDMyIDAiIGZpbGw9IiMyYjFiMTIiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgPCEtLSBUZWV0aCAtLT4NCiAgPHBhdGggZD0iTTExOCAxMzZsNSA5IDUtOSA1IDkgNS05IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+DQogIDwhLS0gRmVldCAtLT4NCiAgPGVsbGlwc2UgY3g9IjEwMCIgY3k9IjIwOCIgcng9IjIyIiByeT0iMTYiIGZpbGw9IiM1YTRhOGYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4Ii8+DQogIDxlbGxpcHNlIGN4PSIxNTYiIGN5PSIyMDgiIHJ4PSIyMiIgcnk9IjE2IiBmaWxsPSIjNWE0YThmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KPC9zdmc+DQo=","pickup":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+DQogIDwhLS0gR2xvd2luZyBwYXBlciBsYW50ZXJuLiBGbGF0IGNhcnRvb24sIGRhcmsgb3V0bGluZS4gLS0+DQogIDwhLS0gU29mdCBnbG93IC0tPg0KICA8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxNDIiIHI9Ijg0IiBmaWxsPSIjZmZkNjZiIiBvcGFjaXR5PSIwLjI4Ii8+DQogIDxjaXJjbGUgY3g9IjEyOCIgY3k9IjE0MiIgcj0iNjAiIGZpbGw9IiNmZmM5NGQiIG9wYWNpdHk9IjAuNCIvPg0KICA8IS0tIEhhbmdpbmcgc3RyaW5nIC0tPg0KICA8bGluZSB4MT0iMTI4IiB5MT0iMTYiIHgyPSIxMjgiIHkyPSI0NiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8IS0tIFRvcCBjYXAgLS0+DQogIDxyZWN0IHg9IjkyIiB5PSI0NCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjE4IiByeD0iOCIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPCEtLSBSaWJzIC0tPg0KICA8cGF0aCBkPSJNMTEyIDYwYzAgNDIgMTYgNjggMTYgOTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q5OGEyYiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogIDxwYXRoIGQ9Ik0xNDQgNjBjMCA0Mi0xNiA2OC0xNiA5NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDk4YTJiIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgPHBhdGggZD0iTTEyOCA2MHY5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDk4YTJiIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgPCEtLSBMYW50ZXJuIGJvZHkgLS0+DQogIDxwYXRoIGQ9Ik04OCA2MmMwIDU0IDE4IDg0IDQwIDg0czQwLTMwIDQwLTg0YzAtNi04LTEyLTIwLTEyaC00MGMtMTIgMC0yMCA2LTIwIDEyeiIgZmlsbD0iI2ZmYzk0ZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjgiLz4NCiAgPHBhdGggZD0iTTg4IDY2aDgwIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogIDxwYXRoIGQ9Ik05MiAxNDZjMCA4IDggMTIgMTQgMTJoNDRjNiAwIDE0LTQgMTQtMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgPCEtLSBCb3R0b20gY2FwIC0tPg0KICA8cmVjdCB4PSI5NCIgeT0iMTUwIiB3aWR0aD0iNjgiIGhlaWdodD0iMTYiIHJ4PSI4IiBmaWxsPSIjZTg1ZDNkIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iOCIvPg0KICA8IS0tIFRhc3NlbCAtLT4NCiAgPGxpbmUgeDE9IjEyOCIgeTE9IjE2NiIgeDI9IjEyOCIgeTI9IjE5MiIgc3Ryb2tlPSIjZTg1ZDNkIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPg0KICA8cGF0aCBkPSJNMTIwIDE5MmM0IDEyIDEyIDEyIDE2IDB6IiBmaWxsPSIjZTg1ZDNkIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8IS0tIElubmVyIGdsb3cgLS0+DQogIDxlbGxpcHNlIGN4PSIxMjgiIGN5PSIxMTYiIHJ4PSIyMiIgcnk9IjMwIiBmaWxsPSIjZmZmM2M0IiBvcGFjaXR5PSIwLjkiLz4NCjwvc3ZnPg0K","background":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+DQogIDwhLS0gVG9wLWRvd24gZ3Jhc3MgbWVhZG93IHRpbGUuIE9wYXF1ZSwgc2VhbWxlc3M7IGRldGFpbHMga2VwdCBjbGVhciBvZiBlZGdlcy4gLS0+DQogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSIjN2ZiZjVhIi8+DQogIDwhLS0gU29mdCBtb3R0bGluZyAtLT4NCiAgPGNpcmNsZSBjeD0iODAiIGN5PSI5MCIgcj0iNzAiIGZpbGw9IiM3NGIxNTEiIG9wYWNpdHk9IjAuNyIvPg0KICA8Y2lyY2xlIGN4PSI0MzAiIGN5PSIxMjAiIHI9IjgwIiBmaWxsPSIjOGFjODY2IiBvcGFjaXR5PSIwLjYiLz4NCiAgPGNpcmNsZSBjeD0iMTIwIiBjeT0iNDIwIiByPSI5MCIgZmlsbD0iIzhhYzg2NiIgb3BhY2l0eT0iMC41Ii8+DQogIDxjaXJjbGUgY3g9IjQwMCIgY3k9IjQwMCIgcj0iNzAiIGZpbGw9IiM3NGIxNTEiIG9wYWNpdHk9IjAuNyIvPg0KICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjEyMCIgZmlsbD0iIzc2YjM1MiIgb3BhY2l0eT0iMC4zNSIvPg0KICA8IS0tIEJsYWRlcyBvZiBncmFzcyAtLT4NCiAgPGcgc3Ryb2tlPSIjNWU5YTQxIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iMC44NSI+DQogICAgPHBhdGggZD0iTTkwIDE2MGM4LTE0IDYtMjYgMC0zNCIvPg0KICAgIDxwYXRoIGQ9Ik0xNTAgMzQwYzEwLTE2IDgtMzAgMC00MCIvPg0KICAgIDxwYXRoIGQ9Ik0zNjAgMTkwYzgtMTQgNi0yNiAwLTM0Ii8+DQogICAgPHBhdGggZD0iTTMwMCA0MjBjMTAtMTYgOC0zMCAwLTQwIi8+DQogICAgPHBhdGggZD0iTTQyMCAzMDBjOC0xNCA2LTI2IDAtMzQiLz4NCiAgICA8cGF0aCBkPSJNMTkwIDI0MGM4LTE0IDYtMjYgMC0zNCIvPg0KICAgIDxwYXRoIGQ9Ik0zMzAgMzMwYzgtMTQgNi0yNiAwLTM0Ii8+DQogIDwvZz4NCiAgPCEtLSBQZWJibGVzIC0tPg0KICA8ZWxsaXBzZSBjeD0iMjIwIiBjeT0iMTQwIiByeD0iMjAiIHJ5PSIxNCIgZmlsbD0iI2I5YzRiMCIgc3Ryb2tlPSIjOGY5YTg4IiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgPGVsbGlwc2UgY3g9IjIzMiIgY3k9IjE0NiIgcng9IjEwIiByeT0iNyIgZmlsbD0iI2NmZDhjNyIgb3BhY2l0eT0iMC45Ii8+DQogIDxlbGxpcHNlIGN4PSIzNTAiIGN5PSIzNjAiIHJ4PSIxNiIgcnk9IjExIiBmaWxsPSIjYjljNGIwIiBzdHJva2U9IiM4ZjlhODgiIHN0cm9rZS13aWR0aD0iNiIvPg0KICA8ZWxsaXBzZSBjeD0iMzAwIiBjeT0iMTgwIiByeD0iMTIiIHJ5PSI4IiBmaWxsPSIjYzRjZGJjIiBzdHJva2U9IiM4ZjlhODgiIHN0cm9rZS13aWR0aD0iNSIvPg0KICA8IS0tIEZsb3dlciAxIC0tPg0KICA8Zz4NCiAgICA8bGluZSB4MT0iMTUwIiB5MT0iMzAwIiB4Mj0iMTUwIiB5Mj0iMzUwIiBzdHJva2U9IiMzYzdhMmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogICAgPGNpcmNsZSBjeD0iMTM0IiBjeT0iMjkyIiByPSIxMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgICA8Y2lyY2xlIGN4PSIxNjYiIGN5PSIyOTIiIHI9IjEyIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICAgIDxjaXJjbGUgY3g9IjE1MCIgY3k9IjI3NiIgcj0iMTIiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMzA4IiByPSIxMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgICA8Y2lyY2xlIGN4PSIxNTAiIGN5PSIyOTIiIHI9IjEwIiBmaWxsPSIjZjJjMTRlIiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNSIvPg0KICA8L2c+DQogIDwhLS0gRmxvd2VyIDIgLS0+DQogIDxnPg0KICAgIDxsaW5lIHgxPSIzOTAiIHkxPSIyNTAiIHgyPSIzOTAiIHkyPSIyOTQiIHN0cm9rZT0iIzNjN2EyZiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgICA8Y2lyY2xlIGN4PSIzNzYiIGN5PSIyNDQiIHI9IjEwIiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICAgIDxjaXJjbGUgY3g9IjQwNCIgY3k9IjI0NCIgcj0iMTAiIGZpbGw9IiNmN2Q5YTgiIHN0cm9rZT0iIzJiMWIxMiIgc3Ryb2tlLXdpZHRoPSI2Ii8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMjMwIiByPSIxMCIgZmlsbD0iI2Y3ZDlhOCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjYiLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTAiIGN5PSIyNTgiIHI9IjEwIiBmaWxsPSIjZjdkOWE4IiBzdHJva2U9IiMyYjFiMTIiIHN0cm9rZS13aWR0aD0iNiIvPg0KICAgIDxjaXJjbGUgY3g9IjM5MCIgY3k9IjI0NCIgcj0iOSIgZmlsbD0iI2U4NWQzZCIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjUiLz4NCiAgPC9nPg0KICA8IS0tIEZsb3dlciAzIChzbWFsbCBidWQpIC0tPg0KICA8Zz4NCiAgICA8bGluZSB4MT0iMjYwIiB5MT0iODYiIHgyPSIyNjAiIHkyPSIxMTIiIHN0cm9rZT0iIzNjN2EyZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4NCiAgICA8Y2lyY2xlIGN4PSIyNjAiIGN5PSI4MCIgcj0iOSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMmIxYjEyIiBzdHJva2Utd2lkdGg9IjUiLz4NCiAgICA8Y2lyY2xlIGN4PSIyNjAiIGN5PSI4MCIgcj0iNC41IiBmaWxsPSIjZjJjMTRlIi8+DQogIDwvZz4NCjwvc3ZnPg0K"}};</script>
 <script>/* ============================================================================
- * 《完美五分熟》— 单 Canvas 2D 微信小游戏（方案 D：现代极简触觉风）
+ * 《你会煎牛排吗》— 单 Canvas 2D 微信小游戏（方案 D：现代极简触觉风）
  * 严格 SI 国际单位制 20 层热质耦合引擎 + 部位解剖纹理 + 旋钮/牛排夹/逆纹切刀/六维雷达图
  * ============================================================================ */
 (function () {
@@ -20,7 +20,7 @@
   var SteakSIPhysics = (function () {
     var module = { exports: {} };
 /* ============================================================================
- * 《完美五分熟》严格 SI 国际单位制 20 层热质耦合传热引擎
+ * 《你会煎牛排吗》严格 SI 国际单位制 20 层热质耦合传热引擎
  * 唯一数据源：data/steak_culinary_knowledge_base.json (v3 / schema 1.2.0)
  * 单位约定：长度 m、质量 kg、时间 s、能量 J、功率 W、温度 ℃/K
  * 支持：连续 0–2100W 燃气旋钮功率、独立三香料多选萃取/焦苦、六维评分与 S~D- 诊断评级
@@ -1052,7 +1052,7 @@
 
   var KB = EMBEDDED_KB;
   var SI = SteakSIPhysics;
-  var TITLE = '完美五分熟';
+  var TITLE = '你会煎牛排吗';
   var TAU = Math.PI * 2;
   var FIXED_SIM_DT = SI.FIXED_DT; // 0.1 s (10 Hz)
   var SEAR_FAST_SCALE = 4;
@@ -1171,10 +1171,56 @@
    * ========================================================================= */
   var isWechat = typeof wx !== 'undefined' && typeof wx.getSystemInfoSync === 'function';
   if (isWechat && typeof wx.setInnerAudioOption === 'function') {
-    try { wx.setInnerAudioOption({ obeyMuteSwitch: false }); } catch (_e) { /* ignore */ }
+    try { wx.setInnerAudioOption({ obeyMuteSwitch: false, mixWithOther: true }); } catch (_e) { /* ignore */ }
+  }
+
+  var AUDIO_PREFS_KEY = 'steak_audio_prefs_v1';
+  var BGM_TRACKS = [
+    { id: 'bistro_jazz', name: '餐酒馆慢爵士' },
+    { id: 'acoustic_guitar', name: '午后原声吉他' }
+  ];
+  function loadAudioPrefs() {
+    var def = { bgm: true, sfx: true, haptic: true, track: 0 };
+    try {
+      var raw = null;
+      if (isWechat && typeof wx.getStorageSync === 'function') {
+        raw = wx.getStorageSync(AUDIO_PREFS_KEY);
+      } else if (typeof window !== 'undefined' && window.localStorage) {
+        raw = window.localStorage.getItem(AUDIO_PREFS_KEY);
+      }
+      if (raw) {
+        var obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (obj && typeof obj === 'object') {
+          def.bgm = obj.bgm !== false;
+          def.sfx = obj.sfx !== false;
+          def.haptic = obj.haptic !== false;
+          def.track = obj.track === 1 ? 1 : 0;
+        }
+      }
+    } catch (_e) { /* ignore */ }
+    return def;
+  }
+  var audioPrefs = loadAudioPrefs();
+  var bgmEnabled = audioPrefs.bgm;
+  var sfxEnabled = audioPrefs.sfx;
+  var hapticEnabled = audioPrefs.haptic;
+  var bgmTrackIdx = audioPrefs.track;
+  function saveAudioPrefs() {
+    try {
+      var data = JSON.stringify({ bgm: bgmEnabled, sfx: sfxEnabled, haptic: hapticEnabled, track: bgmTrackIdx });
+      if (isWechat && typeof wx.setStorageSync === 'function') {
+        wx.setStorageSync(AUDIO_PREFS_KEY, data);
+      } else if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(AUDIO_PREFS_KEY, data);
+      }
+    } catch (_e) { /* ignore */ }
+  }
+  function isAllMuted() {
+    return !bgmEnabled && !sfxEnabled;
   }
 
   function triggerHaptic() {
+    if (!hapticEnabled) return;
     if (isWechat && typeof wx.vibrateShort === 'function') {
       try { wx.vibrateShort({ type: 'light' }); } catch (_e) { /* ignore */ }
     } else if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -1260,10 +1306,10 @@
   resize();
 
   /* =========================================================================
-   * 4. WebAudio 程序化 PCM 音效（按真实墙钟驱动，快进音调不变形）
+   * 4. WebAudio 程序化 PCM 音效与背景音乐（独立声轨总线 + 自动避让滋滋声）
    * ========================================================================= */
   var audioCtx = null;
-  var muted = false;
+  var pageHidden = false;
   var noiseBuf = null;
   var sizzleNode = null;
   var sizzleGain = null;
@@ -1271,13 +1317,273 @@
   var boilNode = null;
   var boilGain = null;
 
+  // 背景音乐独立总线（低通预滤波 < 2100 Hz，避让 2400–4200 Hz 煎烤滋滋声频段）
+  var bgmBuffers = [null, null];
+  var bgmNode = null;
+  var bgmFilter = null;
+  var bgmGain = null;
+  var bgmBuilding = false;
+  var bgmPlayingTrack = -1;
+
+  function midiToHz(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+  }
+
+  function buildBgmBuffer(ctxRef, trackIdx) {
+    var sr = 22050;
+    var bpm = trackIdx === 0 ? 92 : 88;
+    var beatSec = 60 / bpm;
+    var totalBeats = 32;
+    var totalSamples = Math.round(totalBeats * beatSec * sr);
+    var ab = ctxRef.createBuffer(1, totalSamples, sr);
+    var buf = ab.getChannelData(0);
+
+    function addTone(startBeat, durBeats, midi, amp, voice) {
+      var freq = midiToHz(midi);
+      var startIdx = Math.floor(startBeat * beatSec * sr);
+      var durS = durBeats * beatSec;
+      var n = Math.min(totalSamples, Math.floor((durS + 0.65) * sr));
+      var w = TAU * freq / sr;
+      for (var k = 0; k < n; k++) {
+        var t = k / sr;
+        var env;
+        if (voice === 'bass') {
+          var atkB = t < 0.012 ? t / 0.012 : 1;
+          env = atkB * Math.exp(-t * 3.8);
+        } else if (voice === 'rhodes') {
+          var atkR = t < 0.014 ? t / 0.014 : 1;
+          env = atkR * Math.exp(-t * (t < durS ? 1.45 : 6.0));
+        } else if (voice === 'guitar') {
+          var atkG = t < 0.008 ? t / 0.008 : 1;
+          env = atkG * Math.exp(-t * 2.5);
+        } else {
+          var atkM = t < 0.018 ? t / 0.018 : 1;
+          env = atkM * Math.exp(-t * (t < durS ? 1.9 : 5.5));
+        }
+        if (t > 0.03 && env < 0.0005) break;
+        var s = 0;
+        if (voice === 'bass') {
+          s = Math.sin(w * k) * 0.85 + Math.sin(w * 2 * k) * 0.22 * Math.exp(-t * 8);
+        } else if (voice === 'rhodes') {
+          var tine = Math.exp(-t * 14);
+          s = Math.sin(w * k) * 0.78 + Math.sin(w * 2 * k) * (0.18 + 0.12 * tine) + Math.sin(w * 3 * k) * 0.06 * tine;
+        } else if (voice === 'guitar') {
+          var bright = Math.exp(-t * 7);
+          s = Math.sin(w * k) * 0.72 + Math.sin(w * 2 * k) * 0.26 * bright + Math.sin(w * 3 * k) * 0.10 * bright;
+        } else {
+          var vib = 1 + 0.0022 * Math.sin(TAU * 4.6 * t);
+          s = Math.sin(w * k * vib) * 0.84 + Math.sin(w * 2 * k) * 0.14 * Math.exp(-t * 4);
+        }
+        var idx = (startIdx + k) % totalSamples;
+        buf[idx] += s * env * amp;
+      }
+    }
+
+    function addBrush(startBeat, amp, accent) {
+      var startIdx = Math.floor(startBeat * beatSec * sr);
+      var n = Math.floor((accent ? 0.055 : 0.038) * sr);
+      var seed = Math.floor(startBeat * 997 + 13) | 0;
+      var lp = 0;
+      for (var k = 0; k < n; k++) {
+        seed = (seed * 1664525 + 1013904223) | 0;
+        var white = ((seed >>> 16) / 32768) - 1;
+        lp = lp * 0.82 + white * 0.18;
+        var t = k / sr;
+        var env = Math.sin(Math.min(1, t / 0.008) * Math.PI * 0.5) * Math.exp(-t * (accent ? 55 : 75));
+        var idx = (startIdx + k) % totalSamples;
+        buf[idx] += lp * env * amp;
+      }
+    }
+
+    var b, b0, bar, c, i;
+    if (trackIdx === 0) {
+      // 曲目一：餐酒馆慢爵士（F 大调 92 BPM，温暖电钢 + 原声贝斯 + 柔和旋律）
+      var jazzBars = [
+        { bass: [41, 48], chord: [57, 60, 64, 67] },
+        { bass: [38, 45], chord: [57, 60, 64, 69] },
+        { bass: [43, 50], chord: [58, 62, 65, 69] },
+        { bass: [48, 43], chord: [58, 62, 64, 69] },
+        { bass: [45, 52], chord: [57, 60, 64, 67] },
+        { bass: [38, 45], chord: [57, 60, 64, 66] },
+        { bass: [43, 50], chord: [58, 62, 65, 69] },
+        { bass: [48, 43], chord: [58, 62, 64, 67] }
+      ];
+      for (b = 0; b < 8; b++) {
+        b0 = b * 4;
+        bar = jazzBars[b];
+        addTone(b0 + 0.0, 1.3, bar.bass[0], 0.34, 'bass');
+        addTone(b0 + 1.5, 0.45, bar.bass[1], 0.22, 'bass');
+        addTone(b0 + 2.0, 1.3, bar.bass[1], 0.30, 'bass');
+        addTone(b0 + 3.5, 0.45, bar.bass[0] + 2, 0.18, 'bass');
+        for (c = 0; c < bar.chord.length; c++) {
+          addTone(b0 + 0.0 + c * 0.025, 1.6, bar.chord[c], 0.12, 'rhodes');
+          addTone(b0 + 2.5 + c * 0.025, 1.2, bar.chord[c], 0.095, 'rhodes');
+        }
+        addBrush(b0 + 1.0, 0.055, false);
+        addBrush(b0 + 2.0, 0.075, true);
+        addBrush(b0 + 3.0, 0.055, false);
+      }
+      var jazzMel = [
+        [0.5, 1.0, 72], [1.5, 1.0, 74], [2.5, 1.5, 76],
+        [4.5, 1.0, 74], [5.5, 0.75, 72], [6.5, 1.5, 69],
+        [8.5, 1.0, 70], [9.5, 1.0, 72], [10.5, 1.5, 74],
+        [12.5, 1.5, 72], [14.5, 1.5, 69],
+        [16.5, 1.0, 76], [17.5, 1.0, 79], [18.5, 1.5, 76],
+        [20.5, 1.0, 74], [21.5, 1.0, 72], [22.5, 1.5, 74],
+        [24.5, 1.0, 72], [25.5, 1.0, 70], [26.5, 1.5, 69],
+        [28.5, 1.25, 67], [30.0, 1.75, 69]
+      ];
+      for (i = 0; i < jazzMel.length; i++) {
+        addTone(jazzMel[i][0], jazzMel[i][1], jazzMel[i][2], 0.145, 'melody');
+      }
+    } else {
+      // 曲目二：午后原声吉他（C 大调 88 BPM，舒缓指弹分解和弦）
+      var gtrBars = [
+        { bass: 48, arp: [55, 60, 64, 67, 64, 60] },
+        { bass: 45, arp: [52, 57, 60, 64, 60, 57] },
+        { bass: 41, arp: [53, 57, 60, 64, 60, 57] },
+        { bass: 43, arp: [55, 59, 62, 64, 62, 59] },
+        { bass: 40, arp: [52, 55, 59, 64, 59, 55] },
+        { bass: 45, arp: [52, 57, 60, 64, 60, 57] },
+        { bass: 50, arp: [53, 57, 60, 64, 60, 57] },
+        { bass: 43, arp: [55, 59, 62, 65, 62, 59] }
+      ];
+      var arpOffs = [0.5, 1.0, 1.5, 2.5, 3.0, 3.5];
+      for (b = 0; b < 8; b++) {
+        b0 = b * 4;
+        bar = gtrBars[b];
+        addTone(b0 + 0.0, 1.8, bar.bass, 0.30, 'guitar');
+        addTone(b0 + 2.0, 1.8, bar.bass + 7, 0.22, 'guitar');
+        for (c = 0; c < arpOffs.length; c++) {
+          addTone(b0 + arpOffs[c], 1.1, bar.arp[c], 0.16, 'guitar');
+        }
+      }
+      var gtrMel = [
+        [1.0, 1.5, 76], [3.0, 1.0, 74],
+        [4.5, 1.5, 72], [6.5, 1.5, 71],
+        [9.0, 1.5, 69], [11.0, 1.0, 72],
+        [12.5, 2.5, 74],
+        [17.0, 1.5, 76], [19.0, 1.0, 79],
+        [20.5, 1.5, 76], [22.5, 1.5, 72],
+        [25.0, 1.5, 74], [27.0, 1.0, 72],
+        [28.5, 2.5, 71]
+      ];
+      for (i = 0; i < gtrMel.length; i++) {
+        addTone(gtrMel[i][0], gtrMel[i][1], gtrMel[i][2], 0.125, 'melody');
+      }
+    }
+
+    var lpAlpha = 0.42;
+    var y = buf[totalSamples - 1];
+    for (var pass = 0; pass < 2; pass++) {
+      for (i = 0; i < totalSamples; i++) {
+        y += lpAlpha * (buf[i] - y);
+        buf[i] = y;
+      }
+    }
+    var peak = 0;
+    for (i = 0; i < totalSamples; i++) {
+      var av = Math.abs(buf[i]);
+      if (av > peak) peak = av;
+    }
+    var scale = peak > 1e-5 ? (0.65 / peak) : 1;
+    for (i = 0; i < totalSamples; i++) {
+      var sv = buf[i] * scale * 1.15;
+      var ex = Math.exp(2 * sv);
+      var th = (ex - 1) / (ex + 1);
+      buf[i] = th * 0.68;
+    }
+    return ab;
+  }
+
+  function stopBgmNode() {
+    if (bgmNode) {
+      try { bgmNode.stop(); } catch (_e) { /* ignore */ }
+      try { bgmNode.disconnect(); } catch (_e2) { /* ignore */ }
+      bgmNode = null;
+    }
+    bgmPlayingTrack = -1;
+  }
+
+  function startBgmTrackNow(trackIdx) {
+    if (!audioCtx || !bgmEnabled || pageHidden) return;
+    try {
+      if (!bgmFilter) {
+        bgmFilter = audioCtx.createBiquadFilter();
+        bgmFilter.type = 'lowpass';
+        bgmFilter.frequency.value = 2100;
+        bgmFilter.Q.value = 0.65;
+        bgmGain = audioCtx.createGain();
+        bgmGain.gain.value = 0;
+        bgmFilter.connect(bgmGain);
+        bgmGain.connect(audioCtx.destination);
+      }
+      var buf = bgmBuffers[trackIdx];
+      if (!buf) {
+        buf = buildBgmBuffer(audioCtx, trackIdx);
+        bgmBuffers[trackIdx] = buf;
+      }
+      stopBgmNode();
+      bgmNode = audioCtx.createBufferSource();
+      bgmNode.buffer = buf;
+      bgmNode.loop = true;
+      bgmNode.connect(bgmFilter);
+      bgmNode.start();
+      bgmPlayingTrack = trackIdx;
+    } catch (_e) { /* ignore */ }
+  }
+
+  function scheduleBgmStart() {
+    if (!audioCtx || !bgmEnabled || pageHidden) return;
+    if (bgmNode && bgmPlayingTrack === bgmTrackIdx) return;
+    if (bgmBuffers[bgmTrackIdx]) {
+      startBgmTrackNow(bgmTrackIdx);
+      return;
+    }
+    if (bgmBuilding) return;
+    bgmBuilding = true;
+    setTimeout(function () {
+      bgmBuilding = false;
+      if (audioCtx && bgmEnabled && !pageHidden) {
+        startBgmTrackNow(bgmTrackIdx);
+      }
+    }, 0);
+  }
+
+  function switchBgmTrack(idx) {
+    var nextIdx = idx === 1 ? 1 : 0;
+    bgmTrackIdx = nextIdx;
+    saveAudioPrefs();
+    stopBgmNode();
+    if (bgmEnabled) {
+      ensureAudio();
+      scheduleBgmStart();
+    }
+  }
+
+  function updateBgmAudio() {
+    if (!audioCtx) return;
+    var now = audioCtx.currentTime;
+    if (!bgmEnabled || pageHidden) {
+      if (bgmGain) bgmGain.gain.setTargetAtTime(0, now, 0.12);
+      return;
+    }
+    scheduleBgmStart();
+    if (!bgmGain) return;
+    var activeSear = !settingsOpen && phase === 'playing' && subPhase === 'sear' && sim && sim.state.T[0] >= 96;
+    var targetVol = activeSear ? 0.105 : 0.22;
+    bgmGain.gain.setTargetAtTime(targetVol, now, 0.35);
+  }
+
   function ensureAudio() {
-    if (muted) return;
+    if (pageHidden || (!bgmEnabled && !sfxEnabled)) return;
+    var firstInit = false;
     if (!audioCtx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       try {
         audioCtx = new AC();
+        firstInit = true;
         var sr = audioCtx.sampleRate;
         noiseBuf = audioCtx.createBuffer(1, sr * 2, sr);
         var data = noiseBuf.getChannelData(0);
@@ -1287,6 +1593,17 @@
     if (audioCtx && audioCtx.state === 'suspended') {
       try { audioCtx.resume(); } catch (_e) { /* ignore */ }
     }
+    if (firstInit && audioCtx) {
+      try {
+        // 首触静音 PCM 脉冲解锁真机音频通道
+        var unlockBuf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+        var unlockSrc = audioCtx.createBufferSource();
+        unlockSrc.buffer = unlockBuf;
+        unlockSrc.connect(audioCtx.destination);
+        unlockSrc.start(0);
+      } catch (_e2) { /* ignore */ }
+    }
+    if (bgmEnabled) scheduleBgmStart();
   }
 
   function startCookLoops() {
@@ -1329,7 +1646,7 @@
   }
 
   function updateCookAudio() {
-    if (muted || !audioCtx || phase !== 'playing' || subPhase !== 'sear' || !sim) {
+    if (!sfxEnabled || pageHidden || settingsOpen || !audioCtx || phase !== 'playing' || subPhase !== 'sear' || !sim) {
       silenceCookLoops();
       return;
     }
@@ -1353,7 +1670,7 @@
   }
 
   function playSfx(kind) {
-    if (muted) return;
+    if (!sfxEnabled || pageHidden) return;
     ensureAudio();
     if (!audioCtx) return;
     var now = audioCtx.currentTime;
@@ -1408,12 +1725,34 @@
     } catch (_e) { /* ignore */ }
   }
 
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', function () {
+      pageHidden = !!document.hidden;
+      if (pageHidden) {
+        silenceCookLoops();
+        if (audioCtx) {
+          if (bgmGain) bgmGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+          if (typeof audioCtx.suspend === 'function') {
+            try { audioCtx.suspend(); } catch (_e) { /* ignore */ }
+          }
+        }
+      } else if (audioCtx && !isAllMuted()) {
+        if (typeof audioCtx.resume === 'function') {
+          try { audioCtx.resume(); } catch (_e2) { /* ignore */ }
+        }
+      }
+    });
+  }
+
   /* =========================================================================
    * 5. 游戏全局状态、燃气旋钮角度与动效状态机
    * ========================================================================= */
   var phase = 'title';    // 'title' | 'playing' | 'won' | 'lost'
   var titleView = 'menu'; // 'menu' | 'setup' | 'guide'
   var subPhase = 'prep';  // 'prep' | 'sear' | 'rest' | 'slice'
+  var settingsOpen = false;
+  var chefReviewOpen = false;
+  var chefReviewUnlocked = false;
   var guideTab = 0;       // 0: 部位 | 1: 等级厚度 | 2: 锅具底油 | 3: 满分节奏
   var guideScrollY = 0;
   var guideMaxScroll = 0;
@@ -1744,6 +2083,9 @@
     playSfx('tap');
     phase = 'playing';
     subPhase = 'prep';
+    settingsOpen = false;
+    chefReviewOpen = false;
+    chefReviewUnlocked = false;
     tutorial.justFinished = false;
     prepWipedCount = 0;
     wipeAnim = 0;
@@ -1773,6 +2115,8 @@
     ensureAudio();
     playSfx('drop');
     subPhase = 'sear';
+    settingsOpen = false;
+    chefReviewOpen = false;
     manualFastMode = false;
     holdFastActive = false;
     tutorial.usedSearFast = false;
@@ -1932,6 +2276,9 @@
     silenceCookLoops();
     phase = 'title';
     subPhase = 'prep';
+    settingsOpen = false;
+    chefReviewOpen = false;
+    chefReviewUnlocked = false;
     tutorial.justFinished = false;
     sliced = false;
     sliceProgress = 0;
@@ -2226,9 +2573,10 @@
 
   function drawMuteIcon(cx, cy) {
     var iconSize = 48;
+    var allOff = isAllMuted();
     ctx.save();
     ctx.translate(cx, cy);
-    var sCol = muted ? PAL.inkMuted : PAL.ink;
+    var sCol = allOff ? PAL.inkMuted : PAL.ink;
     ctx.fillStyle = sCol;
     ctx.strokeStyle = sCol;
     ctx.lineWidth = 2.8;
@@ -2243,7 +2591,7 @@
     ctx.lineTo(-12, 5);
     ctx.closePath();
     ctx.fill();
-    if (!muted) {
+    if (!allOff) {
       ctx.beginPath();
       ctx.arc(4, 0, 7, -0.75, 0.75);
       ctx.stroke();
@@ -2260,9 +2608,8 @@
     }
     ctx.restore();
     regHit('icon_mute', cx - iconSize * 0.5, cy - iconSize * 0.5, iconSize, iconSize, function () {
-      muted = !muted;
-      if (muted) silenceCookLoops();
-      else playSfx('tap');
+      settingsOpen = true;
+      playSfx('tap');
     });
   }
 
@@ -4772,22 +5119,320 @@
     var radarR = clamp((btnY - roastY - 118) * 0.48, 96, 126);
     drawHexRadarChart(360, radarCy, radarR, r.dims);
 
-    // 底部双键
-    drawKeycap('btn_retry', 34, btnY, 372, 84, '再煎一块', {
+    // 底部三键（再煎一块 / 主厨复盘[无插屏激励] / 换肉）
+    drawKeycap('btn_retry', 34, btnY, 274, 84, '再煎一块', {
       fill: PAL.accent,
       lip: PAL.accentLip,
-      fontSize: 30,
+      fontSize: 29,
       radius: 22,
       onTap: startPrep
     });
 
-    drawKeycap('btn_change', 426, btnY, 260, 84, '换肉', {
+    drawKeycap('btn_chef_review', 324, btnY, 200, 84, '主厨复盘', {
+      fill: PAL.sage,
+      lip: PAL.sageLip,
+      textCol: '#FCFBF7',
+      fontSize: 27,
+      radius: 22,
+      onTap: requestChefReview
+    });
+
+    drawKeycap('btn_change', 540, btnY, 146, 84, '换肉', {
       fill: PAL.zone,
       lip: PAL.zoneLip,
       textCol: PAL.ink,
-      fontSize: 30,
+      fontSize: 27,
       radius: 22,
       onTap: goSetup
+    });
+  }
+
+  function buildChefReviewLines(report, st) {
+    if (!report || !st) return [];
+    if (report.total >= 95) {
+      return [
+        '• 六维全面均衡，焦壳、灰边与中心温均已达主厨水准。',
+        '• 下一步可挑战「西冷无油立煎」或「40毫米菲力」拿满全部位最高评级。'
+      ];
+    }
+    var dims = (report.dims || []).slice().sort(function (a, b) { return a.score - b.score; });
+    var lines = [];
+    for (var i = 0; i < dims.length && lines.length < 2; i++) {
+      var k = dims[i].label;
+      if (k === '熟度') {
+        var diff = report.coreMax - report.targetCore;
+        if (diff < -1.5) {
+          lines.push('• 熟度偏生（' + report.coreMax.toFixed(1) + '℃）：可再推高 2–3℃起锅，并等醒肉余温爬升到峰再切。');
+        } else {
+          lines.push('• 熟度偏老（' + report.coreMax.toFixed(1) + '℃）：建议提前 5–6℃离锅，为静止醒肉留出余温空间。');
+        }
+      } else if (k === '焦壳') {
+        if (st.oilSmokePenalty > 8) {
+          lines.push('• 底油冒烟拖累焦壳：菜籽油约 204℃、橄榄油约 190℃即起烟，改用中火稳住锅温更脆。');
+        } else {
+          lines.push('• 双面焦壳偏浅：下锅前用厨房纸吸干水珠（或开风干肉），高温封壳阶段多停留片刻。');
+        }
+      } else if (k === '灰边') {
+        lines.push('• 灰边偏厚（' + report.grayMm.toFixed(1) + '毫米）：每 30–45 秒勤翻面，后段转小火或离火降温推进中心。');
+      } else if (k === '融脂') {
+        if (st.hasFatCapEdge && st.fatCapRendered < 35) {
+          lines.push('• 西冷厚油边未立煎：开局可先点「立边」竖煎 45–60 秒炼出牛油润锅再放平。');
+        } else {
+          lines.push('• 肌内融脂不足：多翻面并淋油把热量均匀送到中层脂肪，或试试先练 M6/M9 高油花。');
+        }
+      } else if (k === '香气') {
+        lines.push('• 焦香萃取不足：等锅温降到 145℃以下再放拍蒜香草与黄油，连续勺淋 20–30 秒。');
+      } else if (k === '汁水') {
+        lines.push('• 汁水流失较多：尽量等「余温达峰」后再下刀切开，避免热肉直接切开流出肉汁。');
+      }
+    }
+    return lines;
+  }
+
+  function requestChefReview() {
+    ensureAudio();
+    playSfx('tap');
+    if (chefReviewUnlocked) {
+      chefReviewOpen = true;
+      return;
+    }
+    var onUnlock = function () {
+      chefReviewUnlocked = true;
+      chefReviewOpen = true;
+      playSfx('chime');
+    };
+    if (typeof window !== 'undefined' && window.GAME && typeof window.GAME.watchRewardedAd === 'function') {
+      try {
+        window.GAME.watchRewardedAd('powerup', onUnlock);
+        return;
+      } catch (_e) { /* fallback below */ }
+    }
+    onUnlock();
+    spawnPopup('首发限免已解锁', 360, safeTopY + 120, PAL.sage);
+  }
+
+  function drawChefReviewModal() {
+    if (!resultReport || !sim) return;
+    hitRegions.length = 0;
+    ctx.fillStyle = 'rgba(43,42,41,0.44)';
+    ctx.fillRect(0, 0, world.w, world.h);
+    regHit('btn_review_scrim', 0, 0, world.w, world.h, function () {
+      chefReviewOpen = false;
+      playSfx('tap');
+    });
+
+    var lines = buildChefReviewLines(resultReport, sim.state);
+    ctx.font = '600 22px ' + FONT_FAMILY;
+    var wrapped = [];
+    for (var i = 0; i < lines.length; i++) {
+      var part = wrapTextLines(ctx, lines[i], 540);
+      for (var j = 0; j < part.length; j++) wrapped.push(part[j]);
+      if (i === 0 && lines.length > 1) wrapped.push('');
+    }
+    var cardW = 608;
+    var cardH = 228 + wrapped.length * 32;
+    var cx = 56;
+    var cy = Math.round((world.h - cardH) * 0.5);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(43,42,41,0.22)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 10;
+    roundRectPath(ctx, cx, cy, cardW, cardH, 28);
+    ctx.fillStyle = PAL.paper;
+    ctx.fill();
+    ctx.restore();
+
+    regHit('card_review_body', cx, cy, cardW, cardH, function () {});
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 32px ' + FONT_FAMILY;
+    ctx.fillText('主厨热力学复盘', cx + 32, cy + 44);
+
+    roundRectPath(ctx, cx + cardW - 144, cy + 26, 112, 34, 17);
+    ctx.fillStyle = PAL.sage;
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FCFBF7';
+    ctx.font = 'bold 17px ' + FONT_FAMILY;
+    ctx.fillText('首发限免', cx + cardW - 88, cy + 44);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = PAL.inkSoft;
+    ctx.font = '600 22px ' + FONT_FAMILY;
+    for (var wi = 0; wi < wrapped.length; wi++) {
+      if (wrapped[wi]) ctx.fillText(wrapped[wi], cx + 32, cy + 102 + wi * 32);
+    }
+
+    drawKeycap('btn_review_ok', cx + 32, cy + cardH - 96, cardW - 64, 72, '知道了', {
+      fill: PAL.accent,
+      lip: PAL.accentLip,
+      fontSize: 28,
+      radius: 20,
+      onTap: function () {
+        chefReviewOpen = false;
+        playSfx('tap');
+      }
+    });
+  }
+
+  function drawSettingsModal() {
+    hitRegions.length = 0;
+    ctx.fillStyle = 'rgba(43,42,41,0.44)';
+    ctx.fillRect(0, 0, world.w, world.h);
+    regHit('btn_settings_scrim', 0, 0, world.w, world.h, function () {
+      settingsOpen = false;
+      playSfx('tap');
+    });
+
+    var inGame = phase === 'playing';
+    var cardW = 608;
+    var cardH = inGame ? 632 : 532;
+    var cx = 56;
+    var cy = Math.round((world.h - cardH) * 0.5);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(43,42,41,0.22)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 10;
+    roundRectPath(ctx, cx, cy, cardW, cardH, 28);
+    ctx.fillStyle = PAL.paper;
+    ctx.fill();
+    ctx.restore();
+
+    regHit('card_settings_body', cx, cy, cardW, cardH, function () {});
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 34px ' + FONT_FAMILY;
+    ctx.fillText('设置', 360, cy + 48);
+
+    var toggles = [
+      {
+        id: 'set_bgm',
+        label: '背景音乐',
+        val: bgmEnabled,
+        onTap: function () {
+          bgmEnabled = !bgmEnabled;
+          saveAudioPrefs();
+          if (bgmEnabled) { ensureAudio(); scheduleBgmStart(); }
+          updateBgmAudio();
+          playSfx('switch');
+        }
+      },
+      {
+        id: 'set_sfx',
+        label: '操作音效',
+        val: sfxEnabled,
+        onTap: function () {
+          sfxEnabled = !sfxEnabled;
+          saveAudioPrefs();
+          if (!sfxEnabled) silenceCookLoops();
+          else playSfx('switch');
+        }
+      },
+      {
+        id: 'set_haptic',
+        label: '触感震动',
+        val: hapticEnabled,
+        onTap: function () {
+          hapticEnabled = !hapticEnabled;
+          saveAudioPrefs();
+          playSfx('switch');
+          if (hapticEnabled) triggerHaptic();
+        }
+      }
+    ];
+
+    var rowY = cy + 104;
+    for (var ti = 0; ti < toggles.length; ti++) {
+      var item = toggles[ti];
+      var ry = rowY + ti * 76;
+      roundRectPath(ctx, cx + 28, ry, cardW - 56, 60, 18);
+      ctx.fillStyle = PAL.zone;
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = PAL.ink;
+      ctx.font = 'bold 24px ' + FONT_FAMILY;
+      ctx.fillText(item.label, cx + 52, ry + 31);
+
+      var pw = 112;
+      var ph = 42;
+      var px = cx + cardW - 28 - pw - 10;
+      var py = ry + 9;
+      roundRectPath(ctx, px, py, pw, ph, 21);
+      ctx.fillStyle = item.val ? PAL.sage : PAL.zoneDeep;
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = item.val ? '#FCFBF7' : PAL.inkMuted;
+      ctx.font = 'bold 20px ' + FONT_FAMILY;
+      ctx.fillText(item.val ? '开启' : '关闭', px + pw * 0.5, py + ph * 0.5 + 1);
+
+      regHit(item.id, cx + 28, ry, cardW - 56, 60, item.onTap);
+    }
+
+    var trY = rowY + 3 * 76 + 10;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = 'bold 19px ' + FONT_FAMILY;
+    ctx.fillText('配乐曲目', cx + 32, trY + 12);
+
+    var segY = trY + 34;
+    var segW = (cardW - 56 - 14) * 0.5;
+    for (var bi = 0; bi < BGM_TRACKS.length; bi++) {
+      var bx = cx + 28 + bi * (segW + 14);
+      var activeB = bgmTrackIdx === bi;
+      drawKeycap('set_track_' + bi, bx, segY, segW, 54, BGM_TRACKS[bi].name, {
+        fill: activeB ? PAL.accent : PAL.zone,
+        lip: activeB ? PAL.accentLip : PAL.zoneLip,
+        textCol: activeB ? '#FCFBF7' : PAL.ink,
+        fontSize: 21,
+        radius: 16,
+        onTap: (function (trackIdx) {
+          return function () {
+            switchBgmTrack(trackIdx);
+            playSfx('switch');
+          };
+        })(bi)
+      });
+    }
+
+    if (inGame) {
+      var uY = segY + 76;
+      drawKeycap('set_restart', cx + 28, uY, segW, 64, '重开本局', {
+        fill: PAL.zone,
+        lip: PAL.zoneLip,
+        textCol: PAL.ink,
+        fontSize: 24,
+        radius: 18,
+        onTap: startPrep
+      });
+      drawKeycap('set_home', cx + 28 + segW + 14, uY, segW, 64, '返回主页', {
+        fill: PAL.zone,
+        lip: PAL.zoneLip,
+        textCol: PAL.ink,
+        fontSize: 24,
+        radius: 18,
+        onTap: goHome
+      });
+    }
+
+    drawKeycap('btn_settings_done', cx + 28, cy + cardH - 94, cardW - 56, 70, '完成', {
+      fill: PAL.ink,
+      lip: '#151413',
+      textCol: '#FCFBF7',
+      fontSize: 28,
+      radius: 20,
+      onTap: function () {
+        settingsOpen = false;
+        playSfx('tap');
+      }
     });
   }
 
@@ -5578,7 +6223,7 @@
       fpsFrames = 0;
     }
 
-    if (phase === 'playing' && sim && (subPhase === 'sear' || subPhase === 'rest')) {
+    if (!settingsOpen && phase === 'playing' && sim && (subPhase === 'sear' || subPhase === 'rest')) {
       var scale = getActiveTimeScale();
       physAccum += dt * scale;
       var subSteps = 0;
@@ -5604,6 +6249,7 @@
       silenceCookLoops();
     }
 
+    updateBgmAudio();
     updateVisuals(dt);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -5631,6 +6277,8 @@
     }
 
     drawTutorialOverlay();
+    if (settingsOpen) drawSettingsModal();
+    else if (chefReviewOpen) drawChefReviewModal();
     drawOverlays();
     ctx.restore();
     requestAnimationFrame(frame);
@@ -5674,6 +6322,8 @@
   var autoTicks = 0;
   function autoplayStep() {
     autoTicks++;
+    settingsOpen = false;
+    chefReviewOpen = false;
     if (tutorial.active || tutorial.justFinished) {
       tutorial.active = false;
       tutorial.justFinished = false;
@@ -5782,6 +6432,17 @@
 
   window.__autoplay = function () {
     autoplayStep();
+  };
+
+  window.__wxSharePayload = function () {
+    if ((phase === 'won' || phase === 'lost') && resultReport) {
+      return {
+        title: '我在《' + TITLE + '》煎出了 ' + resultReport.total + ' 分（' + resultReport.doneness.name_zh + '），你能拿高分吗？'
+      };
+    }
+    return {
+      title: '快来玩《' + TITLE + '》，精准控火煎出完美牛排！'
+    };
   };
 
   window.__renderSlots = renderSlots;

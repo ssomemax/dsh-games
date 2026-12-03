@@ -3,16 +3,16 @@
   "version": 1,
   "name": "ssomemax 的小游戏",
   "author": "ssomemax",
-  "updatedAt": "2026-12-03T13:18:14.558Z",
+  "updatedAt": "2026-12-03T14:52:30.264Z",
   "games": [
     {
       "slug": "steak-cook",
-      "title": "完美五分熟",
+      "title": "你会煎牛排吗",
       "url": "steak-cook/",
       "cover": "steak-cook/cover.jpg",
       "dimension": "2d",
       "orientation": "portrait",
-      "publishedAt": "2026-12-03T13:18:14.558Z"
+      "publishedAt": "2026-12-03T14:52:30.264Z"
     }
   ],
   "wall": null
