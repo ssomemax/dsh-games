@@ -1175,7 +1175,7 @@
    * ========================================================================= */
   var isWechat = typeof wx !== 'undefined' && typeof wx.getSystemInfoSync === 'function';
   if (isWechat && typeof wx.setInnerAudioOption === 'function') {
-    try { wx.setInnerAudioOption({ obeyMuteSwitch: true, mixWithOther: false }); } catch (_e) { /* ignore */ }
+    try { wx.setInnerAudioOption({ obeyMuteSwitch: false, mixWithOther: false }); } catch (_e) { /* ignore */ }
   }
 
   function triggerHaptic() {
@@ -1205,12 +1205,13 @@
   var oy = 0;
   var safeTopY = 176;
   var safeBottomY = 1244;
+  var usableH = 1100;
   var paperTexCache = null;
 
   function buildPaperTexture() {
     var off = document.createElement('canvas');
     off.width = 720;
-    off.height = 1600;
+    off.height = 1720;
     var g = off.getContext('2d');
     g.fillStyle = PAL.bg;
     g.fillRect(0, 0, off.width, off.height);
@@ -1247,17 +1248,35 @@
       oy = 0;
     }
 
-    var capsuleBottomCss = 92;
-    if (isWechat && typeof wx.getMenuButtonBoundingClientRect === 'function') {
+    // 全局三段式安全区计算：topY = 微信胶囊底部(Web端取24px)+12px；bottomY = 屏高 - Home安全区(至少28px) - 16px
+    var topInsetCss = 24;
+    var homeInsetCss = 28;
+    if (isWechat) {
+      topInsetCss = 83;
+      if (typeof wx.getMenuButtonBoundingClientRect === 'function') {
+        try {
+          var rect = wx.getMenuButtonBoundingClientRect();
+          if (rect && rect.bottom) topInsetCss = Math.max(24, rect.bottom);
+        } catch (_e) { /* ignore */ }
+      }
       try {
-        var rect = wx.getMenuButtonBoundingClientRect();
-        if (rect && rect.bottom) capsuleBottomCss = Math.max(capsuleBottomCss, rect.bottom + 10);
-      } catch (_e) { /* ignore */ }
-    } else if (vw > vh) {
-      capsuleBottomCss = 28;
+        var winInfo = typeof wx.getWindowInfo === 'function'
+          ? wx.getWindowInfo()
+          : (typeof wx.getSystemInfoSync === 'function' ? wx.getSystemInfoSync() : null);
+        if (winInfo && winInfo.safeArea && typeof winInfo.safeArea.bottom === 'number') {
+          var wh = winInfo.windowHeight || vh;
+          var bottomInset = Math.round(wh - winInfo.safeArea.bottom);
+          if (bottomInset > homeInsetCss) homeInsetCss = bottomInset;
+        }
+      } catch (_e2) { /* ignore */ }
+    } else if (typeof window !== 'undefined' && window.GAME && window.GAME.safeArea && typeof window.GAME.safeArea.bottom === 'number') {
+      var webBotInset = Math.round(vh - window.GAME.safeArea.bottom);
+      if (webBotInset > homeInsetCss) homeInsetCss = webBotInset;
     }
-    safeTopY = Math.max(54, Math.round(capsuleBottomCss / fitScale) + 8);
-    safeBottomY = world.h - 32;
+
+    safeTopY = Math.round((topInsetCss + 12) / fitScale);
+    safeBottomY = world.h - Math.round((homeInsetCss + 16) / fitScale);
+    usableH = Math.max(880, safeBottomY - safeTopY);
   }
 
   window.addEventListener('resize', resize);
@@ -1265,7 +1284,7 @@
   resize();
 
   /* =========================================================================
-   * 4. 双通道音频管理器 AudioManager（BGM InnerAudioContext + WebAudio 物理/过门）
+   * 4. 双通道音频管理器 AudioManager（BGM InnerAudioContext + 全 PCM WebAudio）
    * ========================================================================= */
   var MUTED_STORAGE_KEY = 'steak_muted';
 
@@ -1284,13 +1303,17 @@
     var unlocked = false;
     var interrupted = false;
     var bgmAudio = null;
+    var bgmReady = false;
+    var bgmPlaying = false;
+    var bgmFallbackTried = false;
     var bgmBlobUrl = '';
-    var bgmVol = 0;
-    var rampFrom = 0;
+    var bgmVol = muted ? 0 : 0.45;
+    var lastAppliedBgmVol = -1;
+    var rampFrom = bgmVol;
     var rampTo = 0.45;
-    var rampElapsed = 0;
+    var rampElapsed = 0.6;
     var rampDur = 0.6;
-    var lastStageTarget = -1;
+    var lastStageTarget = 0.45;
 
     var sliceDuckPhase = 'none'; // 'none' | 'down' | 'hold' | 'up'
     var sliceDuckTimer = 0;
@@ -1298,8 +1321,10 @@
     var fastTickTimer = 0;
 
     var audioCtx = null;
+    var pcmUnlockDone = false;
     var sfxMasterGain = null;
     var noiseBuf = null;
+    var pcmCache = {};
     var sizzleNode = null;
     var sizzleFilter = null;
     var sizzleGain = null;
@@ -1315,6 +1340,21 @@
           window.localStorage.setItem(MUTED_STORAGE_KEY, v);
         }
       } catch (_e) { /* ignore */ }
+    }
+
+    function setGainSafe(gainNode, val) {
+      if (!audioCtx || !gainNode || !gainNode.gain) return;
+      var v = clamp(val, 0, 1.5);
+      if (isWechat) {
+        try { gainNode.gain.value = v; return; } catch (_e) { /* ignore */ }
+      }
+      try {
+        if (typeof gainNode.gain.setTargetAtTime === 'function') {
+          gainNode.gain.setTargetAtTime(v, audioCtx.currentTime, 0.03);
+          return;
+        }
+      } catch (_e2) { /* fallback below */ }
+      try { gainNode.gain.value = v; } catch (_e3) { /* ignore */ }
     }
 
     function resolveWebBgmSrc() {
@@ -1335,33 +1375,100 @@
       return 'audio/bgm_bistro_loop.mp3';
     }
 
+    function applyBgmVolume(force) {
+      if (!bgmAudio || muted || interrupted) return;
+      var v = clamp(bgmVol, 0, 1);
+      if (!force && lastAppliedBgmVol >= 0 && Math.abs(v - lastAppliedBgmVol) < 0.015) return;
+      lastAppliedBgmVol = v;
+      try { bgmAudio.volume = v; } catch (_e) { /* ignore */ }
+    }
+
+    function playBgmOnce() {
+      if (!bgmAudio || bgmPlaying || muted || interrupted) return;
+      try {
+        if (!isWechat && typeof bgmAudio.playbackRate === 'number' && bgmAudio.playbackRate !== 1.0) {
+          bgmAudio.playbackRate = 1.0;
+        }
+        applyBgmVolume(true);
+        var p = bgmAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(function () { bgmPlaying = true; }).catch(function () { bgmPlaying = false; });
+        } else if (isWechat) {
+          bgmPlaying = true;
+        }
+      } catch (_e) { bgmPlaying = false; }
+    }
+
+    function pauseBgmSafe() {
+      bgmPlaying = false;
+      if (!bgmAudio) return;
+      try {
+        if (typeof bgmAudio.pause === 'function') bgmAudio.pause();
+      } catch (_e) { /* ignore */ }
+    }
+
     function initBgmAudio() {
       if (bgmAudio) return;
       try {
         if (isWechat && typeof wx.createInnerAudioContext === 'function') {
           bgmAudio = wx.createInnerAudioContext();
-          bgmAudio.obeyMuteSwitch = true;
+          bgmAudio.obeyMuteSwitch = false;
           bgmAudio.loop = true;
           bgmAudio.autoplay = false;
-          bgmAudio.volume = 0;
+          bgmAudio.volume = 0.45;
           var wxSrc = (typeof window !== 'undefined' && window.GAME && window.GAME.assets && window.GAME.assets.bgm) || 'audio/bgm_bistro_loop.mp3';
-          bgmAudio.src = wxSrc;
-          if (typeof bgmAudio.onError === 'function') {
-            bgmAudio.onError(function () { /* ignore decode edge errors */ });
+          if (typeof bgmAudio.onCanplay === 'function') {
+            bgmAudio.onCanplay(function () {
+              bgmReady = true;
+              if (unlocked && !muted && !interrupted && !bgmPlaying) playBgmOnce();
+            });
           }
+          if (typeof bgmAudio.onPlay === 'function') {
+            bgmAudio.onPlay(function () {
+              bgmPlaying = true;
+              applyBgmVolume(true);
+            });
+          }
+          if (typeof bgmAudio.onPause === 'function') {
+            bgmAudio.onPause(function () { bgmPlaying = false; });
+          }
+          if (typeof bgmAudio.onStop === 'function') {
+            bgmAudio.onStop(function () { bgmPlaying = false; });
+          }
+          if (typeof bgmAudio.onEnded === 'function') {
+            bgmAudio.onEnded(function () {
+              bgmPlaying = false;
+              if (unlocked && !muted && !interrupted) playBgmOnce();
+            });
+          }
+          if (typeof bgmAudio.onError === 'function') {
+            bgmAudio.onError(function () {
+              bgmPlaying = false;
+              if (!bgmFallbackTried && isWechat) {
+                bgmFallbackTried = true;
+                try { bgmAudio.src = '/audio/bgm_bistro_loop.mp3'; } catch (_e) { /* ignore */ }
+              }
+            });
+          }
+          bgmAudio.src = wxSrc;
         } else if (typeof Audio === 'function') {
           bgmAudio = new Audio();
           bgmAudio.loop = true;
           bgmAudio.preload = 'auto';
-          bgmAudio.volume = 0;
+          bgmAudio.volume = 0.45;
           bgmAudio.playbackRate = 1.0;
+          bgmAudio.addEventListener('play', function () { bgmPlaying = true; });
+          bgmAudio.addEventListener('pause', function () { bgmPlaying = false; });
+          bgmAudio.addEventListener('ended', function () {
+            bgmPlaying = false;
+            if (unlocked && !muted && !interrupted) playBgmOnce();
+          });
           bgmAudio.src = resolveWebBgmSrc();
         }
       } catch (_e) { bgmAudio = null; }
     }
 
     function initWebAudio() {
-      var firstInit = false;
       if (!audioCtx) {
         try {
           if (isWechat && typeof wx.createWebAudioContext === 'function') {
@@ -1371,9 +1478,8 @@
             if (AC) audioCtx = new AC();
           }
           if (!audioCtx) return;
-          firstInit = true;
           sfxMasterGain = audioCtx.createGain();
-          sfxMasterGain.gain.value = (muted || interrupted) ? 0 : 1.0;
+          setGainSafe(sfxMasterGain, (muted || interrupted) ? 0 : 1.0);
           sfxMasterGain.connect(audioCtx.destination);
 
           var sr = audioCtx.sampleRate || 44100;
@@ -1382,10 +1488,11 @@
           for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
         } catch (_e) { return; }
       }
-      if (audioCtx && audioCtx.state === 'suspended' && !interrupted) {
+      if (audioCtx && audioCtx.state === 'suspended' && !interrupted && typeof audioCtx.resume === 'function') {
         try { audioCtx.resume(); } catch (_e2) { /* ignore */ }
       }
-      if (firstInit && audioCtx) {
+      if (!pcmUnlockDone && audioCtx) {
+        pcmUnlockDone = true;
         try {
           var unlockBuf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate || 44100);
           var unlockSrc = audioCtx.createBufferSource();
@@ -1397,30 +1504,7 @@
     }
 
     function syncSfxMaster() {
-      if (!audioCtx || !sfxMasterGain) return;
-      var target = (muted || interrupted) ? 0 : 1.0;
-      try {
-        sfxMasterGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.025);
-      } catch (_e) { /* ignore */ }
-    }
-
-    function playBgmSafe() {
-      if (!bgmAudio || muted || interrupted) return;
-      try {
-        if (!isWechat && typeof bgmAudio.playbackRate === 'number' && bgmAudio.playbackRate !== 1.0) {
-          bgmAudio.playbackRate = 1.0;
-        }
-        bgmAudio.volume = clamp(bgmVol, 0, 1);
-        var p = bgmAudio.play();
-        if (p && typeof p.catch === 'function') p.catch(function () {});
-      } catch (_e) { /* ignore */ }
-    }
-
-    function pauseBgmSafe() {
-      if (!bgmAudio) return;
-      try {
-        if (typeof bgmAudio.pause === 'function') bgmAudio.pause();
-      } catch (_e) { /* ignore */ }
+      setGainSafe(sfxMasterGain, (muted || interrupted) ? 0 : 1.0);
     }
 
     function unlock() {
@@ -1428,16 +1512,8 @@
       initWebAudio();
       initBgmAudio();
       syncSfxMaster();
-      if (!muted && !interrupted) {
-        if (bgmVol <= 0.01 && lastStageTarget < 0) {
-          bgmVol = 0.02;
-          rampFrom = 0.02;
-          rampTo = 0.45;
-          rampElapsed = 0;
-          rampDur = 0.6;
-          lastStageTarget = 0.45;
-        }
-        playBgmSafe();
+      if (!muted && !interrupted && !bgmPlaying) {
+        playBgmOnce();
       }
     }
 
@@ -1515,12 +1591,10 @@
       }
 
       if (bgmAudio && unlocked && !muted && !interrupted) {
-        try {
-          if (!isWechat && typeof bgmAudio.playbackRate === 'number' && bgmAudio.playbackRate !== 1.0) {
-            bgmAudio.playbackRate = 1.0;
-          }
-          bgmAudio.volume = clamp(bgmVol, 0, 1);
-        } catch (_e) { /* ignore */ }
+        if (!isWechat && typeof bgmAudio.playbackRate === 'number' && bgmAudio.playbackRate !== 1.0) {
+          try { bgmAudio.playbackRate = 1.0; } catch (_e) { /* ignore */ }
+        }
+        applyBgmVolume(false);
       }
 
       // 快进木质节拍滴答声（仅叠加 WebAudio，绝不拉高 BGM 倍速与音调）
@@ -1549,37 +1623,57 @@
         sizzleNode = audioCtx.createBufferSource();
         sizzleNode.buffer = noiseBuf;
         sizzleNode.loop = true;
-        sizzleFilter = audioCtx.createBiquadFilter();
-        sizzleFilter.type = 'bandpass';
-        sizzleFilter.frequency.value = 3400;
-        sizzleFilter.Q.value = 0.85;
         sizzleGain = audioCtx.createGain();
-        sizzleGain.gain.value = 0;
-        sizzleNode.connect(sizzleFilter);
-        sizzleFilter.connect(sizzleGain);
+        setGainSafe(sizzleGain, 0);
+        try {
+          if (typeof audioCtx.createBiquadFilter === 'function') {
+            sizzleFilter = audioCtx.createBiquadFilter();
+            sizzleFilter.type = 'bandpass';
+            sizzleFilter.frequency.value = 3400;
+            sizzleFilter.Q.value = 0.85;
+            sizzleNode.connect(sizzleFilter);
+            sizzleFilter.connect(sizzleGain);
+          } else {
+            sizzleFilter = null;
+            sizzleNode.connect(sizzleGain);
+          }
+        } catch (_ef1) {
+          sizzleFilter = null;
+          sizzleNode.connect(sizzleGain);
+        }
         sizzleGain.connect(sfxMasterGain);
-        sizzleNode.start();
+        sizzleNode.start(0);
 
         boilNode = audioCtx.createBufferSource();
         boilNode.buffer = noiseBuf;
         boilNode.loop = true;
-        var lp = audioCtx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 540;
         boilGain = audioCtx.createGain();
-        boilGain.gain.value = 0;
-        boilNode.connect(lp);
-        lp.connect(boilGain);
+        setGainSafe(boilGain, 0);
+        try {
+          if (typeof audioCtx.createBiquadFilter === 'function') {
+            var lp = audioCtx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = 540;
+            boilNode.connect(lp);
+            lp.connect(boilGain);
+          } else {
+            boilNode.connect(boilGain);
+          }
+        } catch (_ef2) {
+          boilNode.connect(boilGain);
+        }
         boilGain.connect(sfxMasterGain);
-        boilNode.start();
-      } catch (_e) { /* ignore */ }
+        boilNode.start(0);
+      } catch (_e) {
+        sizzleNode = null;
+        boilNode = null;
+      }
     }
 
     function silenceCookLoops() {
       if (!audioCtx) return;
-      var now = audioCtx.currentTime;
-      if (sizzleGain) sizzleGain.gain.setTargetAtTime(0, now, 0.08);
-      if (boilGain) boilGain.gain.setTargetAtTime(0, now, 0.08);
+      setGainSafe(sizzleGain, 0);
+      setGainSafe(boilGain, 0);
     }
 
     function updateCookAudio(stObj) {
@@ -1589,203 +1683,208 @@
       }
       startCookLoops();
       if (!sizzleGain || !boilGain) return;
-      var now = audioCtx.currentTime;
       var botT = stObj.T[0];
       var wetFrac = stObj.WInit[0] > 1e-9 ? clamp(stObj.W[0] / stObj.WInit[0], 0, 1) : 0;
       var isBoiling = botT >= 96 && wetFrac > 0.05;
-      var boilVol = isBoiling ? 0.085 : 0;
-      var sizzVol = botT >= 115 ? clamp((botT - 115) / 80, 0.02, 0.11) : 0;
-      if (stObj.oilSmoking || stObj.panTemp >= 225) sizzVol += 0.035;
+      var boilVol = isBoiling ? 0.095 : 0;
+      var sizzVol = botT >= 115 ? clamp((botT - 115) / 72, 0.03, 0.14) : 0;
+      if (stObj.oilSmoking || stObj.panTemp >= 225) sizzVol += 0.045;
+      var targetFreq = botT >= 140 ? 4200 : 2800;
       if (stObj.butterAdded && stObj.panTemp >= 100 && stObj.panTemp <= 155) {
-        sizzVol += 0.032;
-        if (sizzleFilter) sizzleFilter.frequency.setTargetAtTime(2400, now, 0.12);
-      } else if (sizzleFilter) {
-        sizzleFilter.frequency.setTargetAtTime(botT >= 140 ? 4200 : 2800, now, 0.12);
+        sizzVol += 0.038;
+        targetFreq = 2400;
       }
-      boilGain.gain.setTargetAtTime(boilVol, now, 0.08);
-      sizzleGain.gain.setTargetAtTime(sizzVol, now, 0.08);
+      if (sizzleFilter) {
+        try { sizzleFilter.frequency.value = targetFreq; } catch (_ef) { /* ignore */ }
+      }
+      setGainSafe(boilGain, boilVol);
+      setGainSafe(sizzleGain, sizzVol);
+    }
+
+    // 纯 Float32 PCM 波形合成：彻底绕开微信部分真机缺失原生振荡器接口的限制
+    function makePcmBuf(durSec) {
+      var sr = (audioCtx && audioCtx.sampleRate) || 44100;
+      var len = Math.max(1, Math.floor(sr * durSec));
+      var buf = audioCtx.createBuffer(1, len, sr);
+      return { buf: buf, data: buf.getChannelData(0), sr: sr, len: len };
+    }
+
+    function addTonePcm(pcm, startSec, durSec, f0, f1, amp, wave) {
+      var sr = pcm.sr;
+      var data = pcm.data;
+      var i0 = Math.max(0, Math.floor(startSec * sr));
+      var n = Math.max(1, Math.floor(durSec * sr));
+      var i1 = Math.min(pcm.len, i0 + n);
+      var phase = 0;
+      for (var i = i0; i < i1; i++) {
+        var u = (i - i0) / n;
+        var freq = f1 > 0 ? f0 * Math.pow(f1 / f0, u) : f0;
+        phase += (2 * Math.PI * freq) / sr;
+        var sig;
+        if (wave === 'triangle') {
+          sig = (2 / Math.PI) * Math.asin(Math.sin(phase));
+        } else {
+          sig = Math.sin(phase);
+        }
+        var att = u < 0.08 ? (u / 0.08) : 1;
+        var env = att * Math.pow(1 - u, 1.8);
+        data[i] += sig * amp * env;
+      }
+    }
+
+    function addPluckPcm(pcm, startSec, durSec, f0, amp, style, f1) {
+      var sr = pcm.sr;
+      var data = pcm.data;
+      var i0 = Math.max(0, Math.floor(startSec * sr));
+      var n = Math.max(1, Math.floor(durSec * sr));
+      var i1 = Math.min(pcm.len, i0 + n);
+      var p1 = 0;
+      var p2 = 0;
+      var overMix = style === 'bass' ? 0.35 : 0.28;
+      var decayPow = style === 'bass' ? 2.1 : 2.6;
+      for (var i = i0; i < i1; i++) {
+        var u = (i - i0) / n;
+        var freq = f1 ? f0 * Math.pow(f1 / f0, Math.min(1, u / 0.85)) : f0;
+        p1 += (2 * Math.PI * freq) / sr;
+        p2 += (4 * Math.PI * freq) / sr;
+        var tri = (2 / Math.PI) * Math.asin(Math.sin(p1));
+        var harm = Math.sin(p2) * Math.pow(1 - u, 1.5);
+        var att = (i - i0) < sr * 0.008 ? ((i - i0) / (sr * 0.008)) : 1;
+        var env = att * Math.pow(1 - u, decayPow);
+        data[i] += (tri + overMix * harm) * amp * env;
+      }
+    }
+
+    function addBandNoise(pcm, startSec, durSec, fStart, fEnd, amp) {
+      var sr = pcm.sr;
+      var data = pcm.data;
+      var i0 = Math.max(0, Math.floor(startSec * sr));
+      var n = Math.max(1, Math.floor(durSec * sr));
+      var i1 = Math.min(pcm.len, i0 + n);
+      var lp = 0;
+      var hp = 0;
+      var prevIn = 0;
+      for (var i = i0; i < i1; i++) {
+        var u = (i - i0) / n;
+        var fc = fStart * Math.pow(fEnd / fStart, u);
+        var dtSample = 1 / sr;
+        var rcLp = 1 / (2 * Math.PI * fc);
+        var aLp = dtSample / (rcLp + dtSample);
+        var rcHp = 1 / (2 * Math.PI * Math.max(120, fc * 0.45));
+        var aHp = rcHp / (rcHp + dtSample);
+        var x = Math.random() * 2 - 1;
+        hp = aHp * (hp + x - prevIn);
+        prevIn = x;
+        lp += aLp * (hp - lp);
+        var att = u < 0.05 ? (u / 0.05) : 1;
+        var env = att * Math.pow(1 - u, 1.4);
+        data[i] += clamp(lp * 2.4, -1, 1) * amp * env;
+      }
+    }
+
+    function getSfxBuffer(kind) {
+      if (pcmCache[kind]) return pcmCache[kind];
+      if (!audioCtx || typeof audioCtx.createBuffer !== 'function') return null;
+      var pcm = null;
+      if (kind === 'tap' || kind === 'switch' || kind === 'knob') {
+        pcm = makePcmBuf(0.055);
+        addTonePcm(pcm, 0, 0.05, kind === 'knob' ? 520 : (kind === 'switch' ? 420 : 320), kind === 'knob' ? 240 : 160, kind === 'knob' ? 0.14 : 0.18, 'triangle');
+      } else if (kind === 'fastTick') {
+        pcm = makePcmBuf(0.036);
+        addTonePcm(pcm, 0, 0.032, 1180, 760, 0.11, 'triangle');
+      } else if (kind === 'wipe') {
+        pcm = makePcmBuf(0.20);
+        addBandNoise(pcm, 0, 0.18, 1400, 600, 0.24);
+      } else if (kind === 'sizzleBurst') {
+        pcm = makePcmBuf(0.30);
+        addBandNoise(pcm, 0, 0.28, 4200, 2200, 0.30);
+      } else if (kind === 'slice') {
+        pcm = makePcmBuf(0.24);
+        addBandNoise(pcm, 0, 0.20, 3600, 1200, 0.36);
+        addBandNoise(pcm, 0, 0.045, 3800, 2600, 0.24);
+        addBandNoise(pcm, 0.042, 0.045, 4100, 2600, 0.22);
+      } else if (kind === 'flip' || kind === 'drop') {
+        pcm = makePcmBuf(0.13);
+        addTonePcm(pcm, 0, 0.12, kind === 'drop' ? 190 : 145, 58, 0.26, 'sine');
+      } else if (kind === 'chime') {
+        pcm = makePcmBuf(0.36);
+        var notes = [784.0, 1046.5];
+        for (var ni = 0; ni < notes.length; ni++) {
+          var nt = ni * 0.075;
+          addTonePcm(pcm, nt, 0.24, notes[ni], notes[ni], 0.18, 'sine');
+          addTonePcm(pcm, nt, 0.045, notes[ni] * 3.98, notes[ni] * 3.98, 0.05, 'triangle');
+        }
+      }
+      if (!pcm) return null;
+      pcmCache[kind] = pcm.buf;
+      return pcm.buf;
+    }
+
+    function getStingerBuffer(key) {
+      if (pcmCache[key]) return pcmCache[key];
+      if (!audioCtx || typeof audioCtx.createBuffer !== 'function') return null;
+      var pcm = makePcmBuf(2.0);
+      if (key === 'stinger_high') {
+        // S / A+：明亮轻快的爵士大七上行拨弦琶音（Fmaj9，约 2 秒）
+        var arp = [349.23, 440.00, 523.25, 659.25, 783.99, 880.00];
+        for (var i = 0; i < arp.length; i++) {
+          addPluckPcm(pcm, i * 0.095, 0.95, arp[i], 0.15, 'guitar');
+        }
+        var resChord = [174.61, 261.63, 329.63, 440.00];
+        for (var j = 0; j < resChord.length; j++) {
+          addPluckPcm(pcm, 0.78 + j * 0.025, 1.15, resChord[j], 0.11, 'guitar');
+        }
+      } else if (key === 'stinger_low') {
+        // D / D-：带喜剧反差感的低音大提琴半音下滑拨弦（约 1.9 秒）
+        var slideNotes = [
+          { t: 0.00, f: 98.00, d: 0.28, a: 0.25 },
+          { t: 0.26, f: 92.50, d: 0.28, a: 0.24 },
+          { t: 0.52, f: 87.31, d: 0.28, a: 0.23 },
+          { t: 0.78, f: 82.41, d: 0.28, a: 0.23 },
+          { t: 1.04, f: 77.78, d: 0.28, a: 0.23 },
+          { t: 1.32, f: 73.42, d: 0.62, a: 0.26, end: 64.00 }
+        ];
+        for (var k = 0; k < slideNotes.length; k++) {
+          var sn = slideNotes[k];
+          addPluckPcm(pcm, sn.t, sn.d, sn.f, sn.a, 'bass', sn.end);
+        }
+      } else {
+        // A / B+ / B / C：温和中性的木吉他双音收束（约 1.9 秒）
+        addPluckPcm(pcm, 0.00, 0.55, 392.00, 0.13, 'guitar');
+        addPluckPcm(pcm, 0.02, 0.55, 493.88, 0.12, 'guitar');
+        addPluckPcm(pcm, 0.28, 0.55, 349.23, 0.13, 'guitar');
+        addPluckPcm(pcm, 0.30, 0.55, 440.00, 0.12, 'guitar');
+        addPluckPcm(pcm, 0.58, 1.30, 261.63, 0.13, 'guitar');
+        addPluckPcm(pcm, 0.60, 1.30, 392.00, 0.125, 'guitar');
+        addPluckPcm(pcm, 0.62, 1.28, 659.25, 0.115, 'guitar');
+      }
+      pcmCache[key] = pcm.buf;
+      return pcm.buf;
+    }
+
+    function playBuffer(buf) {
+      if (!audioCtx || !sfxMasterGain || !buf) return;
+      try {
+        var src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(sfxMasterGain);
+        src.start(0);
+      } catch (_e) { /* ignore */ }
     }
 
     function playSfx(kind) {
       if (muted || interrupted) return;
       unlock();
       if (!audioCtx || !sfxMasterGain) return;
-      var now = audioCtx.currentTime;
-      try {
-        if (kind === 'tap' || kind === 'switch' || kind === 'knob') {
-          var o = audioCtx.createOscillator();
-          var g = audioCtx.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(kind === 'knob' ? 520 : (kind === 'switch' ? 420 : 320), now);
-          o.frequency.exponentialRampToValueAtTime(kind === 'knob' ? 240 : 160, now + 0.045);
-          g.gain.setValueAtTime(kind === 'knob' ? 0.055 : 0.08, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-          o.connect(g); g.connect(sfxMasterGain);
-          o.start(now); o.stop(now + 0.055);
-        } else if (kind === 'fastTick') {
-          // 轻巧木质节拍滴答声
-          var oT = audioCtx.createOscillator();
-          var gT = audioCtx.createGain();
-          oT.type = 'triangle';
-          oT.frequency.setValueAtTime(1180, now);
-          oT.frequency.exponentialRampToValueAtTime(760, now + 0.025);
-          gT.gain.setValueAtTime(0.048, now);
-          gT.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
-          oT.connect(gT); gT.connect(sfxMasterGain);
-          oT.start(now); oT.stop(now + 0.036);
-        } else if (kind === 'wipe' || kind === 'slice' || kind === 'sizzleBurst') {
-          if (!noiseBuf) return;
-          var src = audioCtx.createBufferSource();
-          src.buffer = noiseBuf;
-          var f = audioCtx.createBiquadFilter();
-          f.type = 'bandpass';
-          var startF = kind === 'slice' ? 3600 : (kind === 'sizzleBurst' ? 4200 : 1400);
-          var endF = kind === 'slice' ? 1200 : (kind === 'sizzleBurst' ? 2200 : 600);
-          var dur = kind === 'sizzleBurst' ? 0.28 : (kind === 'slice' ? 0.20 : 0.18);
-          f.frequency.setValueAtTime(startF, now);
-          f.frequency.exponentialRampToValueAtTime(endF, now + dur);
-          var gn = audioCtx.createGain();
-          gn.gain.setValueAtTime(kind === 'slice' ? 0.18 : (kind === 'sizzleBurst' ? 0.14 : 0.09), now);
-          gn.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.02);
-          src.connect(f); f.connect(gn); gn.connect(sfxMasterGain);
-          src.start(now); src.stop(now + dur + 0.03);
-          if (kind === 'slice') {
-            // 叠加脆壳酥断微粒爆点
-            for (var ci = 0; ci < 2; ci++) {
-              var ct = now + ci * 0.042;
-              var cSrc = audioCtx.createBufferSource();
-              cSrc.buffer = noiseBuf;
-              var cHp = audioCtx.createBiquadFilter();
-              cHp.type = 'highpass';
-              cHp.frequency.value = 2600;
-              var cGn = audioCtx.createGain();
-              cGn.gain.setValueAtTime(0.11, ct);
-              cGn.gain.exponentialRampToValueAtTime(0.001, ct + 0.045);
-              cSrc.connect(cHp); cHp.connect(cGn); cGn.connect(sfxMasterGain);
-              cSrc.start(ct); cSrc.stop(ct + 0.05);
-            }
-          }
-        } else if (kind === 'flip' || kind === 'drop') {
-          var o2 = audioCtx.createOscillator();
-          var g2 = audioCtx.createGain();
-          o2.type = 'sine';
-          o2.frequency.setValueAtTime(kind === 'drop' ? 190 : 145, now);
-          o2.frequency.exponentialRampToValueAtTime(58, now + 0.11);
-          g2.gain.setValueAtTime(0.15, now);
-          g2.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-          o2.connect(g2); g2.connect(sfxMasterGain);
-          o2.start(now); o2.stop(now + 0.13);
-        } else if (kind === 'chime') {
-          // 自动刹车切回真实1倍：清脆木琴两音提示（G5 -> C6）
-          var notes = [784.0, 1046.5];
-          for (var ni = 0; ni < notes.length; ni++) {
-            var nt = now + ni * 0.075;
-            var om = audioCtx.createOscillator();
-            var omOv = audioCtx.createOscillator();
-            var gm = audioCtx.createGain();
-            var gmOv = audioCtx.createGain();
-            om.type = 'sine';
-            om.frequency.setValueAtTime(notes[ni], nt);
-            omOv.type = 'triangle';
-            omOv.frequency.setValueAtTime(notes[ni] * 3.98, nt);
-            gm.gain.setValueAtTime(0.001, nt);
-            gm.gain.linearRampToValueAtTime(0.11, nt + 0.006);
-            gm.gain.exponentialRampToValueAtTime(0.001, nt + 0.24);
-            gmOv.gain.setValueAtTime(0.028, nt);
-            gmOv.gain.exponentialRampToValueAtTime(0.001, nt + 0.042);
-            om.connect(gm); gm.connect(sfxMasterGain);
-            omOv.connect(gmOv); gmOv.connect(sfxMasterGain);
-            om.start(nt); om.stop(nt + 0.26);
-            omOv.start(nt); omOv.stop(nt + 0.05);
-          }
-        }
-      } catch (_e) { /* ignore */ }
-    }
-
-    function pluckNote(startT, freq, dur, amp, style, endFreq) {
-      if (!audioCtx || !sfxMasterGain) return;
-      try {
-        var o1 = audioCtx.createOscillator();
-        var o2 = audioCtx.createOscillator();
-        var filt = audioCtx.createBiquadFilter();
-        var gain = audioCtx.createGain();
-        if (style === 'bass') {
-          o1.type = 'triangle';
-          o2.type = 'sine';
-          o1.frequency.setValueAtTime(freq, startT);
-          o2.frequency.setValueAtTime(freq * 2.0, startT);
-          if (endFreq) {
-            o1.frequency.exponentialRampToValueAtTime(endFreq, startT + dur * 0.85);
-            o2.frequency.exponentialRampToValueAtTime(endFreq * 2.0, startT + dur * 0.85);
-          }
-          filt.type = 'lowpass';
-          filt.frequency.setValueAtTime(420, startT);
-          filt.frequency.exponentialRampToValueAtTime(140, startT + dur);
-        } else {
-          o1.type = 'triangle';
-          o2.type = 'sine';
-          o1.frequency.setValueAtTime(freq, startT);
-          o2.frequency.setValueAtTime(freq * 2.0, startT);
-          filt.type = 'lowpass';
-          filt.frequency.setValueAtTime(Math.min(4800, freq * 5.2), startT);
-          filt.frequency.exponentialRampToValueAtTime(Math.max(520, freq * 1.4), startT + dur);
-        }
-        var gSub = audioCtx.createGain();
-        gSub.gain.value = style === 'bass' ? 0.35 : 0.28;
-        o1.connect(filt);
-        o2.connect(gSub);
-        gSub.connect(filt);
-        filt.connect(gain);
-        gain.connect(sfxMasterGain);
-
-        gain.gain.setValueAtTime(0.0001, startT);
-        gain.gain.linearRampToValueAtTime(amp, startT + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0008, startT + dur);
-
-        o1.start(startT); o1.stop(startT + dur + 0.03);
-        o2.start(startT); o2.stop(startT + dur + 0.03);
-      } catch (_e) { /* ignore */ }
+      playBuffer(getSfxBuffer(kind));
     }
 
     function playResultStinger(stamp) {
       if (muted || interrupted) return;
       unlock();
       if (!audioCtx || !sfxMasterGain) return;
-      var now = audioCtx.currentTime;
-      if (stamp === 'S' || stamp === 'A+') {
-        // S / A+：明亮轻快的爵士大七上行拨弦琶音（Fmaj9，约 2 秒）
-        var arp = [349.23, 440.00, 523.25, 659.25, 783.99, 880.00];
-        for (var i = 0; i < arp.length; i++) {
-          pluckNote(now + i * 0.095, arp[i], 0.95, 0.115, 'guitar');
-        }
-        var resChord = [174.61, 261.63, 329.63, 440.00];
-        for (var j = 0; j < resChord.length; j++) {
-          pluckNote(now + 0.78 + j * 0.025, resChord[j], 1.15, 0.085, 'guitar');
-        }
-      } else if (stamp === 'D' || stamp === 'D-') {
-        // D / D-：带喜剧反差感的低音大提琴半音下滑拨弦（约 1.9 秒）
-        var slideNotes = [
-          { t: 0.00, f: 98.00, d: 0.28, a: 0.22 },
-          { t: 0.26, f: 92.50, d: 0.28, a: 0.21 },
-          { t: 0.52, f: 87.31, d: 0.28, a: 0.20 },
-          { t: 0.78, f: 82.41, d: 0.28, a: 0.20 },
-          { t: 1.04, f: 77.78, d: 0.28, a: 0.20 },
-          { t: 1.32, f: 73.42, d: 0.62, a: 0.23, end: 64.00 }
-        ];
-        for (var k = 0; k < slideNotes.length; k++) {
-          var sn = slideNotes[k];
-          pluckNote(now + sn.t, sn.f, sn.d, sn.a, 'bass', sn.end);
-        }
-      } else {
-        // A / B+ / B / C：温和中性的木吉他双音收束（约 1.9 秒）
-        pluckNote(now + 0.00, 392.00, 0.55, 0.10, 'guitar');
-        pluckNote(now + 0.02, 493.88, 0.55, 0.09, 'guitar');
-        pluckNote(now + 0.28, 349.23, 0.55, 0.10, 'guitar');
-        pluckNote(now + 0.30, 440.00, 0.55, 0.09, 'guitar');
-        pluckNote(now + 0.58, 261.63, 1.30, 0.10, 'guitar');
-        pluckNote(now + 0.60, 392.00, 1.30, 0.095, 'guitar');
-        pluckNote(now + 0.62, 659.25, 1.28, 0.09, 'guitar');
-      }
+      var key = (stamp === 'S' || stamp === 'A+') ? 'stinger_high' : ((stamp === 'D' || stamp === 'D-') ? 'stinger_low' : 'stinger_mid');
+      playBuffer(getStingerBuffer(key));
     }
 
     function toggleMute() {
@@ -1798,7 +1897,7 @@
       } else {
         unlock();
         syncSfxMaster();
-        if (!interrupted) playBgmSafe();
+        if (!interrupted) playBgmOnce();
         playSfx('tap');
       }
       return muted;
@@ -1820,8 +1919,10 @@
         try { audioCtx.resume(); } catch (_e) { /* ignore */ }
       }
       syncSfxMaster();
-      if (!muted && unlocked) playBgmSafe();
+      if (!muted && unlocked) playBgmOnce();
     }
+
+    initBgmAudio();
 
     return {
       isMuted: function () { return muted; },
@@ -1844,6 +1945,9 @@
   function playSfx(kind) { AudioManager.playSfx(kind); }
 
   if (isWechat) {
+    if (typeof wx.onTouchStart === 'function') {
+      try { wx.onTouchStart(AudioManager.unlock); } catch (_e0) { /* ignore */ }
+    }
     if (typeof wx.onHide === 'function') {
       try { wx.onHide(AudioManager.onInterruptPause); } catch (_e1) { /* ignore */ }
     }
@@ -2023,6 +2127,7 @@
   var sliceProgress = 0;
   var sliceTrail = [];
   var knifeState = { active: false, x: 360, y: 520, angle: -0.35, autoAnim: false, autoT: 0 };
+  var knifeExit = { x: 360, y: 520, angle: -1.16 };
 
   var particles = [];
   var popups = [];
@@ -2109,7 +2214,7 @@
     autoBrakeHitThisStep = true;
     playSfx('chime');
     if (popupText) {
-      var py = subPhase === 'rest' ? safeTopY + 250 : safeTopY + 320;
+      var py = subPhase === 'rest' ? getRestStageLayout().steakCy - 42 : getSearStageLayout().panCy - 42;
       spawnPopup(popupText, 350, py, color || PAL.accent);
     }
   }
@@ -2295,8 +2400,9 @@
     if (!sim.state.butterAdded) {
       sim.addButter();
       playSfx('drop');
-      if (sim.state.panTemp > 160) spawnPopup('黄油过热', 340, safeTopY + 310, PAL.stamp);
-      else if (sim.state.panTemp >= 120 && sim.state.panTemp <= 145) spawnPopup('黄油榛果', 340, safeTopY + 310, PAL.sage);
+      var searPopupY = getSearStageLayout().panCy - 52;
+      if (sim.state.panTemp > 160) spawnPopup('黄油过热', 340, searPopupY, PAL.stamp);
+      else if (sim.state.panTemp >= 120 && sim.state.panTemp <= 145) spawnPopup('黄油榛果', 340, searPopupY, PAL.sage);
     } else {
       sim.triggerBaste(0.95);
       basteSpoon.active = true;
@@ -2336,13 +2442,93 @@
     popups = [];
   }
 
+  // 三段式弹性舞台布局计算（煎制 / 醒肉 / 切开共用单一数据源，同步绘制、粒子、弹窗与触控坐标）
+  function getSearStageLayout() {
+    var knobBgR = 110;
+    var knobCx = 190;
+    var knobCy = safeBottomY - knobBgR;
+    var ctrlGap = Math.max(24, Math.round(24 / fitScale));
+    var ctrlH = 74;
+    var ctrlY = (knobCy - knobBgR) - ctrlGap - ctrlH;
+    var hudBottom = safeTopY + 86;
+    var stageH = Math.min(Math.round(0.45 * usableH), Math.max(360, (ctrlY - 16) - hudBottom));
+    var stageTop = Math.round(hudBottom + ((ctrlY - hudBottom) - stageH) * 0.48);
+    var panR = Math.round(clamp(stageH * 0.40, 186, 212));
+    var panScale = panR / 196;
+    var panCx = thermalMirrorOn ? 278 : 324;
+    var panCy = Math.round(stageTop + stageH * 0.47);
+    var stripH = Math.round(clamp(stageH * 0.48, 236, 286));
+    var stripY = Math.round(panCy - stripH * 0.54);
+    var speedPref = Math.max(stripY + stripH + 22, Math.round(panCy + panR * 0.56));
+    var speedMax = (ctrlY - 168 >= stripY + stripH + 14) ? (ctrlY - 168) : (ctrlY - 94);
+    var speedBtnY = Math.min(speedMax, speedPref);
+    return {
+      knobBgR: knobBgR,
+      knobCx: knobCx,
+      knobCy: knobCy,
+      ctrlGap: ctrlGap,
+      ctrlH: ctrlH,
+      ctrlY: ctrlY,
+      hudBottom: hudBottom,
+      stageH: stageH,
+      stageTop: stageTop,
+      panR: panR,
+      panScale: panScale,
+      panCx: panCx,
+      panCy: panCy,
+      stripH: stripH,
+      stripY: stripY,
+      speedBtnY: speedBtnY
+    };
+  }
+
+  function getRestStageLayout() {
+    var btnH = 88;
+    var btnY = safeBottomY - btnH;
+    var matY = safeTopY + 96;
+    var matH = Math.min(Math.round(0.46 * usableH), Math.max(320, btnY - matY - 160));
+    var rackH = Math.round(matH * 0.62);
+    var rackY = Math.round(matY + (matH - rackH) * 0.5);
+    var steakCy = rackY + rackH * 0.5 - 4;
+    var midCenterY = (matY + matH + btnY) * 0.5;
+    var numY = Math.round(midCenterY - 24);
+    var barY = numY + 62;
+    return {
+      btnH: btnH,
+      btnY: btnY,
+      matY: matY,
+      matH: matH,
+      rackH: rackH,
+      rackY: rackY,
+      steakCy: steakCy,
+      numY: numY,
+      barY: barY
+    };
+  }
+
+  function getSliceStageLayout() {
+    var hintY = safeBottomY - 22;
+    var headerBottom = safeTopY + 64;
+    var matH = Math.min(Math.round(0.68 * usableH), Math.max(480, (hintY - 24) - (headerBottom + 10)));
+    var matY = Math.round(headerBottom + ((hintY - 24 - headerBottom) - matH) * 0.48);
+    var cy = Math.round(matY + matH * 0.40);
+    var halfLen = Math.round(clamp(matH * 0.17, 134, 150));
+    return {
+      hintY: hintY,
+      headerBottom: headerBottom,
+      matY: matY,
+      matH: matH,
+      cy: cy,
+      halfLen: halfLen
+    };
+  }
+
   function getSliceGuideCoords() {
-    var matY = safeTopY + 86;
-    var matH = 620;
-    var cy = matY + matH * 0.5;
+    var L = getSliceStageLayout();
+    var cy = L.cy;
     // 肌纤维走向约 +22°，因此最佳「逆纹」下刀线垂直于纤维（约 -68° 斜切）
     var cutAng = -1.16;
-    var halfLen = 148;
+    var halfLen = L.halfLen;
     return {
       cx: 360,
       cy: cy,
@@ -2360,8 +2546,13 @@
     AudioManager.triggerSliceDuck();
     playSfx('slice');
     triggerHaptic();
+    var guide = getSliceGuideCoords();
+    knifeExit = knifeState.active
+      ? { x: knifeState.x, y: knifeState.y, angle: guide.ang }
+      : { x: guide.x2, y: guide.y2, angle: guide.ang };
+    knifeState.active = false;
     sliced = true;
-    sliceProgress = 0.01;
+    sliceProgress = 0;
     var slicedEarly = !sim.state.restPeakReached && sim.state.restTime < restTargetSec * 0.5;
     resultReport = sim.evaluateResult(slicedEarly);
     resultReport.slicedEarly = slicedEarly;
@@ -2436,8 +2627,9 @@
     var ev = sim.step();
     var st = sim.state;
     if (wasBasting) tutorial.basteSimSec += SI.FIXED_DT;
-    var anchorX = thermalMirrorOn ? 295 : 340;
-    var anchorY = safeTopY + 320;
+    var searAnchorY = getSearStageLayout().panCy - 44;
+    var anchorX = thermalMirrorOn ? 278 : 324;
+    var anchorY = searAnchorY;
 
     if (subPhase === 'sear') {
       if (ev.broke100) {
@@ -2469,7 +2661,7 @@
       }
     } else if (subPhase === 'rest') {
       if (ev.restPeakReached) {
-        spawnPopup('余温达峰', 360, safeTopY + 230, PAL.accent);
+        spawnPopup('余温达峰', 360, getRestStageLayout().steakCy - 64, PAL.accent);
         triggerAutoBrake('余温达峰', PAL.accent);
       }
     }
@@ -2496,8 +2688,9 @@
     if (!sim || phase !== 'playing') return;
     var st = sim.state;
     if (subPhase === 'sear') {
-      var cx = thermalMirrorOn ? 286 : 308;
-      var cy = safeTopY + 370;
+      var sLay = getSearStageLayout();
+      var cx = sLay.panCx;
+      var cy = sLay.panCy + 6;
       var botT = st.T[0];
       if (st.oilSmoking) {
         particles.push({
@@ -2558,7 +2751,7 @@
       if (Math.random() < 0.55) {
         particles.push({
           x: 320 + (Math.random() - 0.5) * 160,
-          y: safeTopY + 260 + (Math.random() - 0.5) * 40,
+          y: getRestStageLayout().steakCy - 40 + (Math.random() - 0.5) * 40,
           vx: (Math.random() - 0.5) * 10,
           vy: -28 - Math.random() * 18,
           r: 14 + Math.random() * 14,
@@ -2588,7 +2781,8 @@
         playSfx('flip');
         playSfx('sizzleBurst');
         triggerHaptic();
-        emitBurstAtPan(thermalMirrorOn ? 286 : 308, safeTopY + 370);
+        var burstLay = getSearStageLayout();
+        emitBurstAtPan(burstLay.panCx, burstLay.panCy + 6);
       }
       if (tongsFlip.progress >= 1.0) {
         tongsFlip.active = false;
@@ -2624,8 +2818,9 @@
       }
     }
 
+    // 切开页：三段式无重叠转场严格按真实秒推进（0–0.35s 分半 -> 0.35–0.65s 退场与切面浮现 -> 0.65–1.15s 定格结算）
     if (phase === 'playing' && subPhase === 'slice' && sliced) {
-      sliceProgress += dt * 1.4;
+      sliceProgress += dt;
       if (sliceProgress >= 1.15) finishToResult();
     }
 
@@ -3215,7 +3410,7 @@
         if (dr.alive <= 0.05) continue;
         var dxp = dr.nx * rx * 0.76;
         var dyp = dr.ny * ry * 0.72;
-        var rr = dr.r * dr.alive;
+        var rr = dr.r * dr.alive * (opts.dropletScale || 1);
         g.fillStyle = 'rgba(182,212,232,0.80)';
         g.beginPath();
         g.ellipse(dxp, dyp, rr * 1.15, rr * 0.88, 0.2, 0, TAU);
@@ -3621,15 +3816,15 @@
     g.restore();
   }
 
-  // 极简纯图标圆形燃气灶旋钮（零文字！支持左右双向滑动、圆周旋转、点击外圈直达档位）
+  // 极简纯图标圆形燃气灶旋钮（直径 +12%，零文字！支持左右双向滑动、圆周旋转、点击外圈直达档位）
   function drawStoveKnob(cx, cy) {
     knobCenter.x = cx;
     knobCenter.y = cy;
-    knobCenter.r = 48;
-    var arcR = 62;
-    var iconR = 83;
-    var bgR = 98;
-    var dialR = 46;
+    knobCenter.r = 54;
+    var arcR = 69;
+    var iconR = 93;
+    var bgR = 110;
+    var dialR = 52;
     var powerW = sim ? sim.state.stovePowerW : 0;
     var dispLvl = clamp(Math.round(((knobDisplayDeg - KNOB_MIN_DEG) / (KNOB_MAX_DEG - KNOB_MIN_DEG)) * 4), 0, 4);
 
@@ -3681,17 +3876,17 @@
 
     // 内凹触觉圆面
     ctx.beginPath();
-    ctx.arc(cx, cy, dialR - 9, 0, TAU);
+    ctx.arc(cx, cy, dialR - 10, 0, TAU);
     ctx.fillStyle = '#363432';
     ctx.fill();
 
     // 阻尼旋转橘红指示指针（干净利落无文字干扰）
-    var ix1 = cx + Math.cos(curRad) * 10;
-    var iy1 = cy + Math.sin(curRad) * 10;
-    var ix2 = cx + Math.cos(curRad) * (dialR - 7);
-    var iy2 = cy + Math.sin(curRad) * (dialR - 7);
+    var ix1 = cx + Math.cos(curRad) * 11;
+    var iy1 = cy + Math.sin(curRad) * 11;
+    var ix2 = cx + Math.cos(curRad) * (dialR - 8);
+    var iy2 = cy + Math.sin(curRad) * (dialR - 8);
     ctx.strokeStyle = powerW > 20 ? PAL.accent : '#FCFBF7';
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 7;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(ix1, iy1);
@@ -4143,17 +4338,17 @@
   }
 
   // 选材页单行居中均分轨道（全部排满，无需横向滑动）
-  function drawCenteredRow(rowKey, y, rowLabel, items, activeIdx, onSelect) {
+  function drawCenteredRow(rowKey, y, rowLabel, items, activeIdx, onSelect, rowH) {
+    var th = rowH || 64;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PAL.inkMuted;
     ctx.font = 'bold 21px ' + FONT_FAMILY;
-    ctx.fillText(rowLabel, 34, y + 28);
+    ctx.fillText(rowLabel, 34, y + th * 0.5);
 
     var tx = 104;
     var tw = 582;
-    var th = 56;
-    roundRectPath(ctx, tx, y, tw, th, 28);
+    roundRectPath(ctx, tx, y, tw, th, th * 0.5);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
 
@@ -4163,7 +4358,7 @@
       var ix = tx + 6 + i * (itemW + gap);
       var active = i === activeIdx;
       if (active) {
-        roundRectPath(ctx, ix, y + 5, itemW, th - 10, 23);
+        roundRectPath(ctx, ix, y + 5, itemW, th - 10, (th - 10) * 0.5);
         ctx.fillStyle = PAL.ink;
         ctx.fill();
       }
@@ -4182,29 +4377,41 @@
     }
   }
 
-  // 正式开始菜单（开始游戏 / 新手教程 / 牛排知识库）
+  // 正式开始菜单（00：主视觉卡片 0.45 * usableH，锅柄完整落框，按钮吸底）
   function drawMenuScreen() {
-    var top = safeTopY + 12;
-    drawMuteIcon(662, top + 34);
+    var top = safeTopY;
+    drawMuteIcon(662, top + 42);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PAL.ink;
     ctx.font = '900 66px ' + FONT_FAMILY;
-    ctx.fillText(TITLE, 360, top + 46);
+    ctx.fillText(TITLE, 360, top + 50);
 
-    var stageY = top + 340;
-    roundRectPath(ctx, 74, stageY - 216, 572, 432, 44);
+    var headerBottom = top + 104;
+    var subBtnH = 82;
+    var subBtnY = safeBottomY - subBtnH;
+    var playBtnH = 92;
+    var playBtnY = subBtnY - 20 - playBtnH;
+
+    var cardX = 48;
+    var cardW = 624;
+    var cardH = Math.min(Math.round(0.45 * usableH), (playBtnY - 24) - (headerBottom + 16));
+    var cardY = Math.round(headerBottom + ((playBtnY - headerBottom) - cardH) * 0.46);
+    roundRectPath(ctx, cardX, cardY, cardW, cardH, 44);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
 
-    drawSkilletArt(ctx, 346, stageY + 8, 172, 'cast_iron', {
+    var panR = Math.round(clamp(cardH * 0.305, 146, 176));
+    var skilletCx = 336;
+    var skilletCy = Math.round(cardY + cardH * 0.46);
+    drawSkilletArt(ctx, skilletCx, skilletCy, panR, 'cast_iron', {
       stovePowerW: 900,
       hasOil: true,
       butterAdded: false,
       panTemp: 195
     });
-    drawSteakArt(ctx, 342, stageY + 2, 112, 72, {
+    drawSteakArt(ctx, skilletCx - 4, skilletCy - 4, Math.round(panR * 0.65), Math.round(panR * 0.42), {
       cutId: curCut().id,
       imfPct: 16,
       crust: 54,
@@ -4218,9 +4425,9 @@
     ctx.lineCap = 'round';
     ctx.lineWidth = 3.2;
     for (var s = -1; s <= 1; s++) {
-      var sx = 342 + s * 54;
+      var sx = (skilletCx - 4) + s * 54;
       var phaseS = (now + s * 0.9) % 1;
-      var sy = stageY - 56 - phaseS * 44;
+      var sy = (skilletCy - Math.round(panR * 0.34)) - phaseS * 44;
       var aS = Math.sin(phaseS * Math.PI) * 0.36;
       ctx.strokeStyle = 'rgba(122,119,114,' + aS.toFixed(2) + ')';
       ctx.beginPath();
@@ -4230,17 +4437,14 @@
     }
     ctx.restore();
 
-    regHit('menu_pan_play', 140, stageY - 170, 420, 340, function () {
+    regHit('menu_pan_play', cardX, cardY, cardW, cardH, function () {
       playSfx('tap');
       tutorial.active = false;
       tutorial.justFinished = false;
       titleView = 'setup';
     });
 
-    var subBtnY = Math.min(safeBottomY - 94, stageY + 382);
-    var playBtnY = subBtnY - 114;
-
-    drawKeycap('btn_menu_play', 34, playBtnY, 652, 92, '开始游戏', {
+    drawKeycap('btn_menu_play', 34, playBtnY, 652, playBtnH, '开始游戏', {
       fill: PAL.accent,
       lip: PAL.accentLip,
       fontSize: 34,
@@ -4255,7 +4459,7 @@
 
     var gap = 18;
     var hw = (652 - gap) * 0.5;
-    drawKeycap('btn_menu_tut', 34, subBtnY, hw, 82, '新手教程', {
+    drawKeycap('btn_menu_tut', 34, subBtnY, hw, subBtnH, '新手教程', {
       fill: PAL.zone,
       lip: PAL.zoneLip,
       textCol: PAL.ink,
@@ -4270,7 +4474,7 @@
       ctx.fill();
     }
 
-    drawKeycap('btn_menu_guide', 34 + hw + gap, subBtnY, hw, 82, '牛排知识库', {
+    drawKeycap('btn_menu_guide', 34 + hw + gap, subBtnY, hw, subBtnH, '牛排知识库', {
       fill: PAL.zone,
       lip: PAL.zoneLip,
       textCol: PAL.ink,
@@ -4280,19 +4484,19 @@
     });
   }
 
-  // 屏 1：选材配置页
+  // 屏 1：选材配置页（01：锅具预览 0.30 * usableH，5 行选项放宽至 10–12px 间距，「开始」吸底）
   function drawSetupScreen() {
-    var top = safeTopY + 8;
+    var top = safeTopY;
 
-    roundRectPath(ctx, 34, top + 14, 92, 40, 20);
+    roundRectPath(ctx, 34, top + 16, 92, 40, 20);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PAL.inkSoft;
     ctx.font = 'bold 20px ' + FONT_FAMILY;
-    ctx.fillText('← 返回', 80, top + 35);
-    regHit('btn_back_menu', 28, top + 10, 104, 48, function () {
+    ctx.fillText('← 返回', 80, top + 37);
+    regHit('btn_back_menu', 28, top + 12, 104, 48, function () {
       playSfx('tap');
       titleView = 'menu';
     });
@@ -4301,45 +4505,58 @@
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PAL.ink;
     ctx.font = '900 54px ' + FONT_FAMILY;
-    ctx.fillText(TITLE, 360, top + 34);
+    ctx.fillText(TITLE, 360, top + 38);
 
     if (!tutorial.active) {
-      roundRectPath(ctx, 604, top + 14, 82, 40, 20);
+      roundRectPath(ctx, 604, top + 16, 82, 40, 20);
       ctx.fillStyle = PAL.zone;
       ctx.fill();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = PAL.inkSoft;
       ctx.font = 'bold 20px ' + FONT_FAMILY;
-      ctx.fillText('教学', 645, top + 35);
-      regHit('btn_tutorial_replay', 600, top + 10, 90, 48, function () { startTutorial(false); });
+      ctx.fillText('教学', 645, top + 37);
+      regHit('btn_tutorial_replay', 600, top + 12, 90, 48, function () { startTutorial(false); });
     }
 
-    // 居中主角煎锅：仅展示当前选中的牛排部位解剖轮廓、分级霜降雪花与底油（无固定蒜瓣与香草装饰）
-    var panY = top + 240;
-    drawSkilletArt(ctx, 350, panY, 152, curPan().id, {
+    var headerBottom = top + 72;
+    var btnH = 88;
+    var btnY = safeBottomY - btnH;
+    var rowH = Math.round(clamp(usableH * 0.054, 60, 70));
+    var rowSpace = Math.round(clamp(usableH * 0.017, 18, 22));
+    var rowGap = rowH + rowSpace;
+    var rowsTotalH = 5 * rowH + 4 * rowSpace;
+    var gapBot = Math.round(clamp(usableH * 0.036, 28, 48));
+    var listY = btnY - gapBot - rowsTotalH;
+
+    var previewH = Math.round(0.30 * usableH);
+    var panCy = Math.round((headerBottom + listY) * 0.49);
+    var panR = Math.round(clamp(previewH * 0.42, 134, 166));
+    var panCx = 336;
+    var steakRx = Math.round(100 * (panR / 152));
+    var steakRy = Math.round(65 * (panR / 152));
+
+    // 居中主角煎锅：仅展示当前选中的牛排部位解剖轮廓、分级霜降雪花与底油
+    drawSkilletArt(ctx, panCx, panCy, panR, curPan().id, {
       stovePowerW: 0,
       hasOil: curOil().id !== 'none',
       butterAdded: false
     });
-    drawSteakArt(ctx, 346, panY - 6, 100, 65, {
+    drawSteakArt(ctx, panCx - 4, panCy - 6, steakRx, steakRy, {
       cutId: curCut().id,
       imfPct: curGrade().data.imf_pct.default,
       crust: 0,
       thickMm: curThick().mm
     });
-    regHit('title_pan_start', 170, panY - 165, 380, 330, startPrep);
+    regHit('title_pan_start', panCx - panR - 18, panCy - panR - 12, panR * 2 + 90, panR * 2 + 80, startPrep);
 
-    var listY = top + 448;
-    var rowGap = 72;
-    drawCenteredRow('cut', listY, '部位', CUT_LIST, cutIdx, function (i) { cutIdx = i; });
-    drawCenteredRow('grade', listY + rowGap, '分级', GRADE_LIST, gradeIdx, function (i) { gradeIdx = i; });
-    drawCenteredRow('thick', listY + rowGap * 2, '厚度', THICK_LIST, thickIdx, function (i) { thickIdx = i; });
-    drawCenteredRow('pan', listY + rowGap * 3, '锅具', PAN_LIST, panIdx, function (i) { panIdx = i; });
-    drawCenteredRow('oil', listY + rowGap * 4, '底油', OIL_LIST, oilIdx, function (i) { oilIdx = i; });
+    drawCenteredRow('cut', listY, '部位', CUT_LIST, cutIdx, function (i) { cutIdx = i; }, rowH);
+    drawCenteredRow('grade', listY + rowGap, '分级', GRADE_LIST, gradeIdx, function (i) { gradeIdx = i; }, rowH);
+    drawCenteredRow('thick', listY + rowGap * 2, '厚度', THICK_LIST, thickIdx, function (i) { thickIdx = i; }, rowH);
+    drawCenteredRow('pan', listY + rowGap * 3, '锅具', PAN_LIST, panIdx, function (i) { panIdx = i; }, rowH);
+    drawCenteredRow('oil', listY + rowGap * 4, '底油', OIL_LIST, oilIdx, function (i) { oilIdx = i; }, rowH);
 
-    var btnY = Math.min(safeBottomY - 96, listY + rowGap * 5 + 26);
-    drawKeycap('btn_start', 34, btnY, 652, 86, '开始', {
+    drawKeycap('btn_start', 34, btnY, 652, btnH, '开始', {
       fill: PAL.accent,
       lip: PAL.accentLip,
       fontSize: 32,
@@ -4347,8 +4564,8 @@
       onTap: startPrep
     });
 
-    tutAnchors.titleBannerY = (btnY + 100 + 68 <= safeBottomY) ? (btnY + 100) : (listY - 72);
-    tutAnchors.btn_start = { x: 34, y: btnY, w: 652, h: 86, r: 22 };
+    tutAnchors.titleBannerY = Math.max(headerBottom + 6, listY - 72);
+    tutAnchors.btn_start = { x: 34, y: btnY, w: 652, h: btnH, r: 22 };
   }
 
   // 牛排知识库页（基于知识库推荐方案的可滑动纯中文图鉴）
@@ -4564,42 +4781,51 @@
     }
   }
 
-  // 屏 2：备料页（直观画面反馈 + 激活开关下方 1 行 <=8 字极简轻提示）
+  // 屏 2：备料页（02：卡片 0.54 * usableH，内部牛排/水珠/厨房纸 1.15x，开关与下锅按钮吸底）
   function drawPrepScreen() {
     drawIconButtons(686, safeTopY + 24);
+    var headerBottom = safeTopY + 64;
 
-    var matY = safeTopY + 78;
-    var matH = 540;
+    var btnDropH = 86;
+    var btnY = safeBottomY - btnDropH;
+    var swH = 76;
+    var swY = btnY - 44 - swH;
+
+    var matH = Math.min(Math.round(0.54 * usableH), (swY - 24) - (headerBottom + 14));
+    var matY = Math.round(headerBottom + ((swY - headerBottom) - matH) * 0.44);
     roundRectPath(ctx, 34, matY, 652, matH, 32);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
 
-    var steakCx = thermalMirrorOn ? 316 : 360;
+    var steakCx = thermalMirrorOn ? 304 : 360;
     var steakCy = matY + matH * 0.5;
     var isWet = !overnightDryOn && prepWipedCount < 2;
 
-    drawSteakArt(ctx, steakCx, steakCy, 162, 104, {
+    drawSteakArt(ctx, steakCx, steakCy, 186, 120, {
       cutId: curCut().id,
       imfPct: curGrade().data.imf_pct.default,
       thickMm: curThick().mm,
       wetLevel: isWet ? (prepWipedCount === 0 ? 1.0 : 0.45) : 0,
       dryMatte: overnightDryOn,
-      droplets: prepDroplets
+      droplets: prepDroplets,
+      dropletScale: 1.15
     });
 
     // 开启「热力镜」后，在牛排右侧立刻浮现半透明微型 20 层热力条预览
     if (thermalMirrorOn) {
-      drawThermalStrip(574, matY + 136, 30, 268, 0, false, true);
+      var thH = Math.round(matH * 0.50);
+      drawThermalStrip(578, Math.round(steakCy - thH * 0.5), 32, thH, 0, false, true);
     }
 
-    // 仅未开启风干肉时绘制厨房纸擦拭交互
+    // 仅未开启风干肉时绘制厨房纸擦拭交互（同步放大 1.15x）
     if (!overnightDryOn) {
       ctx.save();
-      var tx = wipeAnim > 0 ? (steakCx + Math.sin(wipeAnim * Math.PI * 2.5) * 95) : (steakCx + 118);
-      var ty = wipeAnim > 0 ? (steakCy - 6 + Math.cos(wipeAnim * Math.PI * 2) * 26) : (steakCy + 58);
+      var tx = wipeAnim > 0 ? (steakCx + Math.sin(wipeAnim * Math.PI * 2.5) * 109) : (steakCx + 136);
+      var ty = wipeAnim > 0 ? (steakCy - 6 + Math.cos(wipeAnim * Math.PI * 2) * 30) : (steakCy + 66);
       var rot = wipeAnim > 0 ? (-0.18 + Math.sin(wipeAnim * Math.PI * 3) * 0.2) : 0.22;
       ctx.translate(tx, ty);
       ctx.rotate(rot);
+      ctx.scale(1.15, 1.15);
       roundRectPath(ctx, -60, -42 + 8, 120, 88, 12);
       ctx.fillStyle = 'rgba(43,42,41,0.10)';
       ctx.fill();
@@ -4620,8 +4846,7 @@
     regHit('prep_steak', 54, matY + 24, 596, matH - 48, wipeSteakPrep);
 
     // 两个无副标题开关 + 开启时正下方淡显 1 行 <=8 字极简轻提示
-    var swY = matY + matH + 28;
-    drawKeycap('sw_mirror', 34, swY, 314, 74, '热力镜', {
+    drawKeycap('sw_mirror', 34, swY, 314, swH, '热力镜', {
       fill: thermalMirrorOn ? PAL.sage : PAL.zone,
       lip: thermalMirrorOn ? PAL.sageLip : PAL.zoneLip,
       textCol: thermalMirrorOn ? '#FCFBF7' : PAL.ink,
@@ -4633,7 +4858,7 @@
       }
     });
 
-    drawKeycap('sw_dry', 372, swY, 314, 74, '风干肉', {
+    drawKeycap('sw_dry', 372, swY, 314, swH, '风干肉', {
       fill: overnightDryOn ? PAL.sage : PAL.zone,
       lip: overnightDryOn ? PAL.sageLip : PAL.zoneLip,
       textCol: overnightDryOn ? '#FCFBF7' : PAL.ink,
@@ -4650,14 +4875,13 @@
     ctx.fillStyle = PAL.inkMuted;
     ctx.font = '600 17px ' + FONT_FAMILY;
     if (thermalMirrorOn) {
-      ctx.fillText('煎时透视20层温场', 34 + 157, swY + 98);
+      ctx.fillText('煎时透视20层温场', 34 + 157, swY + swH + 22);
     }
     if (overnightDryOn) {
-      ctx.fillText('表皮极干·结壳更快', 372 + 157, swY + 98);
+      ctx.fillText('表皮极干·结壳更快', 372 + 157, swY + swH + 22);
     }
 
-    var btnY = Math.min(safeBottomY - 92, swY + 126);
-    drawKeycap('btn_drop', 34, btnY, 652, 84, '下锅', {
+    drawKeycap('btn_drop', 34, btnY, 652, btnDropH, '下锅', {
       fill: PAL.accent,
       lip: PAL.accentLip,
       fontSize: 32,
@@ -4665,13 +4889,13 @@
       onTap: startSear
     });
 
-    tutAnchors.prepBannerY = matY + 16;
-    tutAnchors.prep_steak = { x: steakCx - 170, y: steakCy - 112, w: 340, h: 224, r: 42 };
-    tutAnchors.sw_mirror = { x: 34, y: swY, w: 314, h: 74, r: 22 };
-    tutAnchors.btn_drop = { x: 34, y: btnY, w: 652, h: 84, r: 22 };
+    tutAnchors.prepBannerY = matY + 14;
+    tutAnchors.prep_steak = { x: steakCx - 196, y: steakCy - 128, w: 392, h: 256, r: 44 };
+    tutAnchors.sw_mirror = { x: 34, y: swY, w: 314, h: swH, r: 22 };
+    tutAnchors.btn_drop = { x: 34, y: btnY, w: 652, h: btnDropH, r: 22 };
   }
 
-  // 屏 3：煎制页（独立三香料浮层 + 圆形燃气旋钮 + 牛排夹 180° 翻面动画）
+  // 屏 3：煎制页（03：铁锅舞台 0.45 * usableH / 1.08x 放大，操控行与放大旋钮间留出 >= 24px 垂直间距且整体吸底）
   function drawSearScreen(alpha) {
     if (!sim) return;
     var st = sim.state;
@@ -4707,11 +4931,12 @@
       drawFastBadge(686, y + 66, '快进中 · 四倍');
     }
 
+    var L = getSearStageLayout();
     var shakeX = panShake > 0 ? Math.sin(performance.now() * 0.08) * panShake * 6 : 0;
     var shakeY = panShake > 0 ? Math.cos(performance.now() * 0.09) * panShake * 4 : 0;
-    var panCx = (thermalMirrorOn ? 286 : 308) + shakeX;
-    var panCy = y + 362 + shakeY;
-    var panR = 196;
+    var panCx = L.panCx + shakeX;
+    var panCy = L.panCy + shakeY;
+    var panR = L.panR;
 
     drawSkilletArt(ctx, panCx, panCy, panR, st.pan.id, {
       stovePowerW: st.stovePowerW,
@@ -4745,7 +4970,7 @@
       drops: aromaticDrops
     };
     if (hasSideHerb) {
-      drawIndependentAromatics(ctx, panCx, panCy + 16, sideHerbs, 0.94, st.aromaticBurnScore > 25, aromDyn);
+      drawIndependentAromatics(ctx, panCx, panCy + 16, sideHerbs, 0.94 * L.panScale, st.aromaticBurnScore > 25, aromDyn);
     }
 
     // 计算牛排夹翻面提起高度与 180° 翻转缩放
@@ -4766,7 +4991,7 @@
         panTemp: dispPan
       });
     } else {
-      drawSteakArt(ctx, panCx, panCy - 6 + liftY, 114, 74, {
+      drawSteakArt(ctx, panCx, panCy - 6 + liftY, Math.round(114 * L.panScale), Math.round(74 * L.panScale), {
         cutId: st.cut.id,
         imfPct: st.imfPct,
         crust: st.crust[1],
@@ -4814,17 +5039,17 @@
       ctx.restore();
     }
 
-    regHit('sear_steak', panCx - 135, panCy - 102, 270, 204, function () {
+    regHit('sear_steak', panCx - Math.round(135 * L.panScale), panCy - Math.round(102 * L.panScale), Math.round(270 * L.panScale), Math.round(204 * L.panScale), function () {
       if (st.butterAdded) doButterAction();
       else startTongsFlip(0, -1);
     });
 
     if (thermalMirrorOn) {
-      drawThermalStrip(552, y + 162, 34, 258, alpha, true, false);
+      drawThermalStrip(556, L.stripY, 34, L.stripH, alpha, true, false);
     }
 
     var isFast = activeScale > 1;
-    drawKeycap('btn_speed', 546, y + 452, 140, 70, isFast ? '快进4倍' : '真实1倍', {
+    drawKeycap('btn_speed', 546, L.speedBtnY, 140, 70, isFast ? '快进4倍' : '真实1倍', {
       fill: isFast ? PAL.accent : PAL.zone,
       lip: isFast ? PAL.accentLip : PAL.zoneLip,
       textCol: isFast ? '#FCFBF7' : PAL.ink,
@@ -4834,7 +5059,7 @@
     });
 
     // 操作键行：西冷带厚脂肪帽时支持「立边 / 放平 + 翻面 + 淋油 + 香料」，其余部位为 3 键
-    var ctrlY = Math.min(safeBottomY - 282, y + 602);
+    var ctrlY = L.ctrlY;
     var hasEdgeBtn = !!st.hasFatCapEdge;
     var gap = hasEdgeBtn ? 12 : 16;
     var bw = hasEdgeBtn ? Math.floor((652 - gap * 3) / 4) : Math.floor((652 - gap * 2) / 3);
@@ -4890,12 +5115,12 @@
       }
     });
 
-    // 底部：极简圆形燃气灶旋钮（左侧居中，0–2100W 连续阻尼）+ 右侧「起锅」
-    var knobCy = Math.min(safeBottomY - 96, ctrlY + 184);
-    drawStoveKnob(196, knobCy);
+    // 底部：极简圆形燃气灶旋钮（直径 +12%，与上方按钮行严格保持 >= 24px 垂直间距）+ 右侧「起锅」
+    var knobCy = L.knobCy;
+    drawStoveKnob(L.knobCx, knobCy);
 
     var nearPull = dispCore >= st.cut.recommended_core_temp_c.ideal - 7.0;
-    drawKeycap('btn_rest', 376, knobCy - 42, 310, 84, '起锅', {
+    drawKeycap('btn_rest', 368, knobCy - 44, 318, 88, '起锅', {
       fill: nearPull ? PAL.accent : PAL.ink,
       lip: nearPull ? PAL.accentLip : '#151413',
       fontSize: 30,
@@ -4939,7 +5164,7 @@
             playSfx('switch');
             if (on) {
               assignAromaticDrop(k);
-              spawnPopup('投入' + lbl, 330, safeTopY + 310, PAL.sage);
+              spawnPopup('投入' + lbl, 330, L.panCy - 52, PAL.sage);
             } else {
               delete aromaticDrops[k];
             }
@@ -4952,15 +5177,15 @@
     tutAnchors.searBannerY = y + 96;
     tutAnchors.pan_temp = { x: 24, y: y - 10, w: 148, h: 82, r: 16 };
     tutAnchors.core_temp = { x: 186, y: y - 10, w: 172, h: 82, r: 16 };
-    tutAnchors.btn_speed = { x: 546, y: y + 452, w: 140, h: 70, r: 20 };
+    tutAnchors.btn_speed = { x: 546, y: L.speedBtnY, w: 140, h: 70, r: 20 };
     tutAnchors.btn_flip = { x: xFlip, y: ctrlY, w: bw, h: 74, r: 20 };
     tutAnchors.btn_butter = { x: xButter, y: ctrlY, w: bw, h: 74, r: 20 };
     tutAnchors.btn_aromatics = { x: xArom, y: ctrlY, w: bw, h: 74, r: 20 };
-    tutAnchors.stove_knob = { x: 196 - 86, y: knobCy - 86, w: 172, h: 172, r: 86 };
-    tutAnchors.btn_rest = { x: 376, y: knobCy - 42, w: 310, h: 84, r: 22 };
+    tutAnchors.stove_knob = { x: L.knobCx - L.knobBgR, y: knobCy - L.knobBgR, w: L.knobBgR * 2, h: L.knobBgR * 2, r: L.knobBgR };
+    tutAnchors.btn_rest = { x: 368, y: knobCy - 44, w: 318, h: 88, r: 22 };
   }
 
-  // 屏 4：醒肉页（同步显示真实物理醒肉计时）
+  // 屏 4：醒肉页（04：网架卡片 0.46 * usableH，大字与进度条垂直居中于卡片与底栏之间，底栏吸底）
   function drawRestScreen(alpha) {
     if (!sim) return;
     var st = sim.state;
@@ -4978,16 +5203,17 @@
       drawFastBadge(686, safeTopY + 62, '快进中 · 十五倍');
     }
 
-    var matY = safeTopY + 108;
-    var matH = 440;
+    var L = getRestStageLayout();
+    var matY = L.matY;
+    var matH = L.matH;
     roundRectPath(ctx, 34, matY, 652, matH, 32);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
 
     var rackX = thermalMirrorOn ? 74 : 114;
     var rackW = thermalMirrorOn ? 416 : 492;
-    var rackY = matY + 84;
-    var rackH = 272;
+    var rackY = L.rackY;
+    var rackH = L.rackH;
     ctx.save();
     ctx.strokeStyle = PAL.rack;
     ctx.lineWidth = 4;
@@ -5002,7 +5228,7 @@
     }
     ctx.restore();
 
-    drawSteakArt(ctx, rackX + rackW * 0.5, rackY + rackH * 0.5 - 4, 146, 92, {
+    drawSteakArt(ctx, rackX + rackW * 0.5, L.steakCy, 154, 98, {
       cutId: st.cut.id,
       imfPct: st.imfPct,
       crust: st.crust[1],
@@ -5016,7 +5242,8 @@
     });
 
     if (thermalMirrorOn) {
-      drawThermalStrip(548, matY + 78, 34, 284, alpha, true, false);
+      var rStripH = Math.round(matH * 0.64);
+      drawThermalStrip(548, Math.round(matY + (matH - rStripH) * 0.5), 34, rStripH, alpha, true, false);
     }
 
     var dispCore = (lerp(st.prevT[9], st.T[9], alpha) + lerp(st.prevT[10], st.T[10], alpha)) * 0.5;
@@ -5025,7 +5252,7 @@
       : Math.max(0, Math.min(st.peakCoreTemp, dispCore) - st.pullCoreTemp);
     var prog = clamp(st.restPeakReached ? 1 : (st.restTime / restTargetSec), 0, 1);
 
-    var numY = matY + matH + 84;
+    var numY = L.numY;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
     ctx.fillStyle = PAL.ink;
@@ -5037,7 +5264,7 @@
     ctx.font = '900 32px ' + FONT_FAMILY;
     ctx.fillText('+' + riseVal.toFixed(1) + '℃', 446, numY + 6);
 
-    var barY = numY + 66;
+    var barY = L.barY;
     roundRectPath(ctx, 56, barY, 608, 18, 9);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
@@ -5045,9 +5272,9 @@
     ctx.fillStyle = st.restPeakReached ? PAL.accent : PAL.sage;
     ctx.fill();
 
-    var btnY = Math.min(safeBottomY - 96, barY + 72);
+    var btnY = L.btnY;
     var isFast = activeScale > 1;
-    drawKeycap('btn_speed', 34, btnY, 270, 86, isFast ? '快进15倍' : '真实1倍', {
+    drawKeycap('btn_speed', 34, btnY, 270, L.btnH, isFast ? '快进15倍' : '真实1倍', {
       fill: isFast ? PAL.accent : PAL.zone,
       lip: isFast ? PAL.accentLip : PAL.zoneLip,
       textCol: isFast ? '#FCFBF7' : PAL.ink,
@@ -5056,7 +5283,7 @@
       onTap: function () { /* pointerdown/up */ }
     });
 
-    drawKeycap('btn_slice', 324, btnY, 362, 86, '切开', {
+    drawKeycap('btn_slice', 324, btnY, 362, L.btnH, '切开', {
       fill: st.restPeakReached ? PAL.accent : PAL.ink,
       lip: st.restPeakReached ? PAL.accentLip : '#151413',
       fontSize: 30,
@@ -5065,18 +5292,19 @@
     });
 
     tutAnchors.restBannerY = matY + 12;
-    tutAnchors.btn_speed = { x: 34, y: btnY, w: 270, h: 86, r: 22 };
-    tutAnchors.btn_slice = { x: 324, y: btnY, w: 362, h: 86, r: 22 };
+    tutAnchors.btn_speed = { x: 34, y: btnY, w: 270, h: L.btnH, r: 22 };
+    tutAnchors.btn_slice = { x: 324, y: btnY, w: 362, h: L.btnH, r: 22 };
   }
 
-  // 切开页（04）：真实肌纤维 + 逆纹引导线 + 木柄牛排刀斜切动画 + 沿刀口掰开
+  // 切开页（04b：砧板卡片拉高至 0.68 * usableH 保证刀柄不戳出底边；底部加低对比度「沿虚线划开」）
   function drawSliceScreen() {
     if (!sim) return;
     var st = sim.state;
     drawIconButtons(686, safeTopY + 24);
 
-    var matY = safeTopY + 86;
-    var matH = 620;
+    var L = getSliceStageLayout();
+    var matY = L.matY;
+    var matH = L.matH;
     roundRectPath(ctx, 34, matY, 652, matH, 32);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
@@ -5139,30 +5367,91 @@
         drawSteakKnife(ctx, guide.x1 + idleShift * 0.4, guide.y1 + idleShift, guide.ang);
       }
 
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(122,119,114,0.68)';
+      ctx.font = '600 21px ' + FONT_FAMILY;
+      ctx.fillText('沿虚线划开', 360, L.hintY);
+      ctx.restore();
+
       regHit('slice_zone', 44, matY, 632, matH, triggerAutoKnifeSlice);
       tutAnchors.sliceBannerY = matY + 14;
       tutAnchors.slice_guide = guide;
     } else {
-      // 沿斜切刀口向两侧微微掰开，露出 20 层熟度切面
-      var split = Math.min(1, sliceProgress) * 58;
+      // 三段式无重叠转场动画（0–0.35s 一刀分半、±18px/±2.5°分离与刀滑出淡出；0.35–0.45s 两半淡出微缩；0.45–0.65s 横切面居中弹性浮现；0.65–1.15s 定格转场）
+      var t = sliceProgress;
       var nx = -Math.sin(guide.ang);
       var ny = Math.cos(guide.ang);
 
-      drawSteakArt(ctx, guide.cx - nx * split, guide.cy - ny * split - 18, 162, 76, {
-        cutId: st.cut.id,
-        imfPct: st.imfPct,
-        crust: st.crust[1],
-        charAmt: st.charAmt[1],
-        thickMm: st.thicknessMm
-      });
-      var bh = Math.round(162 * Math.min(1, sliceProgress * 1.35));
-      if (bh > 14) {
-        drawOrganicCrossSection(166, guide.cy - bh * 0.5 + 24, 388, bh);
+      if (t < 0.45) {
+        var u1 = clamp(t / 0.35, 0, 1);
+        var e1 = 1 - Math.pow(1 - u1, 3);
+        var maxSep = Math.max(18, Math.round(18 / fitScale));
+        var sep = maxSep * e1;
+        var uFade = clamp((t - 0.35) / 0.10, 0, 1);
+        var halvesAlpha = 1 - uFade;
+        var halvesScale = lerp(1.0, 0.92, uFade);
+
+        if (halvesAlpha > 0.001) {
+          for (var sIdx = -1; sIdx <= 1; sIdx += 2) {
+            ctx.save();
+            ctx.globalAlpha = halvesAlpha;
+            ctx.translate(guide.cx + nx * sep * sIdx, guide.cy + ny * sep * sIdx);
+            ctx.rotate(sIdx * (2.5 * Math.PI / 180) * e1);
+            ctx.scale(halvesScale, halvesScale);
+            ctx.save();
+            ctx.rotate(guide.ang);
+            ctx.beginPath();
+            if (sIdx > 0) ctx.rect(-320, 0, 640, 320);
+            else ctx.rect(-320, -320, 640, 320);
+            ctx.clip();
+            ctx.rotate(-guide.ang);
+            drawSteakArt(ctx, 0, 0, 178, 114, {
+              cutId: st.cut.id,
+              imfPct: st.imfPct,
+              crust: st.crust[1],
+              charAmt: st.charAmt[1],
+              thickMm: st.thicknessMm,
+              butterGloss: st.butterAdded,
+              fatCapRendered: st.fatCapRendered,
+              fatCapChar: st.fatCapChar,
+              showFibers: true
+            });
+            ctx.restore();
+            ctx.restore();
+          }
+        }
+
+        if (t < 0.35) {
+          ctx.save();
+          roundRectPath(ctx, 34, matY, 652, matH, 32);
+          ctx.clip();
+          ctx.globalAlpha = 1 - u1;
+          var kx = knifeExit.x + Math.cos(guide.ang) * (170 * e1);
+          var ky = knifeExit.y + Math.sin(guide.ang) * (170 * e1);
+          drawSteakKnife(ctx, kx, ky, knifeExit.angle);
+          ctx.restore();
+        }
+      } else {
+        var u2 = clamp((t - 0.45) / 0.20, 0, 1);
+        var csAlpha = 1 - Math.pow(1 - u2, 3);
+        var c1 = 1.35;
+        var c3 = c1 + 1;
+        var eBack = 1 + c3 * Math.pow(u2 - 1, 3) + c1 * Math.pow(u2 - 1, 2);
+        var csScale = 0.90 + 0.10 * eBack;
+
+        ctx.save();
+        ctx.globalAlpha = csAlpha;
+        ctx.translate(360, Math.round(matY + matH * 0.5));
+        ctx.scale(csScale, csScale);
+        drawOrganicCrossSection(-242, -88, 484, 176);
+        ctx.restore();
       }
     }
   }
 
-  // 屏 5：结算页（S~D- 印章 + 20层切面 + 诊断毒舌锐评 + 正六边形六维雷达图 + 双键）
+  // 屏 5：结算页（05：底栏三键吸底，雷达图弹性 >= 0.32 * usableH 且半径 +18%，上下各留白 >= 18px）
   function drawResultScreen() {
     if (!resultReport || !sim) return;
     var r = resultReport;
@@ -5193,17 +5482,21 @@
     ctx.fillText(r.stamp, 0, 2);
     ctx.restore();
 
+    var btnH = 86;
+    var btnY = safeBottomY - btnH;
+
     // 中上：大号无边框 20 层有机切面
     var tutDoneGap = (!tutorial.active && tutorial.justFinished) ? 76 : 0;
-    var zoneY = top + 92 + tutDoneGap;
-    var zoneH = 216;
+    var zoneY = safeTopY + 92 + tutDoneGap;
+    var zoneH = Math.round(clamp(usableH * 0.195, 192, 254));
     roundRectPath(ctx, 34, zoneY, 652, zoneH, 28);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
-    drawOrganicCrossSection(118, zoneY + 34, 484, 148);
+    var csH = Math.round(zoneH * 0.68);
+    drawOrganicCrossSection(118, Math.round(zoneY + (zoneH - csH) * 0.5), 484, csH);
 
     // 3 项关键数值（中心温 / 灰边 / 余温）
-    var mY = zoneY + zoneH + 34;
+    var mY = zoneY + zoneH + Math.round(clamp(usableH * 0.042, 42, 52));
     var metrics = [
       { k: '中心温', v: r.coreMax.toFixed(1) + '℃', c: PAL.accent },
       { k: '灰边', v: r.grayMm.toFixed(1) + '毫米', c: PAL.ink },
@@ -5220,9 +5513,10 @@
       ctx.fillText(metrics[mi].v, mx, mY + 18);
     }
 
-    // 1 句犀利诊断式锐评
-    var roastY = mY + 62;
-    roundRectPath(ctx, 34, roastY - 22, 652, 46, 23);
+    // 1 句犀利诊断式锐评（底部数字居中在 mY + 18，保证与锐评条顶缘留足呼吸间距）
+    var roastY = mY + Math.round(clamp(usableH * 0.058, 70, 76));
+    var roastBottom = roastY + 24;
+    roundRectPath(ctx, 34, roastY - 24, 652, 48, 24);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
     ctx.textAlign = 'center';
@@ -5231,14 +5525,17 @@
     ctx.font = 'bold 21px ' + FONT_FAMILY;
     ctx.fillText('「' + r.roast + '」', 360, roastY + 1);
 
-    // 正六边形六维雷达图（熟度 / 焦壳 / 灰边 / 融脂 / 香气 / 汁水）
-    var btnY = Math.min(safeBottomY - 92, roastY + (tutDoneGap > 0 ? 320 : 360));
-    var radarCy = (roastY + 26 + btnY) * 0.5;
-    var radarR = clamp((btnY - roastY - 118) * 0.48, 96, 126);
+    // 正六边形六维雷达图（弹性区 >= 0.32 * usableH，半径放大 +18%，确保顶部「熟度」与锐评条、底部「融脂」与按钮均 >= 18px 留白）
+    var radarBandH = btnY - roastBottom;
+    var minClearWorld = Math.max(18, Math.round(18 / fitScale));
+    var maxAllowedR = Math.floor((radarBandH - minClearWorld * 2 - 74) * 0.5);
+    var targetR = Math.round(clamp(usableH * 0.122, 134, 150));
+    var radarR = Math.min(targetR, Math.max(96, maxAllowedR));
+    var radarCy = Math.round((roastBottom + btnY) * 0.5);
     drawHexRadarChart(360, radarCy, radarR, r.dims);
 
-    // 底部三键（再煎一块 / 主厨复盘[无插屏激励] / 换肉）
-    drawKeycap('btn_retry', 34, btnY, 274, 84, '再煎一块', {
+    // 底部三键吸底（再煎一块 / 主厨复盘[无插屏激励] / 换肉）
+    drawKeycap('btn_retry', 34, btnY, 274, btnH, '再煎一块', {
       fill: PAL.accent,
       lip: PAL.accentLip,
       fontSize: 29,
@@ -5246,7 +5543,7 @@
       onTap: startPrep
     });
 
-    drawKeycap('btn_chef_review', 324, btnY, 200, 84, '主厨复盘', {
+    drawKeycap('btn_chef_review', 324, btnY, 200, btnH, '主厨复盘', {
       fill: PAL.sage,
       lip: PAL.sageLip,
       textCol: '#FCFBF7',
@@ -5255,7 +5552,7 @@
       onTap: requestChefReview
     });
 
-    drawKeycap('btn_change', 540, btnY, 146, 84, '换肉', {
+    drawKeycap('btn_change', 540, btnY, 146, btnH, '换肉', {
       fill: PAL.zone,
       lip: PAL.zoneLip,
       textCol: PAL.ink,
@@ -6421,12 +6718,17 @@
       fatCapRendered: sim ? Number(sim.state.fatCapRendered.toFixed(1)) : 0,
       renderedTallow: sim ? Number(sim.state.renderedTallow.toFixed(2)) : 0,
       restPeakReached: sim ? sim.state.restPeakReached : false,
+      sliced: sliced,
+      sliceProgress: Number(sliceProgress.toFixed(3)),
       tutorialActive: tutorial.active,
       tutorialStep: tutorial.active && getTutorialSpec() ? getTutorialSpec().id : null,
       hero: { x: 360, y: 540 },
       pickups: [{ x: 360, y: 540 }],
       enemies: [],
-      world: { w: world.w, h: world.h }
+      world: { w: world.w, h: world.h },
+      safeTopY: safeTopY,
+      safeBottomY: safeBottomY,
+      usableH: usableH
     };
   };
 
