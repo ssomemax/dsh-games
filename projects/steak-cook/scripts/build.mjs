@@ -10,7 +10,8 @@ const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 // play/ 里的模块按依赖顺序内嵌为全局变量
 export const PLAY_MODULES = [
   { name: 'SteakPace', file: 'play/pace.js' },
-  { name: 'SteakFirstOrder', file: 'play/first_order.js' }
+  { name: 'SteakFirstOrder', file: 'play/first_order.js' },
+  { name: 'SteakLossReason', file: 'play/loss_reason.js' }
 ];
 
 const lf = (s) => s.replace(/\r\n/g, '\n');
