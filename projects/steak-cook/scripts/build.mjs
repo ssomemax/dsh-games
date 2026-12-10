@@ -8,7 +8,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // play/ 里的模块按依赖顺序内嵌为全局变量
-export const PLAY_MODULES = [];
+export const PLAY_MODULES = [
+  { name: 'SteakPace', file: 'play/pace.js' },
+  { name: 'SteakFirstOrder', file: 'play/first_order.js' }
+];
 
 const lf = (s) => s.replace(/\r\n/g, '\n');
 
@@ -32,9 +35,7 @@ export function buildAll(root = defaultRoot) {
   let game = read('game.js');
   game = replaceSection(game, 'KB', `  var EMBEDDED_KB = ${kb};`);
   game = replaceSection(game, 'PHYSICS', asModule('SteakSIPhysics', read('physics/si_engine.js')));
-  if (PLAY_MODULES.length) {
-    game = replaceSection(game, 'PLAY', PLAY_MODULES.map((m) => asModule(m.name, read(m.file))).join('\n'));
-  }
+  game = replaceSection(game, 'PLAY', PLAY_MODULES.map((m) => asModule(m.name, read(m.file))).join('\n'));
   // 音乐只进网页版：微信版直接播放包内 mp3，再内嵌一份会白占约 704 KB
   game = replaceSection(game, 'BGM', "  var EMBEDDED_BGM_DATA_URL = '';");
   const webGame = replaceSection(game, 'BGM', `  var EMBEDDED_BGM_DATA_URL = 'data:audio/mpeg;base64,${bgm}';`);

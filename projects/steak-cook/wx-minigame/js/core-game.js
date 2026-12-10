@@ -1078,6 +1078,217 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
   })();
   /* __EMBED_PHYSICS_END__ */
 
+  /* __EMBED_PLAY_START__ */
+  var SteakPace = (function () {
+    var module = { exports: {} };
+/* ============================================================================
+ * 烹饪节奏：默认快进，遇到需要玩家留意的提示就减速，随后自己恢复
+ * 纯逻辑，不碰画布与物理；由 scripts/build.mjs 内嵌进 game.js
+ * ============================================================================ */
+'use strict';
+
+var CRUISE = { sear: 4, rest: 15 };
+var NEAR_SCALE = 2;       // 临近起锅：仍然推进，但留出反应时间
+var NOTICE_SEC = 2.5;     // 普通提示的减速时长（真实秒）
+
+function createPace() {
+  var stage = 'sear';
+  var auto = true;        // 玩家是否允许自动快进
+  var pressed = false;    // 按住按钮临时快进
+  var slowLeft = 0;
+  var near = false;
+  var stopped = false;
+
+  function cruise() { return near ? NEAR_SCALE : CRUISE[stage]; }
+
+  function scale() {
+    if (pressed) return cruise();
+    if (!auto || stopped || slowLeft > 0) return 1;
+    return cruise();
+  }
+
+  return {
+    reset: function (nextStage, leadSec) {
+      stage = nextStage;
+      slowLeft = leadSec || 0;
+      near = false;
+      stopped = false;
+      pressed = false;
+    },
+    tick: function (dt) {
+      if (slowLeft > 0) slowLeft = Math.max(0, slowLeft - dt);
+    },
+    scale: scale,
+    press: function (on) { pressed = !!on; },
+    toggle: function () {
+      if (scale() > 1) {
+        auto = false;
+      } else {
+        auto = true;
+        stopped = false;
+        slowLeft = 0;
+      }
+    },
+    // kind: 'notice' 减速片刻 | 'near' 之后只以 2 倍前进 | 'final' 停在 1 倍
+    // 返回是否真的从快进降了下来，供调用方决定要不要响提示音
+    brake: function (kind) {
+      var wasFast = scale() > 1;
+      if (kind === 'final') stopped = true;
+      else slowLeft = NOTICE_SEC;
+      if (kind === 'near') near = true;
+      pressed = false;
+      return wasFast;
+    }
+  };
+}
+
+module.exports = { createPace: createPace };
+    return module.exports;
+  })();
+  var SteakFirstOrder = (function () {
+    var module = { exports: {} };
+/* ============================================================================
+ * 第一单「试刀单」：打开游戏时牛排已在锅里，玩家只做四个动作
+ *   翻面 → 关火 → 下黄油 → 看余温预测起锅
+ * 火力由主厨代管，轮到玩家时物理时间暂停等待；由 scripts/build.mjs 内嵌进 game.js
+ * ============================================================================ */
+'use strict';
+
+var ORDER = {
+  guest: '三分熟，别煎老了',
+  targetC: 55.5,
+  windowC: [52.5, 58.5],    // 结算会标成「三分熟」的中心温范围
+  bestC: [54, 57],          // 其中最稳的正中段
+  forcePullC: 64,           // 预测余温到这里还不起锅，主厨代为起锅
+  sim: {
+    cutId: 'ribeye',
+    gradeId: 'aus_m6',
+    panId: 'tri_ply_stainless',
+    oilId: 'canola_oil',
+    surfaceStateId: 'pat_dry',
+    thicknessMm: 20,
+    initialPanTempC: 200,
+    targetCoreC: 55.5
+  }
+};
+
+var PRECOOK = { watts: 700, sec: 90 };
+var HEAT = { watts: 1500, sec: 20 };
+var BUTTER_PAN_C = 155;
+var BASTE_SEC = 10;
+var BASTE_TAIL_SEC = 40;    // 等待起锅期间继续勺淋的时长
+
+// 每个节拍的物理时间倍率；0 表示停下来等玩家
+var BEAT_SCALE = { flip: 0, heat: 4, off: 0, cool: 9, butter: 0, baste: 4, pull: 2, done: 1 };
+
+function createFirstOrder(SI, KB) {
+  var sim = SI.createSimulation(KB, ORDER.sim);
+  var st = sim.state;
+  sim.setStovePowerW(PRECOOK.watts);
+  while (st.searTime < PRECOOK.sec) sim.step();
+
+  var beat = 'flip';
+  var beatAt = st.searTime;
+  var beatPanC = st.panTemp;
+  var fork = null;
+  var forecast = null;
+
+  function enter(next) {
+    beat = next;
+    beatAt = st.searTime;
+    beatPanC = st.panTemp;
+  }
+
+  // 黄油下锅后把锅温稳在榛果香气的温区
+  function holdButterHeat() {
+    sim.setStovePowerW(st.panTemp > 142 ? 250 : (st.panTemp < 136 ? 1300 : 800));
+  }
+
+  return {
+    sim: sim,
+    order: ORDER,
+    beat: function () { return beat; },
+    scale: function () { return BEAT_SCALE[beat]; },
+    forecast: function () { return forecast; },
+    // 自动节拍走到几成（0–1），用来告诉玩家下一步还要等多久
+    progress: function () {
+      var spent = st.searTime - beatAt;
+      if (beat === 'heat') return Math.min(1, spent / HEAT.sec);
+      if (beat === 'baste') return Math.min(1, spent / BASTE_SEC);
+      if (beat === 'cool') return Math.max(0, Math.min(1, (beatPanC - st.panTemp) / (beatPanC - BUTTER_PAN_C)));
+      return 1;
+    },
+
+    // 牛排夹把牛排翻过来的那一刻由游戏调用（翻面本身由游戏执行）
+    flipped: function () {
+      if (beat !== 'flip') return;
+      sim.setStovePowerW(HEAT.watts);
+      enter('heat');
+    },
+
+    act: function (name) {
+      if (name !== beat) return false;
+      if (name === 'off') {
+        sim.setStovePowerW(0);
+        enter('cool');
+        return true;
+      }
+      if (name === 'butter') {
+        sim.setAromatic('garlic', true);
+        sim.setAromatic('thyme', true);
+        sim.addButter();
+        enter('baste');
+        return true;
+      }
+      if (name === 'pull') {
+        enter('done');
+        return true;
+      }
+      return false;
+    },
+
+    // 煎制阶段每走一个物理步调用一次
+    afterStep: function () {
+      var spent = st.searTime - beatAt;
+      if (beat === 'heat' && spent >= HEAT.sec) {
+        enter('off');
+      } else if (beat === 'cool' && st.panTemp <= BUTTER_PAN_C) {
+        enter('butter');
+      } else if (beat === 'baste') {
+        holdButterHeat();
+        sim.triggerBaste(0.3);
+        if (spent >= BASTE_SEC) enter('pull');
+      } else if (beat === 'pull') {
+        holdButterHeat();
+        if (spent < BASTE_TAIL_SEC) sim.triggerBaste(0.3);
+      }
+    },
+
+    // 推算「现在起锅，余温会到几度」。一次推算约需上千步，分摊到多帧避免卡顿
+    tickForecast: function (maxSteps) {
+      if (beat !== 'baste' && beat !== 'pull') return;
+      if (!fork) fork = sim.forkToRest();
+      for (var i = 0; i < maxSteps && !fork.state.restPeakReached; i++) fork.step();
+      if (fork.state.restPeakReached) {
+        forecast = fork.state.peakCoreTemp;
+        fork = null;
+      }
+    },
+
+    mustPull: function () { return beat === 'pull' && forecast !== null && forecast >= ORDER.forcePullC; },
+
+    verdict: function (coreMaxC) {
+      if (coreMaxC < ORDER.windowC[0]) return 'under';
+      return coreMaxC >= ORDER.windowC[1] ? 'over' : 'hit';
+    }
+  };
+}
+
+module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
+    return module.exports;
+  })();
+  /* __EMBED_PLAY_END__ */
+
   /* __EMBED_BGM_START__ */
   var EMBEDDED_BGM_DATA_URL = '';
   /* __EMBED_BGM_END__ */
@@ -1087,8 +1298,6 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
   var TITLE = '你会煎牛排吗';
   var TAU = Math.PI * 2;
   var FIXED_SIM_DT = SI.FIXED_DT; // 0.1 s (10 Hz)
-  var SEAR_FAST_SCALE = 4;
-  var REST_FAST_SCALE = 15;
 
   /* =========================================================================
    * 1. 方案 D（现代极简触觉风）色板与字体
@@ -2030,44 +2239,38 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
   var sim = null;
   var resultReport = null;
   var physAccum = 0;
-  var manualFastMode = false;
-  var holdFastActive = false;
+  var pace = SteakPace.createPace();
   var autoBrakeHitThisStep = false;
   var nearPullNotified = false;
   var restTargetSec = 300;
 
-  // 新手引导状态机（首次进入自动开启，支持随时跳过与首页重看）
+  // 本机只记两件事：旧版教程是否完成、第一单是否完成
   var TUT_STORAGE_KEY = 'steak_perfect_mr_tut_v1';
-  function readTutDone() {
+  var FIRST_ORDER_KEY = 'steak_first_order_v1';
+  function readFlag(key) {
     try {
-      if (isWechat && typeof wx.getStorageSync === 'function') {
-        return wx.getStorageSync(TUT_STORAGE_KEY) === '1';
-      }
-      if (typeof window !== 'undefined' && window.localStorage) {
-        return window.localStorage.getItem(TUT_STORAGE_KEY) === '1';
-      }
+      if (isWechat && typeof wx.getStorageSync === 'function') return wx.getStorageSync(key) === '1';
+      if (typeof window !== 'undefined' && window.localStorage) return window.localStorage.getItem(key) === '1';
     } catch (_e) { /* ignore */ }
     return false;
   }
-  function writeTutDone(done) {
+  function writeFlag(key) {
     try {
-      var val = done ? '1' : '';
-      if (isWechat && typeof wx.setStorageSync === 'function') {
-        wx.setStorageSync(TUT_STORAGE_KEY, val);
-      } else if (typeof window !== 'undefined' && window.localStorage) {
-        if (done) window.localStorage.setItem(TUT_STORAGE_KEY, '1');
-        else window.localStorage.removeItem(TUT_STORAGE_KEY);
-      }
+      if (isWechat && typeof wx.setStorageSync === 'function') wx.setStorageSync(key, '1');
+      else if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(key, '1');
     } catch (_e) { /* ignore */ }
   }
-  var initialTutDone = readTutDone();
+
+  // 第一单：新玩家打开游戏直接进入；完成或跳过后改为从首页进入
+  var firstOrder = null;          // 进行中的导演对象，见 play/first_order.js
+  var firstOrderVerdict = null;   // 刚结束的第一单结果：'hit' | 'under' | 'over'
+  var forecastShown = 0;          // 余温预测的平滑显示值
+  var restPeakHold = 0;
+
+  // 逐步提示：第一单之后「自己掌火」时开启，也可在自由厨房点「教学」打开
   var tutorial = {
     active: false,
-    done: initialTutDone,
-    usedSearFast: false,
-    bastedOnce: false,
-    basteSimSec: 0,
-    usedRestFast: false,
+    stepId: null,        // 上一次显示的步骤，换到需要动手的新步骤时先减速
     justFinished: false
   };
   var tutAnchors = {};
@@ -2183,11 +2386,8 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
 
   function getActiveTimeScale() {
     if (phase !== 'playing') return 1;
-    var fastOn = manualFastMode || holdFastActive;
-    if (!fastOn) return 1;
-    if (subPhase === 'sear') return SEAR_FAST_SCALE;
-    if (subPhase === 'rest') return REST_FAST_SCALE;
-    return 1;
+    if (firstOrder && subPhase === 'sear') return firstOrder.scale();
+    return subPhase === 'sear' || subPhase === 'rest' ? pace.scale() : 1;
   }
 
   // 燃气旋钮角度 (-135° .. +135°) 与真实功率 (0W .. 2100W) 双向映射
@@ -2235,10 +2435,8 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     if (popups.length > 4) popups.shift();
   }
 
-  function triggerAutoBrake(popupText, color) {
-    if (!manualFastMode && !holdFastActive) return;
-    manualFastMode = false;
-    holdFastActive = false;
+  function triggerAutoBrake(popupText, color, kind) {
+    if (!pace.brake(kind || 'notice')) return;
     autoBrakeHitThisStep = true;
     playSfx('chime');
     if (popupText) {
@@ -2264,19 +2462,9 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
   /* =========================================================================
    * 6. 流程状态切换与交互动作
    * ========================================================================= */
-  function startTutorial(resetToHome) {
-    ensureAudio();
-    playSfx('tap');
+  function startTutorial() {
     tutorial.active = true;
-    tutorial.usedSearFast = false;
-    tutorial.bastedOnce = false;
-    tutorial.basteSimSec = 0;
-    tutorial.usedRestFast = false;
     tutorial.justFinished = false;
-    if (resetToHome) {
-      if (phase !== 'title') goHome();
-      titleView = 'setup';
-    }
   }
 
   function openGuide() {
@@ -2317,17 +2505,85 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     playSfx('tap');
     tutorial.active = false;
     tutorial.justFinished = false;
-    tutorial.done = true;
-    writeTutDone(true);
+    writeFlag(TUT_STORAGE_KEY);
     spawnPopup('已跳过引导', 360, safeTopY + 130, PAL.inkSoft);
   }
 
   function completeTutorial() {
     if (!tutorial.active) return;
     tutorial.active = false;
-    tutorial.done = true;
     tutorial.justFinished = true;
-    writeTutDone(true);
+    writeFlag(TUT_STORAGE_KEY);
+  }
+
+  /* ---------- 第一单：开场牛排已在锅里，见 play/first_order.js ---------- */
+  function startFirstOrder() {
+    firstOrder = SteakFirstOrder.createFirstOrder(SI, KB);
+    firstOrderVerdict = null;
+    sim = firstOrder.sim;
+    resultReport = null;
+    phase = 'playing';
+    subPhase = 'sear';
+    tutorial.active = false;
+    tutorial.justFinished = false;
+    thermalMirrorOn = false;
+    chefReviewOpen = false;
+    chefReviewUnlocked = false;
+    herbsMenuOpen = false;
+    aromaticDrops = {};
+    aromaticDropSeq = 0;
+    physAccum = 0;
+    forecastShown = 0;
+    restPeakHold = 0;
+    restTargetSec = 90;
+    particles = [];
+    popups = [];
+    basteSpoon.active = false;
+    basteSpoon.timer = 0;
+    tongsFlip.active = false;
+    tongsFlip.progress = 0;
+    emitPhase();
+  }
+
+  function skipFirstOrder() {
+    writeFlag(FIRST_ORDER_KEY);
+    goHome();
+  }
+
+  // 第一单只有一个大按钮：当前节拍要玩家做什么，点下去就做什么
+  function doFirstOrderAction() {
+    var beat = firstOrder.beat();
+    if (beat === 'flip') {
+      startTongsFlip(0, -1);
+    } else if (beat === 'off' && firstOrder.act('off')) {
+      playSfx('knob');
+      triggerHaptic();
+    } else if (beat === 'butter' && firstOrder.act('butter')) {
+      assignAromaticDrop('garlic');
+      assignAromaticDrop('thyme');
+      playSfx('drop');
+      playSfx('sizzleBurst');
+      triggerHaptic();
+    } else if (beat === 'pull') {
+      pullFirstOrder();
+    }
+  }
+
+  function pullFirstOrder() {
+    firstOrder.act('pull');
+    triggerHaptic();
+    startRestPhase();
+  }
+
+  // 第一单之后的第二局：同样的薄切眼肉和不锈钢锅，火力交给玩家，配逐步提示
+  function startSoloRound() {
+    cutIdx = 1;
+    gradeIdx = 0;
+    thickIdx = 0;
+    panIdx = 2;
+    oilIdx = 0;
+    startPrep();
+    startTutorial();
   }
 
   function startPrep() {
@@ -2338,10 +2594,10 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     chefReviewOpen = false;
     chefReviewUnlocked = false;
     tutorial.justFinished = false;
+    firstOrder = null;
+    firstOrderVerdict = null;
     prepWipedCount = 0;
     wipeAnim = 0;
-    manualFastMode = false;
-    holdFastActive = false;
     herbsMenuOpen = false;
     sim = null;
     resultReport = null;
@@ -2367,11 +2623,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     playSfx('drop');
     subPhase = 'sear';
     chefReviewOpen = false;
-    manualFastMode = false;
-    holdFastActive = false;
-    tutorial.usedSearFast = false;
-    tutorial.bastedOnce = false;
-    tutorial.basteSimSec = 0;
+    pace.reset('sear', 1.5);
     herbsMenuOpen = false;
     aromaticDrops = {};
     aromaticDropSeq = 0;
@@ -2389,7 +2641,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     var oilData = curOil().data;
     // 起锅初始锅温（确保默认不粘锅或橄榄油不瞬间冒黑烟）
     var initPan = panData.id === 'non_stick' ? 196 : (oilData && oilData.smoke_point_c.default <= 195 ? 186 : 200);
-    var initLvl = panData.id === 'non_stick' ? 2 : 3;
+    var initLvl = panData.id === 'non_stick' || tutorial.active ? 2 : 3;
     sim = SI.createSimulation(KB, {
       cutId: curCut().id,
       gradeId: curGrade().id,
@@ -2409,6 +2661,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
   // 启动不锈钢牛排夹 180° 翻面动画（中段 90° 物理翻转，落锅震动 + 滋滋爆音）
   function startTongsFlip(dx, dy) {
     if (!sim || subPhase !== 'sear' || tongsFlip.active) return;
+    if (firstOrder && firstOrder.beat() !== 'flip') return;
     ensureAudio();
     playSfx('switch');
     herbsMenuOpen = false;
@@ -2432,10 +2685,10 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
       if (sim.state.panTemp > 160) spawnPopup('黄油过热', 340, searPopupY, PAL.stamp);
       else if (sim.state.panTemp >= 120 && sim.state.panTemp <= 145) spawnPopup('黄油榛果', 340, searPopupY, PAL.sage);
     } else {
-      sim.triggerBaste(0.95);
+      // 一次勺淋约一秒真实时间：快进时按倍率放大，免得要狂点
+      sim.triggerBaste(0.95 * getActiveTimeScale());
       basteSpoon.active = true;
       basteSpoon.timer = 0.85;
-      tutorial.bastedOnce = true;
       playSfx('tap');
     }
   }
@@ -2448,9 +2701,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     sim.startRest();
     subPhase = 'rest';
     herbsMenuOpen = false;
-    manualFastMode = false;
-    holdFastActive = false;
-    tutorial.usedRestFast = false;
+    pace.reset('rest', 0.8);
     physAccum = 0;
     particles = [];
     popups = [];
@@ -2461,8 +2712,6 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     ensureAudio();
     playSfx('tap');
     subPhase = 'slice';
-    manualFastMode = false;
-    holdFastActive = false;
     sliced = false;
     sliceProgress = 0;
     sliceTrail = [];
@@ -2471,7 +2720,33 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
   }
 
   // 三段式弹性舞台布局计算（煎制 / 醒肉 / 切开共用单一数据源，同步绘制、粒子、弹窗与触控坐标）
+  // 第一单：顾客点单 + 大灶台 + 一句话指引 + 余温预测条 + 一个大按钮
+  function getFirstOrderLayout() {
+    var btnH = 108;
+    var btnY = safeBottomY - btnH;
+    var gaugeY = btnY - 92;
+    var coachY = gaugeY - 92;
+    var guestY = safeTopY + 70;
+    var guestH = 96;
+    var stageTop = guestY + guestH + 20;
+    var stageH = (coachY - 34) - stageTop;
+    var panR = Math.round(clamp(stageH * 0.43, 150, 232));
+    return {
+      btnH: btnH,
+      btnY: btnY,
+      gaugeY: gaugeY,
+      coachY: coachY,
+      guestY: guestY,
+      guestH: guestH,
+      panR: panR,
+      panScale: panR / 196,
+      panCx: 344,
+      panCy: Math.round(stageTop + stageH * 0.5)
+    };
+  }
+
   function getSearStageLayout() {
+    if (firstOrder) return getFirstOrderLayout();
     var knobBgR = 110;
     var knobCx = 190;
     var knobCy = safeBottomY - knobBgR;
@@ -2607,6 +2882,11 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     particles = [];
     silenceCookLoops();
     completeTutorial();
+    if (firstOrder) {
+      firstOrderVerdict = firstOrder.verdict(resultReport.coreMax);
+      firstOrder = null;
+      writeFlag(FIRST_ORDER_KEY);
+    }
     AudioManager.playResultStinger(resultReport ? resultReport.stamp : 'B');
     emitPhase();
   }
@@ -2617,11 +2897,12 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     subPhase = 'prep';
     chefReviewOpen = false;
     chefReviewUnlocked = false;
+    tutorial.active = false;
     tutorial.justFinished = false;
+    firstOrder = null;
+    firstOrderVerdict = null;
     sliced = false;
     sliceProgress = 0;
-    manualFastMode = false;
-    holdFastActive = false;
     herbsMenuOpen = false;
     aromaticDrops = {};
     aromaticDropSeq = 0;
@@ -2650,11 +2931,27 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
    * ========================================================================= */
   function stepSimOnce() {
     if (!sim) return;
-    var stPre = sim.state;
-    var wasBasting = subPhase === 'sear' && stPre.butterAdded && stPre.bastingActiveTimer > 0 && stPre.posture !== 'edge';
     var ev = sim.step();
     var st = sim.state;
-    if (wasBasting) tutorial.basteSimSec += SI.FIXED_DT;
+
+    // 第一单由导演推进节拍，不弹常规提示
+    if (firstOrder && subPhase === 'sear') {
+      firstOrder.afterStep();
+      if (st.bastingActiveTimer > 0) {
+        basteSpoon.active = true;
+        basteSpoon.timer = 0.3;
+      }
+      if (firstOrder.scale() === 0) {
+        autoBrakeHitThisStep = true;
+        playSfx('chime');
+      }
+      if (firstOrder.mustPull()) {
+        autoBrakeHitThisStep = true;
+        pullFirstOrder();
+      }
+      return;
+    }
+    if (tutorial.active) slowForNewStep();
     var searAnchorY = getSearStageLayout().panCy - 44;
     var anchorX = thermalMirrorOn ? 278 : 324;
     var anchorY = searAnchorY;
@@ -2681,16 +2978,16 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
         triggerAutoBrake('油边金黄', PAL.butterLip);
       }
 
-      var pullEst = st.cut.recommended_core_temp_c.ideal - 5.2;
+      var pullEst = st.targetCoreC - 5.2;
       if (!nearPullNotified && sim.getCoreTemp() >= pullEst - 3.0) {
         nearPullNotified = true;
         spawnPopup('临近起锅', anchorX, anchorY - 16, PAL.accent);
-        triggerAutoBrake('临近起锅', PAL.accent);
+        triggerAutoBrake('临近起锅', PAL.accent, 'near');
       }
     } else if (subPhase === 'rest') {
       if (ev.restPeakReached) {
         spawnPopup('余温达峰', 360, getRestStageLayout().steakCy - 64, PAL.accent);
-        triggerAutoBrake('余温达峰', PAL.accent);
+        triggerAutoBrake('余温达峰', PAL.accent, 'final');
       }
     }
   }
@@ -2802,6 +3099,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
       if (!tongsFlip.swapped && tongsFlip.progress >= 0.47 && sim) {
         tongsFlip.swapped = true;
         sim.flip();
+        if (firstOrder) firstOrder.flipped();
       }
       if (!tongsFlip.landed && tongsFlip.progress >= 0.74) {
         tongsFlip.landed = true;
@@ -2811,6 +3109,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
         triggerHaptic();
         var burstLay = getSearStageLayout();
         emitBurstAtPan(burstLay.panCx, burstLay.panCy + 6);
+        if (firstOrder) spawnPopup('焦壳出来了', burstLay.panCx, burstLay.panCy - burstLay.panR * 0.62, PAL.accent);
       }
       if (tongsFlip.progress >= 1.0) {
         tongsFlip.active = false;
@@ -2825,10 +3124,20 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     }
 
     if (speedBtnHolding && performance.now() - speedBtnDownAt >= 280) {
-      holdFastActive = true;
+      pace.press(true);
       speedBtnUsedHold = true;
-      if (subPhase === 'sear') tutorial.usedSearFast = true;
-      else if (subPhase === 'rest') tutorial.usedRestFast = true;
+    }
+    if (phase === 'playing') pace.tick(dt);
+
+    if (firstOrder) {
+      // 余温预测分摊到每一帧推进；醒肉达峰后短暂停留，自动进入切开
+      if (subPhase === 'sear') firstOrder.tickForecast(150);
+      var fc = firstOrder.forecast();
+      if (fc !== null) forecastShown = forecastShown ? forecastShown + (fc - forecastShown) * Math.min(1, dt * 8) : fc;
+      if (subPhase === 'rest' && sim.state.restPeakReached) {
+        restPeakHold += dt;
+        if (restPeakHold >= 0.9) enterSlicePhase();
+      }
     }
 
     // 切开页：自动刀切动画（点按或托管模式下完整播放牛排刀沿逆纹斜切过程）
@@ -4465,51 +4774,43 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     }
     ctx.restore();
 
-    regHit('menu_pan_play', cardX, cardY, cardW, cardH, function () {
-      playSfx('tap');
-      tutorial.active = false;
-      tutorial.justFinished = false;
-      titleView = 'setup';
-    });
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkSoft;
+    ctx.font = 'bold 24px ' + FONT_FAMILY;
+    ctx.fillText([curCut().label, curThick().label, curPan().label].join(' · '), 360, cardY + cardH - 44);
+    regHit('menu_pan_setup', cardX, cardY, cardW, cardH, openFreeKitchen);
 
     drawKeycap('btn_menu_play', 34, playBtnY, 652, playBtnH, '开始游戏', {
       fill: PAL.accent,
       lip: PAL.accentLip,
       fontSize: 34,
       radius: 24,
-      onTap: function () {
-        playSfx('tap');
-        tutorial.active = false;
-        tutorial.justFinished = false;
-        titleView = 'setup';
-      }
+      onTap: startPrep
     });
 
-    var gap = 18;
-    var hw = (652 - gap) * 0.5;
-    drawKeycap('btn_menu_tut', 34, subBtnY, hw, subBtnH, '新手教程', {
-      fill: PAL.zone,
-      lip: PAL.zoneLip,
-      textCol: PAL.ink,
-      fontSize: 28,
-      radius: 22,
-      onTap: function () { startTutorial(true); }
-    });
-    if (!tutorial.done) {
-      ctx.fillStyle = PAL.accent;
-      ctx.beginPath();
-      ctx.arc(34 + hw - 22, subBtnY + 20, 6, 0, TAU);
-      ctx.fill();
+    var links = [
+      { id: 'btn_menu_setup', label: '自由厨房', onTap: openFreeKitchen },
+      { id: 'btn_menu_first', label: '重玩第一单', onTap: function () { playSfx('tap'); startFirstOrder(); } },
+      { id: 'btn_menu_guide', label: '牛排知识库', onTap: openGuide }
+    ];
+    var gap = 14;
+    var lw = (652 - gap * 2) / 3;
+    for (var li = 0; li < links.length; li++) {
+      drawKeycap(links[li].id, 34 + li * (lw + gap), subBtnY, lw, subBtnH, links[li].label, {
+        fill: PAL.zone,
+        lip: PAL.zoneLip,
+        textCol: PAL.ink,
+        fontSize: 25,
+        radius: 22,
+        onTap: links[li].onTap
+      });
     }
+  }
 
-    drawKeycap('btn_menu_guide', 34 + hw + gap, subBtnY, hw, subBtnH, '牛排知识库', {
-      fill: PAL.zone,
-      lip: PAL.zoneLip,
-      textCol: PAL.ink,
-      fontSize: 28,
-      radius: 22,
-      onTap: openGuide
-    });
+  function openFreeKitchen() {
+    playSfx('tap');
+    titleView = 'setup';
   }
 
   // 屏 1：选材配置页（01：锅具预览 0.30 * usableH，5 行选项放宽至 10–12px 间距，「开始」吸底）
@@ -4532,8 +4833,8 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PAL.ink;
-    ctx.font = '900 54px ' + FONT_FAMILY;
-    ctx.fillText(TITLE, 360, top + 38);
+    ctx.font = '900 46px ' + FONT_FAMILY;
+    ctx.fillText('自由厨房', 360, top + 38);
 
     if (!tutorial.active) {
       roundRectPath(ctx, 604, top + 16, 82, 40, 20);
@@ -4544,7 +4845,10 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
       ctx.fillStyle = PAL.inkSoft;
       ctx.font = 'bold 20px ' + FONT_FAMILY;
       ctx.fillText('教学', 645, top + 37);
-      regHit('btn_tutorial_replay', 600, top + 12, 90, 48, function () { startTutorial(false); });
+      regHit('btn_tutorial_replay', 600, top + 12, 90, 48, function () {
+        playSfx('tap');
+        startTutorial();
+      });
     }
 
     var headerBottom = top + 72;
@@ -4924,42 +5228,8 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
   }
 
   // 屏 3：煎制页（03：铁锅舞台 0.45 * usableH / 1.08x 放大，操控行与放大旋钮间留出 >= 24px 垂直间距且整体吸底）
-  function drawSearScreen(alpha) {
-    if (!sim) return;
-    var st = sim.state;
-    var dispPan = lerp(st.prevPanTemp, st.panTemp, alpha);
-    var dispCore = (lerp(st.prevT[9], st.T[9], alpha) + lerp(st.prevT[10], st.T[10], alpha)) * 0.5;
-    var activeScale = getActiveTimeScale();
-
-    var y = safeTopY;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = PAL.inkMuted;
-    ctx.font = 'bold 18px ' + FONT_FAMILY;
-    ctx.fillText('锅温', 34, y + 8);
-    ctx.fillStyle = st.oilSmoking || st.coatingOverheat ? PAL.stamp : PAL.ink;
-    ctx.font = '900 40px ' + FONT_FAMILY;
-    ctx.fillText(Math.round(dispPan) + '℃', 34, y + 48);
-
-    ctx.fillStyle = PAL.inkMuted;
-    ctx.font = 'bold 18px ' + FONT_FAMILY;
-    ctx.fillText('中心温', 196, y + 8);
-    ctx.fillStyle = PAL.accent;
-    ctx.font = '900 40px ' + FONT_FAMILY;
-    ctx.fillText(dispCore.toFixed(1) + '℃', 196, y + 48);
-
-    // 真实物理模拟计时器（与 1倍/4倍 物理步进时间轴严格对齐，等宽不抖动）
-    ctx.fillStyle = PAL.inkMuted;
-    ctx.font = 'bold 18px ' + FONT_FAMILY;
-    ctx.fillText('计时', 382, y + 8);
-    drawTabularClock(380, y + 48, formatClock(st.searTime), 40, PAL.ink);
-
-    drawIconButtons(686, y + 26);
-    if (activeScale > 1) {
-      drawFastBadge(686, y + 66, '快进中 · 四倍');
-    }
-
-    var L = getSearStageLayout();
+  // 灶台舞台：锅、香料、牛排、牛排夹与淋油勺（常规煎制与第一单共用）
+  function drawPanStage(L, st, dispPan) {
     var shakeX = panShake > 0 ? Math.sin(performance.now() * 0.08) * panShake * 6 : 0;
     var shakeY = panShake > 0 ? Math.cos(performance.now() * 0.09) * panShake * 4 : 0;
     var panCx = L.panCx + shakeX;
@@ -5068,16 +5338,215 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     }
 
     regHit('sear_steak', panCx - Math.round(135 * L.panScale), panCy - Math.round(102 * L.panScale), Math.round(270 * L.panScale), Math.round(204 * L.panScale), function () {
-      if (st.butterAdded) doButterAction();
+      if (firstOrder) doFirstOrderAction();
+      else if (st.butterAdded) doButterAction();
       else startTongsFlip(0, -1);
     });
+  }
 
+  // 第一单各节拍的一句话指引与大按钮文案；waiting 表示正在自动推进，按钮显示进度
+  var FIRST_ORDER_BEATS = {
+    flip: { coach: '底面煎好了，翻过来看看', btn: '翻面' },
+    heat: { coach: '另一面正在上色', btn: '关火', waiting: true },
+    off: { coach: '两面都上色了，关火降温', btn: '关火' },
+    cool: { coach: '锅凉一点，黄油才不会焦', btn: '下黄油', waiting: true },
+    butter: { coach: '锅温正好，下黄油', btn: '下黄油' },
+    baste: { coach: '热黄油淋上去，香味出来了', btn: '起锅', waiting: true },
+    pull: { coach: '离火后还会继续升温，进绿区就起锅', btn: '起锅' }
+  };
+
+  function drawFirstOrderHeader() {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 34px ' + FONT_FAMILY;
+    ctx.fillText('第一单', 34, safeTopY + 28);
+    drawMuteIcon(566, safeTopY + 28);
+    roundRectPath(ctx, 604, safeTopY + 8, 82, 40, 20);
+    ctx.fillStyle = PAL.zone;
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = PAL.inkSoft;
+    ctx.font = 'bold 20px ' + FONT_FAMILY;
+    ctx.fillText('跳过', 645, safeTopY + 29);
+    regHit('btn_first_skip', 596, safeTopY, 98, 56, function () {
+      playSfx('tap');
+      skipFirstOrder();
+    });
+  }
+
+  // 余温预测条：指针落在绿区内起锅，切开就是顾客要的熟度
+  function drawForecastGauge(y) {
+    var lo = 44;
+    var hi = 72;
+    var x0 = 60;
+    var w = 600;
+    var win = firstOrder.order.windowC;
+    var best = firstOrder.order.bestC;
+    function px(c) { return x0 + (clamp(c, lo, hi) - lo) / (hi - lo) * w; }
+    var inZone = forecastShown >= win[0] && forecastShown <= win[1];
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkSoft;
+    ctx.font = 'bold 22px ' + FONT_FAMILY;
+    ctx.fillText('现在起锅，切开会是 ' + forecastShown.toFixed(1) + '℃', 360, y - 34);
+
+    roundRectPath(ctx, x0, y, w, 22, 11);
+    ctx.fillStyle = PAL.zoneDeep;
+    ctx.fill();
+    ctx.save();
+    roundRectPath(ctx, x0, y, w, 22, 11);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(184,59,42,0.30)';
+    ctx.fillRect(px(win[1]), y, x0 + w - px(win[1]), 22);
+    ctx.fillStyle = PAL.sage;
+    ctx.globalAlpha = 0.55;
+    ctx.fillRect(px(win[0]), y, px(win[1]) - px(win[0]), 22);
+    ctx.globalAlpha = 1;
+    ctx.fillRect(px(best[0]), y, px(best[1]) - px(best[0]), 22);
+    ctx.restore();
+
+    ctx.font = 'bold 18px ' + FONT_FAMILY;
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.textAlign = 'left';
+    ctx.fillText('偏生', x0 + 2, y + 44);
+    ctx.textAlign = 'right';
+    ctx.fillText('偏老', x0 + w - 2, y + 44);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = PAL.sage;
+    ctx.fillText('三分熟', (px(win[0]) + px(win[1])) * 0.5, y + 44);
+
+    var mx = px(forecastShown);
+    ctx.fillStyle = inZone ? PAL.sageLip : PAL.ink;
+    roundRectPath(ctx, mx - 6, y - 9, 12, 40, 6);
+    ctx.fill();
+    ctx.strokeStyle = PAL.paper;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    return inZone;
+  }
+
+  function drawFirstOrderSear(st, dispPan) {
+    var L = getFirstOrderLayout();
+    var beat = firstOrder.beat();
+    var ui = FIRST_ORDER_BEATS[beat];
+    if (!ui) return;
+    drawFirstOrderHeader();
+
+    // 顾客点单气泡
+    roundRectPath(ctx, 34, L.guestY, 652, L.guestH, 26);
+    ctx.fillStyle = PAL.paper;
+    ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = 'bold 18px ' + FONT_FAMILY;
+    ctx.fillText('客人点单', 62, L.guestY + 27);
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 34px ' + FONT_FAMILY;
+    ctx.fillText('「' + firstOrder.order.guest + '」', 48, L.guestY + 63);
+
+    drawPanStage(L, st, dispPan);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 30px ' + FONT_FAMILY;
+    ctx.fillText(ui.coach, 360, L.coachY);
+
+    var gaugeOn = (beat === 'baste' || beat === 'pull') && forecastShown > 0;
+    var inZone = gaugeOn && drawForecastGauge(L.gaugeY);
+    if (beat === 'cool' || beat === 'butter') {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = beat === 'butter' ? PAL.sage : PAL.accent;
+      ctx.font = '900 46px ' + FONT_FAMILY;
+      ctx.fillText('锅温 ' + Math.round(dispPan) + '℃', 360, L.gaugeY + 2);
+    }
+
+    if (ui.waiting) {
+      // 自动推进中：按钮位置显示进度，满了才轮到玩家
+      roundRectPath(ctx, 34, L.btnY, 652, L.btnH, 26);
+      ctx.fillStyle = PAL.zone;
+      ctx.fill();
+      ctx.save();
+      roundRectPath(ctx, 34, L.btnY, 652, L.btnH, 26);
+      ctx.clip();
+      ctx.fillStyle = PAL.zoneDeep;
+      ctx.fillRect(34, L.btnY, 652 * firstOrder.progress(), L.btnH);
+      ctx.restore();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = PAL.inkMuted;
+      ctx.font = 'bold 34px ' + FONT_FAMILY;
+      ctx.fillText(ui.btn, 360, L.btnY + L.btnH * 0.5 + 1);
+      return;
+    }
+
+    var urgent = beat !== 'pull' || inZone;
+    if (urgent && !tongsFlip.active) {
+      var pulse = (Math.sin(performance.now() * 0.0065) + 1) * 0.5;
+      var pad = 6 + pulse * 8;
+      roundRectPath(ctx, 34 - pad, L.btnY - pad, 652 + pad * 2, L.btnH + 4 + pad * 2, 26 + pad);
+      ctx.strokeStyle = 'rgba(200,90,50,' + (0.5 - pulse * 0.36).toFixed(2) + ')';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+    }
+    drawKeycap('btn_first_action', 34, L.btnY, 652, L.btnH, ui.btn, {
+      fill: urgent ? PAL.accent : PAL.ink,
+      lip: urgent ? PAL.accentLip : '#151413',
+      fontSize: 38,
+      radius: 26,
+      onTap: doFirstOrderAction
+    });
+  }
+
+  function drawSearScreen(alpha) {
+    if (!sim) return;
+    var st = sim.state;
+    var dispPan = lerp(st.prevPanTemp, st.panTemp, alpha);
+    var dispCore = (lerp(st.prevT[9], st.T[9], alpha) + lerp(st.prevT[10], st.T[10], alpha)) * 0.5;
+    if (firstOrder) {
+      drawFirstOrderSear(st, dispPan);
+      return;
+    }
+    var activeScale = getActiveTimeScale();
+
+    var y = safeTopY;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = 'bold 18px ' + FONT_FAMILY;
+    ctx.fillText('锅温', 34, y + 8);
+    ctx.fillStyle = st.oilSmoking || st.coatingOverheat ? PAL.stamp : PAL.ink;
+    ctx.font = '900 40px ' + FONT_FAMILY;
+    ctx.fillText(Math.round(dispPan) + '℃', 34, y + 48);
+
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = 'bold 18px ' + FONT_FAMILY;
+    ctx.fillText('中心温', 196, y + 8);
+    ctx.fillStyle = PAL.accent;
+    ctx.font = '900 40px ' + FONT_FAMILY;
+    ctx.fillText(dispCore.toFixed(1) + '℃', 196, y + 48);
+
+    // 真实物理模拟计时器（与 1倍/4倍 物理步进时间轴严格对齐，等宽不抖动）
+    ctx.fillStyle = PAL.inkMuted;
+    ctx.font = 'bold 18px ' + FONT_FAMILY;
+    ctx.fillText('计时', 382, y + 8);
+    drawTabularClock(380, y + 48, formatClock(st.searTime), 40, PAL.ink);
+
+    drawIconButtons(686, y + 26);
+    if (activeScale > 1) {
+      drawFastBadge(686, y + 66, activeScale > 2 ? '快进中 · 四倍' : '快进中 · 二倍');
+    }
+
+    var L = getSearStageLayout();
+    drawPanStage(L, st, dispPan);
     if (thermalMirrorOn) {
       drawThermalStrip(556, L.stripY, 34, L.stripH, alpha, true, false);
     }
 
     var isFast = activeScale > 1;
-    drawKeycap('btn_speed', 546, L.speedBtnY, 140, 70, isFast ? '快进4倍' : '真实1倍', {
+    drawKeycap('btn_speed', 546, L.speedBtnY, 140, 70, isFast ? ('快进' + activeScale + '倍') : '真实1倍', {
       fill: isFast ? PAL.accent : PAL.zone,
       lip: isFast ? PAL.accentLip : PAL.zoneLip,
       textCol: isFast ? '#FCFBF7' : PAL.ink,
@@ -5147,7 +5616,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     var knobCy = L.knobCy;
     drawStoveKnob(L.knobCx, knobCy);
 
-    var nearPull = dispCore >= st.cut.recommended_core_temp_c.ideal - 7.0;
+    var nearPull = dispCore >= st.targetCoreC - 7.0;
     drawKeycap('btn_rest', 368, knobCy - 44, 318, 88, '起锅', {
       fill: nearPull ? PAL.accent : PAL.ink,
       lip: nearPull ? PAL.accentLip : '#151413',
@@ -5226,7 +5695,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     ctx.fillText('醒肉', 36, safeTopY + 8);
     drawTabularClock(34, safeTopY + 46, formatClock(st.restTime), 38, PAL.ink);
 
-    drawIconButtons(686, safeTopY + 24);
+    if (!firstOrder) drawIconButtons(686, safeTopY + 24);
     if (activeScale > 1) {
       drawFastBadge(686, safeTopY + 62, '快进中 · 十五倍');
     }
@@ -5301,6 +5770,13 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     ctx.fill();
 
     var btnY = L.btnY;
+    if (firstOrder) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = PAL.ink;
+      ctx.font = '900 30px ' + FONT_FAMILY;
+      ctx.fillText(st.restPeakReached ? '温度到顶，可以切了' : '已经离火，中心还在升温', 360, btnY + 30);
+      return;
+    }
     var isFast = activeScale > 1;
     drawKeycap('btn_speed', 34, btnY, 270, L.btnH, isFast ? '快进15倍' : '真实1倍', {
       fill: isFast ? PAL.accent : PAL.zone,
@@ -5328,7 +5804,8 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
   function drawSliceScreen() {
     if (!sim) return;
     var st = sim.state;
-    drawIconButtons(686, safeTopY + 24);
+    if (firstOrder) drawFirstOrderHeader();
+    else drawIconButtons(686, safeTopY + 24);
 
     var L = getSliceStageLayout();
     var matY = L.matY;
@@ -5398,9 +5875,9 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(122,119,114,0.68)';
-      ctx.font = '600 21px ' + FONT_FAMILY;
-      ctx.fillText('沿虚线划开', 360, L.hintY);
+      ctx.fillStyle = PAL.ink;
+      ctx.font = '900 30px ' + FONT_FAMILY;
+      ctx.fillText('沿虚线划一刀', 360, L.hintY);
       ctx.restore();
 
       regHit('slice_zone', 44, matY, 632, matH, triggerAutoKnifeSlice);
@@ -5510,84 +5987,123 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     ctx.fillText(r.stamp, 0, 2);
     ctx.restore();
 
-    var btnH = 86;
-    var btnY = safeBottomY - btnH;
+    var btnH = 92;
+    var subH = 76;
+    var subY = safeBottomY - subH;
+    var btnY = subY - 18 - btnH;
 
-    // 中上：大号无边框 20 层有机切面
+    // 主角是剖面：占满剩余高度
     var tutDoneGap = (!tutorial.active && tutorial.justFinished) ? 76 : 0;
     var zoneY = safeTopY + 92 + tutDoneGap;
-    var zoneH = Math.round(clamp(usableH * 0.195, 192, 254));
-    roundRectPath(ctx, 34, zoneY, 652, zoneH, 28);
+    var zoneH = Math.round(clamp(btnY - zoneY - 280, 210, 560));
+    roundRectPath(ctx, 34, zoneY, 652, zoneH, 32);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
-    var csH = Math.round(zoneH * 0.68);
-    drawOrganicCrossSection(118, Math.round(zoneY + (zoneH - csH) * 0.5), 484, csH);
+    var csH = Math.round(Math.min(zoneH - 56, 300));
+    drawOrganicCrossSection(66, Math.round(zoneY + (zoneH - csH) * 0.5), 588, csH);
 
-    // 3 项关键数值（中心温 / 灰边 / 余温）
-    var mY = zoneY + zoneH + Math.round(clamp(usableH * 0.042, 42, 52));
+    // 剖面下方：评语、丢分最多的一项、三个读数，在剩余空间里均匀排开
+    var infoTop = zoneY + zoneH;
+    var infoH = btnY - infoTop;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = PAL.ink;
+    ctx.font = '900 33px ' + FONT_FAMILY;
+    var quote = wrapTextLines(ctx, '「' + resultQuote(r) + '」', 640);
+    var quoteY = infoTop + infoH * 0.24 - (quote.length - 1) * 22;
+    for (var qi = 0; qi < quote.length; qi++) ctx.fillText(quote[qi], 360, quoteY + qi * 44);
+
+    ctx.fillStyle = PAL.inkSoft;
+    ctx.font = 'bold 22px ' + FONT_FAMILY;
+    ctx.fillText(weakestLine(r, sim.state), 360, infoTop + infoH * 0.49);
+
     var metrics = [
       { k: '中心温', v: r.coreMax.toFixed(1) + '℃', c: PAL.accent },
       { k: '灰边', v: r.grayMm.toFixed(1) + '毫米', c: PAL.ink },
       { k: '余温', v: '+' + r.carryoverC.toFixed(1) + '℃', c: PAL.sage }
     ];
+    var mY = infoTop + infoH * 0.77;
     for (var mi = 0; mi < 3; mi++) {
       var mx = 144 + mi * 216;
-      ctx.textAlign = 'center';
       ctx.fillStyle = PAL.inkMuted;
       ctx.font = 'bold 17px ' + FONT_FAMILY;
-      ctx.fillText(metrics[mi].k, mx, mY - 14);
+      ctx.fillText(metrics[mi].k, mx, mY - 18);
       ctx.fillStyle = metrics[mi].c;
       ctx.font = '900 28px ' + FONT_FAMILY;
-      ctx.fillText(metrics[mi].v, mx, mY + 18);
+      ctx.fillText(metrics[mi].v, mx, mY + 14);
     }
 
-    // 1 句犀利诊断式锐评（底部数字居中在 mY + 18，保证与锐评条顶缘留足呼吸间距）
-    var roastY = mY + Math.round(clamp(usableH * 0.058, 70, 76));
-    var roastBottom = roastY + 24;
-    roundRectPath(ctx, 34, roastY - 24, 652, 48, 24);
-    ctx.fillStyle = PAL.zone;
-    ctx.fill();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = PAL.ink;
-    ctx.font = 'bold 21px ' + FONT_FAMILY;
-    ctx.fillText('「' + r.roast + '」', 360, roastY + 1);
-
-    // 正六边形六维雷达图（弹性区 >= 0.32 * usableH，半径放大 +18%，确保顶部「熟度」与锐评条、底部「融脂」与按钮均 >= 18px 留白）
-    var radarBandH = btnY - roastBottom;
-    var minClearWorld = Math.max(18, Math.round(18 / fitScale));
-    var maxAllowedR = Math.floor((radarBandH - minClearWorld * 2 - 74) * 0.5);
-    var targetR = Math.round(clamp(usableH * 0.122, 134, 150));
-    var radarR = Math.min(targetR, Math.max(96, maxAllowedR));
-    var radarCy = Math.round((roastBottom + btnY) * 0.5);
-    drawHexRadarChart(360, radarCy, radarR, r.dims);
-
-    // 底部三键吸底（再煎一块 / 主厨复盘[无插屏激励] / 换肉）
-    drawKeycap('btn_retry', 34, btnY, 274, btnH, '再煎一块', {
+    var wasFirst = firstOrderVerdict !== null;
+    drawKeycap('btn_retry', 34, btnY, 652, btnH, wasFirst ? '这次自己掌火' : '再煎一块', {
       fill: PAL.accent,
       lip: PAL.accentLip,
-      fontSize: 29,
-      radius: 22,
-      onTap: startPrep
+      fontSize: 34,
+      radius: 24,
+      onTap: wasFirst ? startSoloRound : startPrep
     });
 
-    drawKeycap('btn_chef_review', 324, btnY, 200, btnH, '主厨复盘', {
-      fill: PAL.sage,
-      lip: PAL.sageLip,
-      textCol: '#FCFBF7',
-      fontSize: 27,
-      radius: 22,
-      onTap: requestChefReview
-    });
+    var links = [
+      { id: 'btn_chef_review', label: '详细复盘', onTap: openChefReview },
+      wasFirst
+        ? { id: 'btn_first_again', label: '重煎这单', onTap: function () { playSfx('tap'); startFirstOrder(); } }
+        : { id: 'btn_change', label: '换块肉', onTap: goSetup }
+    ];
+    if (isWechat && typeof wx.shareAppMessage === 'function') {
+      links.push({ id: 'btn_share', label: '发给朋友', onTap: shareResult });
+    }
+    var gap = 14;
+    var lw = (652 - gap * (links.length - 1)) / links.length;
+    for (var li = 0; li < links.length; li++) {
+      drawKeycap(links[li].id, 34 + li * (lw + gap), subY, lw, subH, links[li].label, {
+        fill: PAL.zone,
+        lip: PAL.zoneLip,
+        textCol: PAL.ink,
+        fontSize: 26,
+        radius: 22,
+        onTap: links[li].onTap
+      });
+    }
+  }
 
-    drawKeycap('btn_change', 540, btnY, 146, btnH, '换肉', {
-      fill: PAL.zone,
-      lip: PAL.zoneLip,
-      textCol: PAL.ink,
-      fontSize: 27,
-      radius: 22,
-      onTap: goSetup
-    });
+  // 第一单由客人开口，其余用原有的毒舌评语
+  function resultQuote(report) {
+    if (firstOrderVerdict === 'hit') return '三分熟，就是这个味';
+    if (firstOrderVerdict === 'under') return '里面还有点生，起早了';
+    if (firstOrderVerdict === 'over') return '说好三分熟，煎老了';
+    return report.roast;
+  }
+
+  // 一句话说清丢分最多的是哪一项、为什么
+  function weakestLine(report, st) {
+    var worst = report.dims.reduce(function (a, b) { return b.score < a.score ? b : a; });
+    if (worst.score >= 90) return '六项都在 90 分以上';
+    var why = {
+      '熟度': function () {
+        var gap = Math.abs(report.coreMax - report.targetCore).toFixed(1);
+        return '中心比目标' + (report.coreMax < report.targetCore ? '低' : '高') + '了 ' + gap + '℃';
+      },
+      '焦壳': function () { return report.avgChar > 15 ? '表皮煎糊了' : '表皮上色不够'; },
+      '灰边': function () { return '外圈过熟的灰边偏厚'; },
+      '融脂': function () {
+        return st.hasFatCapEdge && st.fatCapRendered < 35 ? '侧面的油边没煎化' : '里面的油花还没化开';
+      },
+      '香气': function () {
+        if (st.butterBurnScore > 10) return '黄油烧苦了';
+        if (st.aromaticBurnScore > 10) return '香料烧苦了';
+        if (st.oilSmokePenalty > 8) return '油烟盖住了肉香';
+        return st.butterAdded ? '淋黄油的时间太短' : '没下黄油，香味不够';
+      },
+      '汁水': function () { return report.slicedEarly ? '切早了，肉汁流走了' : '外层太热，肉汁挤干了'; }
+    };
+    return '丢分最多：' + worst.label + ' ' + worst.score + ' 分，' + why[worst.label]();
+  }
+
+  function shareResult() {
+    playSfx('tap');
+    var payload = window.__wxSharePayload();
+    var conf = window.GAME && window.GAME.wxConfig;
+    if (conf && conf.shareImageUrl) payload.imageUrl = conf.shareImageUrl;
+    wx.shareAppMessage(payload);
   }
 
   function buildChefReviewLines(report, st) {
@@ -5666,26 +6182,23 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     return lines;
   }
 
-  function requestChefReview() {
-    ensureAudio();
+  function rewardAdReady() {
+    var ids = (window.GAME && window.GAME.adUnitIds) || {};
+    return !!(ids.powerup || ids.default);
+  }
+
+  function openChefReview() {
     playSfx('tap');
-    if (chefReviewUnlocked) {
-      chefReviewOpen = true;
-      return;
-    }
-    var onUnlock = function () {
+    if (!rewardAdReady()) chefReviewUnlocked = true; // 未开通广告时主厨建议直接展示
+    chefReviewOpen = true;
+  }
+
+  function unlockChefAdvice() {
+    playSfx('tap');
+    window.GAME.watchRewardedAd('powerup', function () {
       chefReviewUnlocked = true;
-      chefReviewOpen = true;
       playSfx('chime');
-    };
-    if (typeof window !== 'undefined' && window.GAME && typeof window.GAME.watchRewardedAd === 'function') {
-      try {
-        window.GAME.watchRewardedAd('powerup', onUnlock);
-        return;
-      } catch (_e) { /* fallback below */ }
-    }
-    onUnlock();
-    spawnPopup('首发限免已解锁', 360, safeTopY + 120, PAL.sage);
+    });
   }
 
   function drawChefReviewModal() {
@@ -5698,16 +6211,19 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
       playSfx('tap');
     });
 
-    var lines = buildChefReviewLines(resultReport, sim.state);
-    ctx.font = '600 22px ' + FONT_FAMILY;
+    var radarR = 128;
+    var radarH = radarR * 2 + 116;
     var wrapped = [];
-    for (var i = 0; i < lines.length; i++) {
-      var part = wrapTextLines(ctx, lines[i], 540);
-      for (var j = 0; j < part.length; j++) wrapped.push(part[j]);
-      if (i === 0 && lines.length > 1) wrapped.push('');
+    ctx.font = '600 22px ' + FONT_FAMILY;
+    if (chefReviewUnlocked) {
+      buildChefReviewLines(resultReport, sim.state).forEach(function (line, idx) {
+        if (idx > 0) wrapped.push('');
+        wrapped = wrapped.concat(wrapTextLines(ctx, line, 540));
+      });
     }
+    var adviceH = chefReviewUnlocked ? wrapped.length * 32 + 20 : 92;
     var cardW = 608;
-    var cardH = 228 + wrapped.length * 32;
+    var cardH = 84 + radarH + adviceH + 112;
     var cx = 56;
     var cy = Math.round((world.h - cardH) * 0.5);
 
@@ -5719,28 +6235,33 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     ctx.fillStyle = PAL.paper;
     ctx.fill();
     ctx.restore();
-
     regHit('card_review_body', cx, cy, cardW, cardH, function () {});
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PAL.ink;
     ctx.font = '900 32px ' + FONT_FAMILY;
-    ctx.fillText('主厨热力学复盘', cx + 32, cy + 44);
+    ctx.fillText('详细复盘', cx + 32, cy + 46);
 
-    roundRectPath(ctx, cx + cardW - 144, cy + 26, 112, 34, 17);
-    ctx.fillStyle = PAL.sage;
-    ctx.fill();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#FCFBF7';
-    ctx.font = 'bold 17px ' + FONT_FAMILY;
-    ctx.fillText('首发限免', cx + cardW - 88, cy + 44);
+    drawHexRadarChart(360, cy + 84 + radarH * 0.5, radarR, resultReport.dims);
 
-    ctx.textAlign = 'left';
-    ctx.fillStyle = PAL.inkSoft;
-    ctx.font = '600 22px ' + FONT_FAMILY;
-    for (var wi = 0; wi < wrapped.length; wi++) {
-      if (wrapped[wi]) ctx.fillText(wrapped[wi], cx + 32, cy + 102 + wi * 32);
+    var adviceY = cy + 84 + radarH;
+    if (chefReviewUnlocked) {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = PAL.inkSoft;
+      ctx.font = '600 22px ' + FONT_FAMILY;
+      for (var wi = 0; wi < wrapped.length; wi++) {
+        if (wrapped[wi]) ctx.fillText(wrapped[wi], cx + 32, adviceY + 16 + wi * 32);
+      }
+    } else {
+      drawKeycap('btn_review_unlock', cx + 32, adviceY + 4, cardW - 64, 68, '看广告，听主厨怎么改', {
+        fill: PAL.sage,
+        lip: PAL.sageLip,
+        fontSize: 26,
+        radius: 20,
+        onTap: unlockChefAdvice
+      });
     }
 
     drawKeycap('btn_review_ok', cx + 32, cy + cardH - 96, cardW - 64, 72, '知道了', {
@@ -5753,6 +6274,14 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
         playSfx('tap');
       }
     });
+  }
+
+  function slowForNewStep() {
+    var step = getTutorialSpec();
+    var id = step ? step.id : null;
+    if (id === tutorial.stepId) return;
+    tutorial.stepId = id;
+    if (step && step.gesture && pace.brake('notice')) autoBrakeHitThisStep = true;
   }
 
   function getTutorialSpec() {
@@ -5813,18 +6342,18 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     }
 
     if (subPhase === 'sear' && sim) {
+      // 这条路线在三种厚度、两种锅、四个部位上照做平均都有 90 分：
+      // 中火煎出两面焦壳 → 关火降温 → 香料与黄油 → 小火一直淋到起锅
       var st = sim.state;
       var core = sim.getCoreTemp();
-      var ideal = st.cut.recommended_core_temp_c.ideal;
-      var pullTarget = Math.round(ideal - 5);
-      var avgCrust = (st.crust[0] + st.crust[1]) * 0.5;
+      var pullTarget = st.targetCoreC - (st.thicknessMm <= 20 ? 7.5 : (st.thicknessMm >= 40 ? 1 : 4));
       var byS = tutAnchors.searBannerY || (safeTopY + 100);
 
       if (core >= pullTarget) {
         return {
           id: 'sear_pull',
           dot: 6,
-          text: '中心达标！点「起锅」离火醒肉锁汁',
+          text: '中心 ' + core.toFixed(0) + '℃，余温会补上剩下的，点「起锅」',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -5832,23 +6361,11 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
           gesture: 'tap'
         };
       }
-      if (st.flipCount === 0 && !tutorial.usedSearFast && st.searTime < 26) {
-        return {
-          id: 'sear_speed',
-          dot: 4,
-          text: '点「真实1倍」可切4倍快进，临近自动停',
-          bannerX: 34,
-          bannerY: byS,
-          bannerW: 652,
-          target: tutAnchors.btn_speed || null,
-          gesture: 'tap'
-        };
-      }
-      if (st.flipCount === 0 && st.searTime < 25 && st.crust[0] < 15) {
+      if (st.flipCount === 0 && st.crust[0] < 60) {
         return {
           id: 'sear_wait_first',
           dot: 4,
-          text: '大火煎出底面焦壳，约30秒后翻面',
+          text: '中火慢慢煎，底面上色前先别动它',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -5860,7 +6377,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
         return {
           id: 'sear_flip',
           dot: 4,
-          text: '点「翻面」或上划牛排，减少灰边',
+          text: '底面焦壳好了，点「翻面」或上划牛排',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -5868,36 +6385,23 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
           gesture: 'tap'
         };
       }
-      var flipsBeforeLower = st.thicknessMm <= 20 ? 2 : 3;
-      if (!st.butterAdded && avgCrust < 45 && st.flipCount < flipsBeforeLower && core < pullTarget - 12) {
-        if (st.searTime - st.lastFlipTime >= 28) {
+      if (!st.butterAdded && st.stovePowerW > 300) {
+        if (st.crust[0] < 20) {
           return {
-            id: 'sear_flip_again',
+            id: 'sear_wait_crust',
             dot: 4,
-            text: '再点「翻面」，勤翻面让双面焦壳均匀',
+            text: '另一面也煎上色，稍等一会儿',
             bannerX: 34,
             bannerY: byS,
             bannerW: 652,
-            target: tutAnchors.btn_flip || null,
-            gesture: 'tap'
+            target: null,
+            gesture: null
           };
         }
         return {
-          id: 'sear_wait_crust',
-          dot: 4,
-          text: '继续煎出双面焦壳，约30秒可再翻面',
-          bannerX: 34,
-          bannerY: byS,
-          bannerW: 652,
-          target: null,
-          gesture: null
-        };
-      }
-      if (!st.butterAdded && st.panTemp > 145 && st.stovePowerW > 300) {
-        return {
-          id: 'sear_lower_heat',
+          id: 'sear_heat_off',
           dot: 5,
-          text: '向左滑燃气旋钮转小火，降温下黄油',
+          text: '两面都上色了，把旋钮滑到最左关火',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -5905,23 +6409,11 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
           gesture: 'knob_left'
         };
       }
-      if (!st.butterAdded && st.panTemp > 145 && st.stovePowerW <= 300) {
-        if (st.searTime - st.lastFlipTime >= 45) {
-          return {
-            id: 'sear_flip_cool',
-            dot: 5,
-            text: '降温中再点「翻面」，避免单面过熟',
-            bannerX: 34,
-            bannerY: byS,
-            bannerW: 652,
-            target: tutAnchors.btn_flip || null,
-            gesture: 'tap'
-          };
-        }
+      if (!st.butterAdded && st.panTemp > 155) {
         return {
           id: 'sear_cool_wait',
           dot: 5,
-          text: '等待锅温降至145℃以下再放黄油',
+          text: '等锅温降到155℃，黄油才不会焦苦',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -5929,12 +6421,12 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
           gesture: null
         };
       }
-      if (!st.aromaticsAdded && !st.butterAdded && st.panTemp <= 145) {
+      if (!st.butterAdded && !st.aromaticsAdded) {
         if (herbsMenuOpen) {
           return {
             id: 'sear_pick_herb',
             dot: 5,
-            text: '点选拍蒜、百里香或迷迭香入锅',
+            text: '选拍蒜、百里香或迷迭香下锅',
             bannerX: 34,
             bannerY: byS,
             bannerW: 652,
@@ -5945,7 +6437,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
         return {
           id: 'sear_open_herb',
           dot: 5,
-          text: '锅温正好！点「香料」放蒜瓣香草',
+          text: '锅温正好，点「香料」放蒜瓣香草',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -5957,7 +6449,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
         return {
           id: 'sear_butter',
           dot: 5,
-          text: '点「淋油」放黄油，低温焦化更香',
+          text: '点「淋油」下黄油',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -5965,11 +6457,11 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
           gesture: 'tap'
         };
       }
-      if (st.butterAdded && st.stovePowerW < 100 && st.panTemp < 135) {
+      if (st.stovePowerW < 100 && st.panTemp < 138) {
         return {
           id: 'sear_relight_low',
           dot: 6,
-          text: '锅温偏低，右滑旋钮回「小火」继续推温',
+          text: '锅温偏低，把旋钮右滑到「小火」',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -5977,24 +6469,23 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
           gesture: 'knob_right'
         };
       }
-      if (st.butterAdded && tutorial.basteSimSec < 15) {
-        var basteSecDisp = Math.min(15, Math.floor(tutorial.basteSimSec));
+      if (st.stovePowerW < 700 && st.panTemp < 115) {
         return {
-          id: 'sear_baste',
+          id: 'sear_relight_mid',
           dot: 6,
-          text: '连点「淋油」或划肉勺淋热黄油（' + basteSecDisp + '/15秒）',
+          text: '锅还是不够热，把旋钮右滑到「中火」',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
-          target: tutAnchors.btn_butter || null,
-          gesture: 'tap'
+          target: tutAnchors.stove_knob || null,
+          gesture: 'knob_right'
         };
       }
-      if (st.searTime - st.lastFlipTime >= 45) {
+      if (st.thicknessMm > 20 && st.searTime - st.lastFlipTime >= 45) {
         return {
-          id: 'sear_flip_wait',
+          id: 'sear_turn',
           dot: 6,
-          text: '继续每45秒点「翻面」，均匀推高中心温',
+          text: '肉比较厚，再翻一次面让两边受热均匀',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6003,14 +6494,14 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
         };
       }
       return {
-        id: 'sear_wait_pull',
+        id: 'sear_baste',
         dot: 6,
-        text: '中心温接近' + pullTarget + '℃时点「起锅」',
+        text: '连点「淋油」浇热黄油，一直浇到起锅',
         bannerX: 34,
         bannerY: byS,
         bannerW: 652,
-        target: tutAnchors.core_temp || null,
-        gesture: null
+        target: tutAnchors.btn_butter || null,
+        gesture: 'tap'
       };
     }
 
@@ -6021,7 +6512,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
         return {
           id: 'rest_slice',
           dot: 7,
-          text: '余温达峰锁汁完成！点「切开」验成果',
+          text: '温度到顶了，点「切开」看看剖面',
           bannerX: 52,
           bannerY: byR,
           bannerW: 616,
@@ -6029,22 +6520,10 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
           gesture: 'tap'
         };
       }
-      if (!manualFastMode && !holdFastActive && !tutorial.usedRestFast) {
-        return {
-          id: 'rest_fast',
-          dot: 7,
-          text: '醒肉时余温还会上升，点「真实1倍」快进',
-          bannerX: 52,
-          bannerY: byR,
-          bannerW: 616,
-          target: tutAnchors.btn_speed || null,
-          gesture: 'tap'
-        };
-      }
       return {
         id: 'rest_wait',
         dot: 7,
-        text: '等待余温达峰自动刹车后再切开',
+        text: '余温还在往里走，到顶会提醒你切开',
         bannerX: 52,
         bannerY: byR,
         bannerW: 616,
@@ -6057,7 +6536,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
       return {
         id: 'slice_cut',
         dot: 8,
-        text: '沿虚线划过或轻点牛排，逆纹斜切',
+        text: '沿虚线划一刀，或轻点牛排',
         bannerX: 52,
         bannerY: tutAnchors.sliceBannerY || (safeTopY + 100),
         bannerW: 616,
@@ -6085,11 +6564,11 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FCFBF7';
       ctx.font = 'bold 19px ' + FONT_FAMILY;
-      ctx.fillText('新手教学已完成 · 教程并非完美方案', tx + 18, ty + 23);
+      ctx.fillText('学会了，接下来随你发挥', tx + 18, ty + 23);
 
       ctx.fillStyle = 'rgba(252,251,247,0.92)';
       ctx.font = '600 16px ' + FONT_FAMILY;
-      ctx.fillText('试试调火控烟、勤翻面与延长淋油，自己探索更高分', tx + 18, ty + 47);
+      ctx.fillText('换部位、换厚度、换锅，火候都不一样', tx + 18, ty + 47);
 
       roundRectPath(ctx, tx + tw - 92, ty + 17, 78, 34, 17);
       ctx.fillStyle = 'rgba(252,251,247,0.22)';
@@ -6391,7 +6870,7 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
         var distK = Math.hypot(pt.x - knobCenter.x, pt.y - knobCenter.y);
         knobDragKind = distK <= knobCenter.r + 4 ? 'slide' : 'ring';
         knobDragStartDeg = knobTargetDeg;
-      } else if (subPhase === 'sear' && hit && hit.id === 'sear_steak') {
+      } else if (subPhase === 'sear' && !firstOrder && hit && hit.id === 'sear_steak') {
         dragMode = 'steak_sear';
       } else if (subPhase === 'slice' && !sliced && !knifeState.autoAnim && (!hit || hit.id === 'slice_zone')) {
         dragMode = 'slice';
@@ -6438,10 +6917,9 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
         return;
       }
       if (sim.state.butterAdded && Math.abs(dx) > 22) {
-        sim.triggerBaste(0.6);
+        sim.triggerBaste(0.6 * getActiveTimeScale());
         basteSpoon.active = true;
         basteSpoon.timer = 0.5;
-        tutorial.bastedOnce = true;
         dragStart.x = pt.x;
       }
       return;
@@ -6471,13 +6949,9 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
 
     if (speedBtnHolding) {
       speedBtnHolding = false;
-      if (speedBtnUsedHold) holdFastActive = false;
+      if (speedBtnUsedHold) pace.press(false);
       else {
-        manualFastMode = !manualFastMode;
-        if (manualFastMode) {
-          if (subPhase === 'sear') tutorial.usedSearFast = true;
-          else if (subPhase === 'rest') tutorial.usedRestFast = true;
-        }
+        pace.toggle();
         playSfx('switch');
       }
       speedBtnUsedHold = false;
@@ -6516,7 +6990,8 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
   }, { passive: true });
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Space' || e.code === 'Enter') {
-      if (phase === 'title' || phase === 'won' || phase === 'lost') startPrep();
+      if (firstOrder && subPhase === 'sear') doFirstOrderAction();
+      else if (phase === 'title' || phase === 'won' || phase === 'lost') startPrep();
       else if (phase === 'playing' && subPhase === 'prep') startSear();
       else if (phase === 'playing' && subPhase === 'sear') startTongsFlip(0, -1);
       else if (phase === 'playing' && subPhase === 'slice') triggerAutoKnifeSlice();
@@ -6647,6 +7122,10 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
   function autoplayStep() {
     autoTicks++;
     chefReviewOpen = false;
+    if (firstOrder) {
+      goHome();
+      return;
+    }
     if (tutorial.active || tutorial.justFinished) {
       tutorial.active = false;
       tutorial.justFinished = false;
@@ -6680,9 +7159,9 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
       var st = sim.state;
       var core = sim.getCoreTemp();
       var avgCrust = (st.crust[0] + st.crust[1]) * 0.5;
-      var idealCore = st.cut.recommended_core_temp_c.ideal;
+      var idealCore = st.targetCoreC;
 
-      if (!manualFastMode) manualFastMode = true;
+      if (pace.scale() <= 1) pace.toggle();
 
       if (st.searTime - st.lastFlipTime >= 16.0 && !tongsFlip.active) {
         startTongsFlip(0, -1);
@@ -6714,9 +7193,8 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
 
     if (subPhase === 'rest' && sim) {
       if (!sim.state.restPeakReached) {
-        manualFastMode = true;
+        if (pace.scale() <= 1) pace.toggle();
       } else {
-        manualFastMode = false;
         enterSlicePhase();
       }
       return;
@@ -6783,6 +7261,8 @@ var cancelAnimationFrame = function (id) { return (__wxRoot.cancelAnimationFrame
     }
   } catch (_e) { /* ignore */ }
 
-  emitPhase();
+  // 新玩家打开即进第一单；玩过第一单或旧版教程的直接到首页
+  if (readFlag(FIRST_ORDER_KEY) || readFlag(TUT_STORAGE_KEY)) emitPhase();
+  else startFirstOrder();
   requestAnimationFrame(frame);
 })();
