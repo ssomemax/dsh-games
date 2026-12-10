@@ -3278,7 +3278,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
   }
 
   function drawFastBadge(rightX, y, label) {
-    var w = label.length > 8 ? 178 : 162;
+    var w = 178;
     var h = 32;
     var x = rightX - w;
     var now = performance.now() * 0.007;
@@ -5380,7 +5380,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PAL.inkSoft;
     ctx.font = 'bold 22px ' + FONT_FAMILY;
-    ctx.fillText('现在起锅，切开会是 ' + forecastShown.toFixed(1) + '℃', 360, y - 34);
+    ctx.fillText('现在起锅，切开会是 ' + Math.round(forecastShown) + '℃', 360, y - 34);
 
     roundRectPath(ctx, x0, y, w, 22, 11);
     ctx.fillStyle = PAL.zoneDeep;
@@ -5525,9 +5525,6 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
     drawTabularClock(380, y + 48, formatClock(st.searTime), 40, PAL.ink);
 
     drawIconButtons(686, y + 26);
-    if (activeScale > 1) {
-      drawFastBadge(686, y + 66, activeScale > 2 ? '快进中 · 四倍' : '快进中 · 二倍');
-    }
 
     var L = getSearStageLayout();
     drawPanStage(L, st, dispPan);
@@ -5581,7 +5578,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
       onTap: function () { startTongsFlip(0, -1); }
     });
 
-    drawKeycap('btn_butter', xButter, ctrlY, bw, 74, '淋油', {
+    drawKeycap('btn_butter', xButter, ctrlY, bw, 74, st.butterAdded ? '淋油' : '下黄油', {
       fill: st.butterAdded ? PAL.butter : PAL.zone,
       lip: st.butterAdded ? PAL.butterLip : PAL.zoneLip,
       textCol: PAL.ink,
@@ -5685,10 +5682,9 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
     ctx.fillText('醒肉', 36, safeTopY + 8);
     drawTabularClock(34, safeTopY + 46, formatClock(st.restTime), 38, PAL.ink);
 
+    // 第一单没有快进按钮，用角标说明时间走得快；常规局按钮上已写明倍率
     if (!firstOrder) drawIconButtons(686, safeTopY + 24);
-    if (activeScale > 1) {
-      drawFastBadge(686, safeTopY + 62, '快进中 · 十五倍');
-    }
+    else if (activeScale > 1) drawFastBadge(686, safeTopY + 10, '快进中 · 十五倍');
 
     var L = getRestStageLayout();
     var matY = L.matY;
@@ -6070,10 +6066,10 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
     var why = {
       '熟度': function () {
         var gap = Math.abs(report.coreMax - report.targetCore).toFixed(1);
-        return '中心比目标' + (report.coreMax < report.targetCore ? '低' : '高') + '了 ' + gap + '℃';
+        return '中心' + (report.coreMax < report.targetCore ? '低' : '高') + '了 ' + gap + '℃';
       },
       '焦壳': function () { return report.avgChar > 15 ? '表皮煎糊了' : '表皮上色不够'; },
-      '灰边': function () { return '外圈过熟的灰边偏厚'; },
+      '灰边': function () { return '外圈煎老的一层偏厚'; },
       '融脂': function () {
         return st.hasFatCapEdge && st.fatCapRendered < 35 ? '侧面的油边没煎化' : '里面的油花还没化开';
       },
@@ -6081,11 +6077,11 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         if (st.butterBurnScore > 10) return '黄油烧苦了';
         if (st.aromaticBurnScore > 10) return '香料烧苦了';
         if (st.oilSmokePenalty > 8) return '油烟盖住了肉香';
-        return st.butterAdded ? '淋黄油的时间太短' : '没下黄油，香味不够';
+        return st.butterAdded ? '黄油没淋够' : '没下黄油，香味不够';
       },
       '汁水': function () { return report.slicedEarly ? '切早了，肉汁流走了' : '外层太热，肉汁挤干了'; }
     };
-    return '丢分最多：' + worst.label + ' ' + worst.score + ' 分，' + why[worst.label]();
+    return '主要差在' + worst.label + ' ' + worst.score + ' 分：' + why[worst.label]();
   }
 
   function shareResult() {
@@ -6343,7 +6339,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'sear_pull',
           dot: 6,
-          text: '中心 ' + core.toFixed(0) + '℃，余温会补上剩下的，点「起锅」',
+          text: '中心 ' + core.toFixed(0) + '℃，剩下的交给余温，点「起锅」',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6355,7 +6351,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'sear_wait_first',
           dot: 4,
-          text: '中火慢慢煎，底面上色前先别动它',
+          text: '中火慢煎，底面上色前先别动',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6367,7 +6363,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'sear_flip',
           dot: 4,
-          text: '底面焦壳好了，点「翻面」或上划牛排',
+          text: '底面好了，点「翻面」或上划牛排',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6380,7 +6376,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
           return {
             id: 'sear_wait_crust',
             dot: 4,
-            text: '另一面也煎上色，稍等一会儿',
+            text: '等另一面也上色',
             bannerX: 34,
             bannerY: byS,
             bannerW: 652,
@@ -6391,7 +6387,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'sear_heat_off',
           dot: 5,
-          text: '两面都上色了，把旋钮滑到最左关火',
+          text: '两面都好了，旋钮滑到最左关火',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6403,7 +6399,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'sear_cool_wait',
           dot: 5,
-          text: '等锅温降到155℃，黄油才不会焦苦',
+          text: '锅温降到155℃，黄油才不会焦',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6416,7 +6412,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
           return {
             id: 'sear_pick_herb',
             dot: 5,
-            text: '选拍蒜、百里香或迷迭香下锅',
+            text: '选蒜或香草下锅',
             bannerX: 34,
             bannerY: byS,
             bannerW: 652,
@@ -6427,7 +6423,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'sear_open_herb',
           dot: 5,
-          text: '锅温正好，点「香料」放蒜瓣香草',
+          text: '锅温正好，点「香料」',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6439,7 +6435,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'sear_butter',
           dot: 5,
-          text: '点「淋油」下黄油',
+          text: '点「下黄油」',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6451,7 +6447,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'sear_relight_low',
           dot: 6,
-          text: '锅温偏低，把旋钮右滑到「小火」',
+          text: '锅偏凉了，旋钮右滑到「小火」',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6463,7 +6459,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'sear_relight_mid',
           dot: 6,
-          text: '锅还是不够热，把旋钮右滑到「中火」',
+          text: '还不够热，旋钮右滑到「中火」',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6475,7 +6471,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'sear_turn',
           dot: 6,
-          text: '肉比较厚，再翻一次面让两边受热均匀',
+          text: '肉厚，再翻一次面煎匀',
           bannerX: 34,
           bannerY: byS,
           bannerW: 652,
@@ -6486,7 +6482,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
       return {
         id: 'sear_baste',
         dot: 6,
-        text: '连点「淋油」浇热黄油，一直浇到起锅',
+        text: '一直连点「淋油」，浇到起锅',
         bannerX: 34,
         bannerY: byS,
         bannerW: 652,
@@ -6502,7 +6498,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
         return {
           id: 'rest_slice',
           dot: 7,
-          text: '温度到顶了，点「切开」看看剖面',
+          text: '温度到顶，点「切开」看看里面',
           bannerX: 52,
           bannerY: byR,
           bannerW: 616,
@@ -6513,7 +6509,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
       return {
         id: 'rest_wait',
         dot: 7,
-        text: '余温还在往里走，到顶会提醒你切开',
+        text: '余温还在往里走，到顶会叫你切',
         bannerX: 52,
         bannerY: byR,
         bannerW: 616,
