@@ -59,4 +59,4 @@ function createPace() {
   };
 }
 
-module.exports = { createPace: createPace };
+module.exports = { createPace: createPace, CRUISE: CRUISE };

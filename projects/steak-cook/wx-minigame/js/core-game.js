@@ -1142,7 +1142,7 @@ function createPace() {
   };
 }
 
-module.exports = { createPace: createPace };
+module.exports = { createPace: createPace, CRUISE: CRUISE };
     return module.exports;
   })();
   var SteakFirstOrder = (function () {
@@ -2386,7 +2386,9 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
 
   function getActiveTimeScale() {
     if (phase !== 'playing') return 1;
+    // 第一单没有快进按钮，不受玩家在常规局关掉快进的影响
     if (firstOrder && subPhase === 'sear') return firstOrder.scale();
+    if (firstOrder && subPhase === 'rest') return sim.state.restPeakReached ? 1 : SteakPace.CRUISE.rest;
     return subPhase === 'sear' || subPhase === 'rest' ? pace.scale() : 1;
   }
 
@@ -2464,6 +2466,7 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
    * ========================================================================= */
   function startTutorial() {
     tutorial.active = true;
+    tutorial.stepId = null;
     tutorial.justFinished = false;
   }
 

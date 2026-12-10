@@ -147,6 +147,33 @@ test('常规局默认快进，开头留一小段正常速度', () => {
   assert.equal(g.state().timeScale, 1);
 });
 
+test('在常规局关掉过快进，重玩第一单时醒肉仍会自动快进', () => {
+  const g = bootWx({ storage: { ...VETERAN } });
+  g.tap('开始游戏');
+  g.run(0.2);
+  g.tap('下锅');
+  g.run(3);
+  g.tap('快进4倍');
+  g.run(0.2);
+  assert.ok(g.sees('真实1倍'));
+  g.tap('起锅');
+  g.run(0.2);
+  g.tap('切开');
+  g.run(0.2);
+  g.tapAt(360, 700);
+  g.until(() => g.state().phase !== 'playing');
+  g.run(0.2);
+  g.tap('换块肉');
+  g.run(0.2);
+  g.tap('← 返回');
+  g.run(0.2);
+  g.tap('重玩第一单');
+  g.run(0.2);
+  const t0 = g.seconds();
+  playFirstOrder(g);
+  assert.ok(g.seconds() - t0 <= 75, `${(g.seconds() - t0).toFixed(1)} 秒`);
+});
+
 test('结算页能把成绩发给朋友，标题带分数', () => {
   const g = bootWx();
   playFirstOrder(g);
