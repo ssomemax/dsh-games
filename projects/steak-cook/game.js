@@ -5974,11 +5974,11 @@ module.exports = { createFirstOrder: createFirstOrder, ORDER: ORDER };
     // 主角是剖面：占满剩余高度
     var tutDoneGap = (!tutorial.active && tutorial.justFinished) ? 76 : 0;
     var zoneY = safeTopY + 92 + tutDoneGap;
-    var zoneH = Math.round(clamp(btnY - zoneY - 280, 210, 560));
+    var zoneH = Math.round(clamp(btnY - zoneY - 280, 210, 660));
     roundRectPath(ctx, 34, zoneY, 652, zoneH, 32);
     ctx.fillStyle = PAL.zone;
     ctx.fill();
-    var csH = Math.round(Math.min(zoneH - 56, 300));
+    var csH = Math.round(Math.min(zoneH - 56, 340));
     drawOrganicCrossSection(66, Math.round(zoneY + (zoneH - csH) * 0.5), 588, csH);
 
     // 剖面下方：评语、丢分最多的一项、三个读数，在剩余空间里均匀排开
