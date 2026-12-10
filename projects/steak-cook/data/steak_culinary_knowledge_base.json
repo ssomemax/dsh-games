@@ -1,0 +1,1749 @@
+{
+  "metadata": {
+    "name": "Steak Culinary & Thermal Physics Knowledge Base",
+    "schema_version": "1.2.0",
+    "created_at": "2026-12-03",
+    "domain": "steak_searing_simulation",
+    "units": {
+      "temperature": "celsius (_c) / fahrenheit (_f)",
+      "mass": "grams (_g) / kilograms (_kg)",
+      "length": "millimeters (_mm)",
+      "time": "seconds (_s) / minutes (_min) / hours (_h)",
+      "percentage": "percent (_pct, 0-100)",
+      "ratio": "unitless fraction (_ratio, 0-1)",
+      "thermal_conductivity": "W/(m*K) (_w_m_k)",
+      "heat_transfer_coeff": "W/(m^2*K) (_w_m2_k)",
+      "specific_heat": "J/(kg*K) (_j_kg_k)"
+    },
+    "thermal_constants": {
+      "lean_beef_conductivity_w_m_k": 0.48,
+      "beef_fat_conductivity_w_m_k": 0.19,
+      "boiling_point_clamp_c": 100.0,
+      "maillard_onset_c": 140.0,
+      "maillard_rapid_range_c": {
+        "min": 165.0,
+        "max": 177.0
+      },
+      "pyrolysis_charring_onset_c": 232.0,
+      "gray_band_threshold_c": 65.0,
+      "severe_moisture_squeeze_c": 68.0
+    },
+    "food_safety_standards": {
+      "source": "USDA FSIS",
+      "intact_whole_muscle_min_c": 62.8,
+      "intact_whole_muscle_min_f": 145.0,
+      "intact_whole_muscle_rest_min": 3.0,
+      "non_intact_or_ground_min_c": 71.1,
+      "non_intact_or_ground_min_f": 160.0,
+      "non_intact_categories": [
+        "mechanically_tenderized_blade_or_needle",
+        "injected_or_marinated_commercial",
+        "reconstituted_or_transglutaminase_glued",
+        "ground_beef"
+      ],
+      "whole_muscle_sub_63c_rationale": "Pathogens reside primarily on the intact exterior surface and are inactivated rapidly during high-heat surface searing; non-intact meats carry surface pathogens into the core and must reach 71.1 C."
+    },
+    "updated_at": "2026-12-03",
+    "wechat_pure_chinese_ui_ready": true
+  },
+  "cuts": [
+    {
+      "id": "filet_mignon",
+      "name_zh": "菲力",
+      "name_en": "Filet Mignon / Tenderloin",
+      "anatomy": "Psoas major (腰大肌)",
+      "imf_pct": {
+        "min": 3.0,
+        "max": 6.0,
+        "default": 4.5
+      },
+      "fat_distribution": "very_lean_no_fat_cap",
+      "connective_tissue": "very_low",
+      "tenderness_score": 10,
+      "beef_flavor_score": 5,
+      "typical_thickness_mm": {
+        "min": 30.0,
+        "max": 55.0,
+        "default": 40.0
+      },
+      "recommended_doneness_ids": [
+        "rare",
+        "medium_rare"
+      ],
+      "recommended_core_temp_c": {
+        "min": 50.0,
+        "max": 54.0,
+        "ideal": 53.0
+      },
+      "has_fat_cap": false,
+      "requires_fat_cap_presear": false,
+      "has_bone": false,
+      "bone_contact_efficiency_modifier": 1.0,
+      "requires_against_grain_slicing": false,
+      "basting_importance": "high",
+      "physics_notes": "高含水率、导热快、极易过熟发柴；因脂肪极少，需要后段黄油淋油或搭配浓酱补偿风味与润滑感。"
+    },
+    {
+      "id": "ribeye",
+      "name_zh": "眼肉 / 肉眼",
+      "name_en": "Ribeye",
+      "anatomy": "Longissimus dorsi + Spinalis dorsi (肋脊核心 + 老饕上盖肉)",
+      "imf_pct": {
+        "min": 12.0,
+        "max": 24.0,
+        "default": 16.0
+      },
+      "fat_distribution": "heavy_marbling_plus_central_fat_eye",
+      "connective_tissue": "medium",
+      "tenderness_score": 8.5,
+      "beef_flavor_score": 9.5,
+      "typical_thickness_mm": {
+        "min": 25.0,
+        "max": 45.0,
+        "default": 30.0
+      },
+      "recommended_doneness_ids": [
+        "medium_rare",
+        "medium"
+      ],
+      "recommended_core_temp_c": {
+        "min": 56.0,
+        "max": 60.0,
+        "ideal": 58.0
+      },
+      "has_fat_cap": true,
+      "requires_fat_cap_presear": false,
+      "has_bone": false,
+      "bone_contact_efficiency_modifier": 1.0,
+      "requires_against_grain_slicing": true,
+      "basting_importance": "medium",
+      "physics_notes": "谷饲眼肉中心有大块脂肪眼，中心温度过低（<54 C）会导致脂肪未充分融化而产生蜡状油腻感，推荐五分熟区间。"
+    },
+    {
+      "id": "striploin",
+      "name_zh": "西冷 / 沙朗",
+      "name_en": "Striploin / NY Strip",
+      "anatomy": "Longissimus lumborum (后腰脊外侧)",
+      "imf_pct": {
+        "min": 8.0,
+        "max": 15.0,
+        "default": 11.0
+      },
+      "fat_distribution": "even_marbling_plus_side_fat_cap",
+      "connective_tissue": "low_medium",
+      "tenderness_score": 8.0,
+      "beef_flavor_score": 9.0,
+      "typical_thickness_mm": {
+        "min": 25.0,
+        "max": 40.0,
+        "default": 30.0
+      },
+      "recommended_doneness_ids": [
+        "medium_rare"
+      ],
+      "recommended_core_temp_c": {
+        "min": 53.0,
+        "max": 57.0,
+        "ideal": 55.0
+      },
+      "has_fat_cap": true,
+      "requires_fat_cap_presear": true,
+      "has_bone": false,
+      "bone_contact_efficiency_modifier": 1.0,
+      "requires_against_grain_slicing": true,
+      "basting_importance": "medium",
+      "physics_notes": "单侧带厚白色脂肪帽，建议开局竖立先煎脂肪边 45-60 秒逼出牛油润锅并使脂肪边酥脆。"
+    },
+    {
+      "id": "chuck_eye",
+      "name_zh": "上脑",
+      "name_en": "Chuck Eye",
+      "anatomy": "Anterior Longissimus + adjacent chuck muscles (肩颈近眼肉前段)",
+      "imf_pct": {
+        "min": 10.0,
+        "max": 18.0,
+        "default": 13.0
+      },
+      "fat_distribution": "ribeye_like_marbling_with_seams",
+      "connective_tissue": "medium_high",
+      "tenderness_score": 7.5,
+      "beef_flavor_score": 9.0,
+      "typical_thickness_mm": {
+        "min": 20.0,
+        "max": 35.0,
+        "default": 25.0
+      },
+      "recommended_doneness_ids": [
+        "medium_rare",
+        "medium"
+      ],
+      "recommended_core_temp_c": {
+        "min": 55.0,
+        "max": 59.0,
+        "ideal": 57.0
+      },
+      "has_fat_cap": false,
+      "requires_fat_cap_presear": false,
+      "has_bone": false,
+      "bone_contact_efficiency_modifier": 1.0,
+      "requires_against_grain_slicing": true,
+      "basting_importance": "medium",
+      "physics_notes": "紧邻眼肉，油花丰富但含少量筋膜分隔，控温逻辑近似眼肉，切片需逆纹。"
+    },
+    {
+      "id": "flat_iron",
+      "name_zh": "板腱 / 牡蛎肉",
+      "name_en": "Flat Iron / Top Blade",
+      "anatomy": "Infraspinatus (肩胛外侧)",
+      "imf_pct": {
+        "min": 8.0,
+        "max": 14.0,
+        "default": 10.5
+      },
+      "fat_distribution": "fine_marbling_with_central_gristle_seam",
+      "connective_tissue": "medium_high",
+      "tenderness_score": 8.5,
+      "beef_flavor_score": 8.5,
+      "typical_thickness_mm": {
+        "min": 15.0,
+        "max": 25.0,
+        "default": 18.0
+      },
+      "recommended_doneness_ids": [
+        "medium_rare"
+      ],
+      "recommended_core_temp_c": {
+        "min": 54.0,
+        "max": 57.0,
+        "ideal": 55.5
+      },
+      "has_fat_cap": false,
+      "requires_fat_cap_presear": false,
+      "has_bone": false,
+      "bone_contact_efficiency_modifier": 1.0,
+      "requires_against_grain_slicing": true,
+      "basting_importance": "medium_low",
+      "physics_notes": "通常厚度偏薄（15-20 mm），灰边容错率极低，需高锅温短时快煎，且出锅后必须严格逆纹斜切。"
+    },
+    {
+      "id": "t_bone_porterhouse",
+      "name_zh": "丁骨 / 红屋牛排",
+      "name_en": "T-Bone / Porterhouse",
+      "anatomy": "Composite lumbar cross-section (Striploin + Tenderloin + T-shaped bone)",
+      "imf_pct": {
+        "min": 7.0,
+        "max": 14.0,
+        "default": 10.0
+      },
+      "fat_distribution": "asymmetric_dual_muscle_with_bone",
+      "connective_tissue": "low_medium",
+      "tenderness_score": 9.0,
+      "beef_flavor_score": 9.0,
+      "typical_thickness_mm": {
+        "min": 30.0,
+        "max": 50.0,
+        "default": 38.0
+      },
+      "recommended_doneness_ids": [
+        "medium_rare"
+      ],
+      "recommended_core_temp_c": {
+        "min": 53.0,
+        "max": 56.0,
+        "ideal": 54.5
+      },
+      "has_fat_cap": true,
+      "requires_fat_cap_presear": true,
+      "has_bone": true,
+      "bone_contact_efficiency_modifier": 0.78,
+      "requires_against_grain_slicing": true,
+      "basting_importance": "high",
+      "physics_notes": "骨头导热慢且易架空附近肉面导致局部接触不良；菲力侧比西冷侧熟得更快，适合低温反煎或淋油平衡温差。"
+    }
+  ],
+  "marbling_grades": {
+    "systems_overview": {
+      "USDA": {
+        "origin": "USA",
+        "tiers_ordered": [
+          "Select",
+          "Choice",
+          "Prime"
+        ],
+        "primary_metric": "Marbling + Maturity"
+      },
+      "AUS_MEAT_MSA": {
+        "origin": "Australia",
+        "tiers_ordered": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M9+"
+        ],
+        "primary_metric": "AUS-MEAT Marbling Score (M1-M9+) & MSA Star Grade"
+      },
+      "JMGA": {
+        "origin": "Japan",
+        "yield_grades": {
+          "A": ">=72% yield",
+          "B": "69-72% yield",
+          "C": "<69% yield"
+        },
+        "quality_grades": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "bms_scale": {
+          "min": 1,
+          "max": 12,
+          "a5_threshold_min": 8
+        },
+        "quality_to_bms": {
+          "1": {
+            "min": 1,
+            "max": 1
+          },
+          "2": {
+            "min": 2,
+            "max": 2
+          },
+          "3": {
+            "min": 3,
+            "max": 4
+          },
+          "4": {
+            "min": 5,
+            "max": 7
+          },
+          "5": {
+            "min": 8,
+            "max": 12
+          }
+        }
+      }
+    },
+    "normalized_tiers": [
+      {
+        "id": "usda_select",
+        "name_zh": "美国标准级",
+        "origin_zh": "美国",
+        "system": "USDA",
+        "label": "USDA Select",
+        "bms_equivalent": {
+          "min": 1,
+          "max": 2
+        },
+        "imf_pct": {
+          "min": 2.0,
+          "max": 4.0,
+          "default": 3.0
+        },
+        "fat_melting_point_c": {
+          "min": 50.0,
+          "max": 55.0,
+          "default": 52.5
+        },
+        "thermal_conductivity_w_m_k": 0.46,
+        "specific_heat_j_kg_k": 3520,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 220,
+          "max": 350
+        },
+        "searing_strategy": "极瘦易柴，严格控温在三分至五分熟，依赖额外高烟点油与黄油淋油。"
+      },
+      {
+        "id": "usda_choice",
+        "name_zh": "美国特选级",
+        "origin_zh": "美国",
+        "system": "USDA",
+        "label": "USDA Choice",
+        "bms_equivalent": {
+          "min": 2,
+          "max": 4
+        },
+        "imf_pct": {
+          "min": 4.5,
+          "max": 8.0,
+          "default": 6.5
+        },
+        "fat_melting_point_c": {
+          "min": 48.0,
+          "max": 54.0,
+          "default": 51.0
+        },
+        "thermal_conductivity_w_m_k": 0.44,
+        "specific_heat_j_kg_k": 3420,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 250,
+          "max": 380
+        },
+        "searing_strategy": "性价比主流等级，标准厚切高温直煎加末段黄油香料淋油表现稳定。"
+      },
+      {
+        "id": "usda_prime",
+        "name_zh": "美国极佳级",
+        "origin_zh": "美国",
+        "system": "USDA",
+        "label": "USDA Prime",
+        "bms_equivalent": {
+          "min": 4,
+          "max": 6
+        },
+        "imf_pct": {
+          "min": 8.5,
+          "max": 13.5,
+          "default": 11.0
+        },
+        "fat_melting_point_c": {
+          "min": 45.0,
+          "max": 51.0,
+          "default": 48.0
+        },
+        "thermal_conductivity_w_m_k": 0.41,
+        "specific_heat_j_kg_k": 3280,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 250,
+          "max": 400
+        },
+        "searing_strategy": "肉香与油花达到黄金平衡，非常适合厚切直煎或低温反煎。"
+      },
+      {
+        "id": "aus_m1",
+        "name_zh": "澳洲一级",
+        "origin_zh": "澳洲",
+        "system": "AUS_MEAT",
+        "label": "AUS-MEAT M1",
+        "bms_equivalent": {
+          "min": 1,
+          "max": 1
+        },
+        "imf_pct": {
+          "min": 1.5,
+          "max": 3.0,
+          "default": 2.2
+        },
+        "fat_melting_point_c": {
+          "min": 50.0,
+          "max": 55.0,
+          "default": 52.5
+        },
+        "thermal_conductivity_w_m_k": 0.47,
+        "specific_heat_j_kg_k": 3540,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 200,
+          "max": 320
+        },
+        "searing_strategy": "极瘦草饲常见档位，含水高、导热快、极易煎柴，必须高烟点油起锅并辅以黄油淋油。"
+      },
+      {
+        "id": "aus_m2",
+        "name_zh": "澳洲二级",
+        "origin_zh": "澳洲",
+        "system": "AUS_MEAT",
+        "label": "AUS-MEAT M2",
+        "bms_equivalent": {
+          "min": 2,
+          "max": 2
+        },
+        "imf_pct": {
+          "min": 3.0,
+          "max": 5.0,
+          "default": 4.0
+        },
+        "fat_melting_point_c": {
+          "min": 49.0,
+          "max": 54.0,
+          "default": 51.5
+        },
+        "thermal_conductivity_w_m_k": 0.46,
+        "specific_heat_j_kg_k": 3490,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 220,
+          "max": 350
+        },
+        "searing_strategy": "偏瘦日常口粮牛排，需严格控制三分至五分熟，避免中心过温发干。"
+      },
+      {
+        "id": "aus_m3",
+        "name_zh": "澳洲三级",
+        "origin_zh": "澳洲",
+        "system": "AUS_MEAT",
+        "label": "AUS-MEAT M3",
+        "bms_equivalent": {
+          "min": 2,
+          "max": 3
+        },
+        "imf_pct": {
+          "min": 5.0,
+          "max": 7.5,
+          "default": 6.2
+        },
+        "fat_melting_point_c": {
+          "min": 47.0,
+          "max": 52.0,
+          "default": 49.5
+        },
+        "thermal_conductivity_w_m_k": 0.44,
+        "specific_heat_j_kg_k": 3430,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 250,
+          "max": 380
+        },
+        "searing_strategy": "商超常见百日谷饲安格斯基准，肉香扎实，适合高温直煎配黄油百里香淋油。"
+      },
+      {
+        "id": "aus_m4",
+        "name_zh": "澳洲四级",
+        "origin_zh": "澳洲",
+        "system": "AUS_MEAT",
+        "label": "AUS-MEAT M4",
+        "bms_equivalent": {
+          "min": 3,
+          "max": 4
+        },
+        "imf_pct": {
+          "min": 7.5,
+          "max": 10.5,
+          "default": 9.0
+        },
+        "fat_melting_point_c": {
+          "min": 45.0,
+          "max": 50.0,
+          "default": 47.5
+        },
+        "thermal_conductivity_w_m_k": 0.42,
+        "specific_heat_j_kg_k": 3340,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 250,
+          "max": 380
+        },
+        "searing_strategy": "油花分布开始均匀，接近中上等谷饲水准，厚切直煎与高频翻面表现均衡。"
+      },
+      {
+        "id": "aus_m5",
+        "name_zh": "澳洲五级",
+        "origin_zh": "澳洲",
+        "system": "AUS_MEAT",
+        "label": "AUS-MEAT M5",
+        "bms_equivalent": {
+          "min": 4,
+          "max": 5
+        },
+        "imf_pct": {
+          "min": 10.5,
+          "max": 14.0,
+          "default": 12.2
+        },
+        "fat_melting_point_c": {
+          "min": 42.0,
+          "max": 48.0,
+          "default": 45.0
+        },
+        "thermal_conductivity_w_m_k": 0.4,
+        "specific_heat_j_kg_k": 3240,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 220,
+          "max": 350
+        },
+        "searing_strategy": "入门澳和与顶级谷饲交界，兼顾浓郁肉香与油润汁水，适合常规厚切。"
+      },
+      {
+        "id": "aus_m6",
+        "name_zh": "澳洲六级",
+        "origin_zh": "澳洲",
+        "system": "AUS_MEAT",
+        "label": "AUS-MEAT M6",
+        "bms_equivalent": {
+          "min": 5,
+          "max": 6
+        },
+        "imf_pct": {
+          "min": 14.0,
+          "max": 18.0,
+          "default": 16.0
+        },
+        "fat_melting_point_c": {
+          "min": 38.0,
+          "max": 44.0,
+          "default": 41.0
+        },
+        "thermal_conductivity_w_m_k": 0.38,
+        "specific_heat_j_kg_k": 3130,
+        "external_oil_needed": false,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 200,
+          "max": 300
+        },
+        "searing_strategy": "澳和黄金性价比档，薄刷底油即可起锅，后段轻度黄油淋油增香而不腻。"
+      },
+      {
+        "id": "aus_m7",
+        "name_zh": "澳洲七级",
+        "origin_zh": "澳洲",
+        "system": "AUS_MEAT",
+        "label": "AUS-MEAT M7",
+        "bms_equivalent": {
+          "min": 6,
+          "max": 7
+        },
+        "imf_pct": {
+          "min": 18.0,
+          "max": 22.0,
+          "default": 20.0
+        },
+        "fat_melting_point_c": {
+          "min": 35.0,
+          "max": 41.0,
+          "default": 38.0
+        },
+        "thermal_conductivity_w_m_k": 0.36,
+        "specific_heat_j_kg_k": 3020,
+        "external_oil_needed": false,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 180,
+          "max": 260
+        },
+        "searing_strategy": "雪花丰腴且保留明显肉感，可免额外底油下锅，末段少量黄油点香即可。"
+      },
+      {
+        "id": "aus_m8",
+        "name_zh": "澳洲八级",
+        "origin_zh": "澳洲",
+        "system": "AUS_MEAT",
+        "label": "AUS-MEAT M8",
+        "bms_equivalent": {
+          "min": 7,
+          "max": 8
+        },
+        "imf_pct": {
+          "min": 22.0,
+          "max": 27.0,
+          "default": 24.5
+        },
+        "fat_melting_point_c": {
+          "min": 32.0,
+          "max": 38.0,
+          "default": 35.0
+        },
+        "thermal_conductivity_w_m_k": 0.34,
+        "specific_heat_j_kg_k": 2910,
+        "external_oil_needed": false,
+        "butter_basting_recommended": false,
+        "recommended_portion_g": {
+          "min": 140,
+          "max": 220
+        },
+        "searing_strategy": "高油花澳和，下锅迅速析出牛脂，无需额外倒油，不建议大块黄油久淋。"
+      },
+      {
+        "id": "aus_m9",
+        "name_zh": "澳洲九级",
+        "origin_zh": "澳洲",
+        "system": "AUS_MEAT",
+        "label": "AUS-MEAT M9",
+        "bms_equivalent": {
+          "min": 8,
+          "max": 9
+        },
+        "imf_pct": {
+          "min": 27.0,
+          "max": 32.0,
+          "default": 29.5
+        },
+        "fat_melting_point_c": {
+          "min": 29.0,
+          "max": 35.0,
+          "default": 32.0
+        },
+        "thermal_conductivity_w_m_k": 0.32,
+        "specific_heat_j_kg_k": 2800,
+        "external_oil_needed": false,
+        "butter_basting_recommended": false,
+        "recommended_portion_g": {
+          "min": 120,
+          "max": 180
+        },
+        "searing_strategy": "接近日本五级和牛入门，自带充沛低熔点油脂，建议中高火快封并控制份量。"
+      },
+      {
+        "id": "aus_m9_plus",
+        "name_zh": "澳洲九级以上",
+        "origin_zh": "澳洲",
+        "system": "AUS_MEAT",
+        "label": "AUS-MEAT M9+ (M10-M12)",
+        "bms_equivalent": {
+          "min": 9,
+          "max": 12
+        },
+        "imf_pct": {
+          "min": 32.0,
+          "max": 42.0,
+          "default": 36.0
+        },
+        "fat_melting_point_c": {
+          "min": 26.0,
+          "max": 33.0,
+          "default": 29.5
+        },
+        "thermal_conductivity_w_m_k": 0.3,
+        "specific_heat_j_kg_k": 2690,
+        "external_oil_needed": false,
+        "butter_basting_recommended": false,
+        "recommended_portion_g": {
+          "min": 90,
+          "max": 150
+        },
+        "searing_strategy": "澳洲纯血和牛顶配，严禁外加油脂与黄油淋油，建议切小块高温快煎配海盐解腻。"
+      },
+      {
+        "id": "jmga_a1_wagyu",
+        "name_zh": "日本一级和牛",
+        "origin_zh": "日本",
+        "system": "JMGA",
+        "label": "JMGA A1 (BMS 1)",
+        "bms_equivalent": {
+          "min": 1,
+          "max": 1
+        },
+        "imf_pct": {
+          "min": 2.0,
+          "max": 4.0,
+          "default": 3.0
+        },
+        "fat_melting_point_c": {
+          "min": 46.0,
+          "max": 52.0,
+          "default": 49.0
+        },
+        "thermal_conductivity_w_m_k": 0.46,
+        "specific_heat_j_kg_k": 3510,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 220,
+          "max": 320
+        },
+        "searing_strategy": "几乎无雪花纹路，极瘦易老，需高烟点油煎封并配合黄油淋油保持润口。"
+      },
+      {
+        "id": "jmga_a2_wagyu",
+        "name_zh": "日本二级和牛",
+        "origin_zh": "日本",
+        "system": "JMGA",
+        "label": "JMGA A2 (BMS 2)",
+        "bms_equivalent": {
+          "min": 2,
+          "max": 2
+        },
+        "imf_pct": {
+          "min": 4.5,
+          "max": 7.5,
+          "default": 6.0
+        },
+        "fat_melting_point_c": {
+          "min": 43.0,
+          "max": 49.0,
+          "default": 46.0
+        },
+        "thermal_conductivity_w_m_k": 0.44,
+        "specific_heat_j_kg_k": 3430,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 220,
+          "max": 340
+        },
+        "searing_strategy": "仅有稀疏油花，类似常规瘦牛肉，控温至三分至五分熟并适度淋油提香。"
+      },
+      {
+        "id": "jmga_a3_wagyu",
+        "name_zh": "日本三级和牛",
+        "origin_zh": "日本",
+        "system": "JMGA",
+        "label": "JMGA A3 (BMS 3-4)",
+        "bms_equivalent": {
+          "min": 3,
+          "max": 4
+        },
+        "imf_pct": {
+          "min": 9.0,
+          "max": 15.0,
+          "default": 12.0
+        },
+        "fat_melting_point_c": {
+          "min": 38.0,
+          "max": 44.0,
+          "default": 41.0
+        },
+        "thermal_conductivity_w_m_k": 0.4,
+        "specific_heat_j_kg_k": 3250,
+        "external_oil_needed": true,
+        "butter_basting_recommended": true,
+        "recommended_portion_g": {
+          "min": 200,
+          "max": 320
+        },
+        "searing_strategy": "肉味与细腻油花均衡，类似顶级谷饲牛排但脂香更柔和，非常适合大块厚切直煎。"
+      },
+      {
+        "id": "jmga_a4_wagyu",
+        "name_zh": "日本四级和牛",
+        "origin_zh": "日本",
+        "system": "JMGA",
+        "label": "JMGA A4 (BMS 5-7)",
+        "bms_equivalent": {
+          "min": 5,
+          "max": 7
+        },
+        "imf_pct": {
+          "min": 18.0,
+          "max": 28.0,
+          "default": 23.0
+        },
+        "fat_melting_point_c": {
+          "min": 31.0,
+          "max": 38.0,
+          "default": 34.5
+        },
+        "thermal_conductivity_w_m_k": 0.35,
+        "specific_heat_j_kg_k": 2940,
+        "external_oil_needed": false,
+        "butter_basting_recommended": false,
+        "recommended_portion_g": {
+          "min": 140,
+          "max": 220
+        },
+        "searing_strategy": "入口即化与牛肉咀嚼感的黄金平衡点，比五级更耐吃；免外加油脂，高温快封锁汁。"
+      },
+      {
+        "id": "jmga_a5_wagyu",
+        "name_zh": "日本五级和牛",
+        "origin_zh": "日本",
+        "system": "JMGA",
+        "label": "JMGA A5 (BMS 8-12)",
+        "bms_equivalent": {
+          "min": 8,
+          "max": 12
+        },
+        "imf_pct": {
+          "min": 32.0,
+          "max": 50.0,
+          "default": 38.0
+        },
+        "fat_melting_point_c": {
+          "min": 25.0,
+          "max": 35.0,
+          "default": 30.0
+        },
+        "thermal_conductivity_w_m_k": 0.29,
+        "specific_heat_j_kg_k": 2650,
+        "external_oil_needed": false,
+        "butter_basting_recommended": false,
+        "recommended_portion_g": {
+          "min": 80,
+          "max": 140
+        },
+        "searing_strategy": "高油酸极低熔点，严禁额外多加油或大块黄油久淋；推荐切小块或薄厚切高温快封，配海盐山葵解腻。"
+      }
+    ],
+    "feeding_and_aging_modifiers": {
+      "grain_fed": {
+        "name_zh": "谷饲",
+        "fat_color": "creamy_white",
+        "fat_melting_point_offset_c": -2.0,
+        "flavor_profile": [
+          "sweet_milky",
+          "buttery",
+          "clean_beef"
+        ]
+      },
+      "grass_fed": {
+        "name_zh": "草饲",
+        "fat_color": "yellowish_beta_carotene",
+        "fat_melting_point_offset_c": 2.0,
+        "imf_multiplier": 0.75,
+        "flavor_profile": [
+          "earthy",
+          "mineral",
+          "intense_beef"
+        ],
+        "note": "整体偏瘦且熟度容错窗口更窄，建议比谷饲提前 1-2 C 离锅。"
+      },
+      "wet_aged": {
+        "name_zh": "湿式熟成",
+        "moisture_loss_pct": 1.0,
+        "maillard_rate_multiplier": 1.0,
+        "flavor_profile": [
+          "fresh_metallic",
+          "clean_juicy"
+        ]
+      },
+      "dry_aged_21_45d": {
+        "name_zh": "干式熟成",
+        "storage_temp_c": {
+          "min": 1.0,
+          "max": 3.0
+        },
+        "storage_rh_pct": {
+          "min": 75.0,
+          "max": 85.0
+        },
+        "moisture_loss_pct": {
+          "min": 12.0,
+          "max": 25.0
+        },
+        "maillard_rate_multiplier": 1.35,
+        "flavor_profile": [
+          "nutty",
+          "blue_cheese_funk",
+          "concentrated_umami"
+        ],
+        "note": "表层游离水极少，美拉德上色与焦化显著加速，需略降锅温或缩短单面停留防止过焦。"
+      }
+    }
+  },
+  "cooking_fats_and_oils": [
+    {
+      "id": "refined_avocado_oil",
+      "name_zh": "精炼牛油果油",
+      "name_en": "Refined Avocado Oil",
+      "smoke_point_c": {
+        "min": 249.0,
+        "max": 271.0,
+        "default": 260.0
+      },
+      "smoke_point_f": {
+        "min": 480.0,
+        "max": 520.0
+      },
+      "primary_fat_type": "monounsaturated",
+      "flavor_neutrality": "high",
+      "suitable_for_initial_high_sear": true,
+      "suitable_for_basting": false,
+      "role": "高温铸铁锅直煎首选底油"
+    },
+    {
+      "id": "ghee_clarified_butter",
+      "name_zh": "酥油 / 澄清黄油",
+      "name_en": "Ghee / Clarified Butter",
+      "smoke_point_c": {
+        "min": 232.0,
+        "max": 252.0,
+        "default": 245.0
+      },
+      "smoke_point_f": {
+        "min": 450.0,
+        "max": 485.0
+      },
+      "primary_fat_type": "saturated_milk_fat",
+      "flavor_neutrality": "low_buttery_nutty",
+      "suitable_for_initial_high_sear": true,
+      "suitable_for_basting": true,
+      "role": "去除乳固形物与水分，兼顾极高烟点与浓郁黄油坚果香"
+    },
+    {
+      "id": "refined_safflower_oil",
+      "name_zh": "精炼红花籽油",
+      "name_en": "Refined Safflower Oil",
+      "smoke_point_c": {
+        "min": 232.0,
+        "max": 266.0,
+        "default": 250.0
+      },
+      "smoke_point_f": {
+        "min": 450.0,
+        "max": 510.0
+      },
+      "primary_fat_type": "polyunsaturated_or_high_oleic",
+      "flavor_neutrality": "high",
+      "suitable_for_initial_high_sear": true,
+      "suitable_for_basting": false,
+      "role": "高烟点中性煎油"
+    },
+    {
+      "id": "refined_peanut_oil",
+      "name_zh": "精炼花生油",
+      "name_en": "Refined Peanut Oil",
+      "smoke_point_c": {
+        "min": 227.0,
+        "max": 232.0,
+        "default": 230.0
+      },
+      "smoke_point_f": {
+        "min": 440.0,
+        "max": 450.0
+      },
+      "primary_fat_type": "monounsaturated",
+      "flavor_neutrality": "medium_high",
+      "suitable_for_initial_high_sear": true,
+      "suitable_for_basting": false,
+      "role": "高性价比高温底油"
+    },
+    {
+      "id": "beef_tallow",
+      "name_zh": "牛油",
+      "name_en": "Beef Tallow",
+      "smoke_point_c": {
+        "min": 204.0,
+        "max": 215.0,
+        "default": 205.0
+      },
+      "smoke_point_f": {
+        "min": 400.0,
+        "max": 420.0
+      },
+      "primary_fat_type": "saturated_animal_fat",
+      "flavor_neutrality": "low_savory_beef",
+      "suitable_for_initial_high_sear": true,
+      "suitable_for_basting": true,
+      "role": "赋予纯正牛脂风味，可用西冷切下的脂肪边现炼"
+    },
+    {
+      "id": "canola_oil",
+      "name_zh": "精炼菜籽油",
+      "name_en": "Canola Oil",
+      "smoke_point_c": {
+        "min": 204.0,
+        "max": 205.0,
+        "default": 204.0
+      },
+      "smoke_point_f": {
+        "min": 400.0,
+        "max": 401.0
+      },
+      "primary_fat_type": "monounsaturated",
+      "flavor_neutrality": "high",
+      "suitable_for_initial_high_sear": true,
+      "suitable_for_basting": false,
+      "role": "家用常规中性煎油"
+    },
+    {
+      "id": "grapeseed_oil",
+      "name_zh": "葡萄籽油",
+      "name_en": "Grapeseed Oil",
+      "smoke_point_c": {
+        "min": 199.0,
+        "max": 216.0,
+        "default": 210.0
+      },
+      "smoke_point_f": {
+        "min": 390.0,
+        "max": 420.0
+      },
+      "primary_fat_type": "polyunsaturated",
+      "flavor_neutrality": "high",
+      "suitable_for_initial_high_sear": true,
+      "suitable_for_basting": false,
+      "role": "适合中高温煎制，注意多不饱和脂肪酸偏高"
+    },
+    {
+      "id": "extra_virgin_olive_oil",
+      "name_zh": "特级初榨橄榄油",
+      "name_en": "Extra Virgin Olive Oil (EVOO)",
+      "smoke_point_c": {
+        "min": 163.0,
+        "max": 210.0,
+        "default": 190.0
+      },
+      "smoke_point_f": {
+        "min": 325.0,
+        "max": 410.0
+      },
+      "primary_fat_type": "monounsaturated_polyphenol_rich",
+      "flavor_neutrality": "low_fruity_peppery",
+      "suitable_for_initial_high_sear": false,
+      "suitable_for_basting": false,
+      "role": "适合中火慢煎或出锅淋油提香，不适合极高温猛火直煎"
+    },
+    {
+      "id": "unsalted_butter",
+      "name_zh": "无盐黄油",
+      "name_en": "Unsalted Butter",
+      "smoke_point_c": {
+        "min": 150.0,
+        "max": 175.0,
+        "default": 160.0
+      },
+      "smoke_point_f": {
+        "min": 302.0,
+        "max": 347.0
+      },
+      "composition_pct": {
+        "milk_fat": 82.0,
+        "water": 16.0,
+        "milk_solids": 2.0
+      },
+      "primary_fat_type": "saturated_milk_fat",
+      "flavor_neutrality": "low_dairy_nutty",
+      "suitable_for_initial_high_sear": false,
+      "suitable_for_basting": true,
+      "role": "严禁作为起锅首道高温底油，仅用于中后段降温淋油（Arroser/Basting）",
+      "basting_thermal_states": [
+        {
+          "stage": "melting",
+          "temp_c": {
+            "min": 35.0,
+            "max": 99.9
+          },
+          "heat_transfer_coeff_w_m2_k": 180.0,
+          "aroma_generation_rate": 0.1,
+          "burn_rate": 0.0,
+          "description": "黄油融化无气泡，传热弱、香气平淡。"
+        },
+        {
+          "stage": "foaming_dehydration",
+          "temp_c": {
+            "min": 100.0,
+            "max": 119.9
+          },
+          "heat_transfer_coeff_w_m2_k": 280.0,
+          "aroma_generation_rate": 0.45,
+          "burn_rate": 0.0,
+          "description": "16% 水分剧烈沸腾产生绵密白沫，起安全控温缓冲作用。"
+        },
+        {
+          "stage": "beurre_noisette_golden",
+          "temp_c": {
+            "min": 120.0,
+            "max": 145.0
+          },
+          "heat_transfer_coeff_w_m2_k": 400.0,
+          "aroma_generation_rate": 1.0,
+          "burn_rate": 0.02,
+          "description": "乳固形物发生美拉德焦化，释放浓郁榛果、焦糖与内酯香；勺淋顶面换热系数从静止空气 10 跃升至 350-450 W/(m^2*K)。"
+        },
+        {
+          "stage": "scorching_bitter",
+          "temp_c": {
+            "min": 160.0,
+            "max": 300.0
+          },
+          "heat_transfer_coeff_w_m2_k": 380.0,
+          "aroma_generation_rate": 0.0,
+          "burn_rate": 1.0,
+          "description": "超过 160-175 C 后乳固形物迅速碳化变黑，产生刺鼻苦味污染焦壳。"
+        }
+      ]
+    }
+  ],
+  "doneness_windows": {
+    "levels": [
+      {
+        "id": "rare",
+        "name_zh": "一分熟",
+        "name_en": "Rare",
+        "final_core_temp_c": {
+          "min": 49.0,
+          "max": 51.0
+        },
+        "final_core_temp_f": {
+          "min": 120.0,
+          "max": 124.0
+        },
+        "recommended_pull_temp_c_pan_sear": {
+          "min": 46.0,
+          "max": 48.0
+        },
+        "recommended_pull_temp_f_pan_sear": {
+          "min": 115.0,
+          "max": 118.0
+        },
+        "color_hex": "#8B1A24",
+        "texture_state": "中心温热深红、极软，普通谷饲脂肪尚未融化",
+        "recommended_cuts": [
+          "filet_mignon"
+        ]
+      },
+      {
+        "id": "medium_rare",
+        "name_zh": "三分熟",
+        "name_en": "Medium Rare",
+        "final_core_temp_c": {
+          "min": 54.0,
+          "max": 57.0
+        },
+        "final_core_temp_f": {
+          "min": 130.0,
+          "max": 135.0
+        },
+        "recommended_pull_temp_c_pan_sear": {
+          "min": 49.0,
+          "max": 52.0
+        },
+        "recommended_pull_temp_f_pan_sear": {
+          "min": 120.0,
+          "max": 126.0
+        },
+        "color_hex": "#C43B46",
+        "texture_state": "中心温暖亮红，肌纤维刚定型且脂肪开始析出，多汁度与肉香最佳平衡",
+        "recommended_cuts": [
+          "filet_mignon",
+          "striploin",
+          "flat_iron",
+          "t_bone_porterhouse",
+          "ribeye"
+        ]
+      },
+      {
+        "id": "medium",
+        "name_zh": "五分熟",
+        "name_en": "Medium",
+        "final_core_temp_c": {
+          "min": 60.0,
+          "max": 63.0
+        },
+        "final_core_temp_f": {
+          "min": 140.0,
+          "max": 145.0
+        },
+        "recommended_pull_temp_c_pan_sear": {
+          "min": 55.0,
+          "max": 57.0
+        },
+        "recommended_pull_temp_f_pan_sear": {
+          "min": 130.0,
+          "max": 135.0
+        },
+        "color_hex": "#D97B7E",
+        "texture_state": "中心热粉红、质地略紧实，高油花谷饲脂肪充分融化油润",
+        "recommended_cuts": [
+          "ribeye",
+          "chuck_eye"
+        ]
+      },
+      {
+        "id": "medium_well",
+        "name_zh": "七分熟",
+        "name_en": "Medium-Well",
+        "final_core_temp_c": {
+          "min": 65.0,
+          "max": 68.0
+        },
+        "final_core_temp_f": {
+          "min": 150.0,
+          "max": 155.0
+        },
+        "recommended_pull_temp_c_pan_sear": {
+          "min": 61.0,
+          "max": 63.0
+        },
+        "recommended_pull_temp_f_pan_sear": {
+          "min": 142.0,
+          "max": 145.0
+        },
+        "color_hex": "#B58D82",
+        "texture_state": "仅中心留一线微粉，肌纤维明显收缩并开始挤出水分",
+        "recommended_cuts": []
+      },
+      {
+        "id": "well_done",
+        "name_zh": "全熟",
+        "name_en": "Well Done",
+        "final_core_temp_c": {
+          "min": 71.0,
+          "max": 85.0
+        },
+        "final_core_temp_f": {
+          "min": 160.0,
+          "max": 185.0
+        },
+        "recommended_pull_temp_c_pan_sear": {
+          "min": 68.0,
+          "max": 71.0
+        },
+        "recommended_pull_temp_f_pan_sear": {
+          "min": 154.0,
+          "max": 160.0
+        },
+        "color_hex": "#7D6A62",
+        "texture_state": "肌原纤维完全变性呈灰褐色，水分流失显著、口感偏干硬（拼接/嫩化肉安全必需）",
+        "recommended_cuts": []
+      }
+    ],
+    "carryover_and_resting": {
+      "carryover_rise_c_by_method": {
+        "classic_high_heat_pan_sear": {
+          "min": 3.0,
+          "max": 8.0,
+          "typical_30mm": 5.0
+        },
+        "reverse_sear": {
+          "min": 1.0,
+          "max": 2.5,
+          "typical_30mm": 1.5
+        },
+        "sous_vide_sear": {
+          "min": 0.5,
+          "max": 2.0,
+          "typical_30mm": 1.0
+        },
+        "cold_sear": {
+          "min": 2.0,
+          "max": 4.0,
+          "typical_30mm": 3.0
+        }
+      },
+      "resting_duration_min": {
+        "min": 5.0,
+        "max": 10.0,
+        "rule": "approx_50_pct_of_active_sear_time"
+      },
+      "resting_surface": "warm_wire_rack_preferred_to_preserve_bottom_crust",
+      "early_slice_juice_loss_penalty_pct": {
+        "min": 25.0,
+        "max": 35.0
+      }
+    }
+  },
+  "prep_and_surface_moisture": {
+    "surface_states": [
+      {
+        "id": "unwiped_wet",
+        "name_zh": "未擦干湿表皮",
+        "surface_water_layer_mm": 0.35,
+        "crust_modifier": 0.75,
+        "water_retention_bonus_pct": 0.0,
+        "mechanism": "表面残留液态水膜，下锅后热量优先耗散于水的汽化潜热，延长 100℃ 沸点钳制。"
+      },
+      {
+        "id": "pat_dry",
+        "name_zh": "厨房纸擦干",
+        "surface_water_layer_mm": 0.02,
+        "crust_modifier": 1.0,
+        "water_retention_bonus_pct": 0.0,
+        "mechanism": "去除表层游离水，约 1 至 3 秒即可突破沸点进入美拉德结壳。"
+      },
+      {
+        "id": "overnight_air_dry",
+        "name_zh": "隔夜风干表皮",
+        "surface_water_layer_mm": 0.015,
+        "crust_modifier": 1.4,
+        "water_retention_bonus_pct": 8.0,
+        "storage_temp_c": {
+          "min": 1.0,
+          "max": 4.0
+        },
+        "mechanism": "冰箱冷风裸露架空风干后表皮形成极干薄膜，几乎消除沸点钳制，结壳最快最脆。"
+      }
+    ],
+    "thawing_and_tempering": {
+      "recommended_thaw_temp_c": {
+        "min": 0.0,
+        "max": 4.0
+      },
+      "recommended_thaw_duration_h": 24.0,
+      "room_temp_30min_core_rise_c_30mm": {
+        "min": 1.0,
+        "max": 2.0
+      },
+      "pat_dry_surface_water_mm": 0.02,
+      "unwiped_wet_surface_water_mm": 0.35
+    }
+  },
+  "aromatics_and_extraction": {
+    "placement_thermal_buffers": {
+      "pan_oil_pool": {
+        "temp_offset_c": 0.0,
+        "description": "直接接触锅底热油，萃取最快但焦苦风险最高。"
+      },
+      "atop_steak_basted": {
+        "temp_offset_c": -25.0,
+        "offset_range_c": {
+          "min": -30.0,
+          "max": -20.0
+        },
+        "description": "压在牛排顶部由热油勺淋，有效降低受热温度 20-30 C，大幅抑制焦苦。"
+      }
+    },
+    "ingredients": [
+      {
+        "id": "garlic_crushed_skin_on",
+        "name_zh": "整瓣带皮拍扁大蒜",
+        "name_en": "Crushed Garlic Cloves (Skin-On)",
+        "key_volatiles": [
+          "diallyl_disulfide",
+          "allicin_derivatives",
+          "s_allyl_cysteine"
+        ],
+        "solubility": "lipophilic_dominant",
+        "optimal_extraction_temp_c": {
+          "min": 115.0,
+          "max": 145.0
+        },
+        "burn_threshold_temp_c": 165.0,
+        "burn_exposure_limit_s": 45.0,
+        "extraction_speed_multiplier": 1.0,
+        "recommended_dosage_per_300g": "2-3 cloves",
+        "basting_timing": "last_60_to_90_seconds_after_lowering_heat",
+        "notes": "外皮与完整蒜瓣提供热缓冲，在焦化黄油中缓慢释放甜香与焙烤蒜香。"
+      },
+      {
+        "id": "garlic_sliced_or_minced",
+        "name_zh": "去皮蒜片 / 蒜末",
+        "name_en": "Sliced or Minced Garlic",
+        "key_volatiles": [
+          "allicin",
+          "diallyl_disulfide",
+          "diallyl_trisulfide"
+        ],
+        "solubility": "lipophilic_dominant",
+        "optimal_extraction_temp_c": {
+          "min": 110.0,
+          "max": 135.0
+        },
+        "burn_threshold_temp_c": 155.0,
+        "burn_exposure_limit_s": 12.0,
+        "extraction_speed_multiplier": 2.8,
+        "recommended_dosage_per_300g": "1 clove max (guard active)",
+        "basting_timing": "off_heat_or_final_15_seconds_only",
+        "notes": "细胞破碎率高、比表面积极大，>155 C 持续 12-15 秒即迅速碳化发苦，应触发防呆拦截。"
+      },
+      {
+        "id": "fresh_rosemary",
+        "name_zh": "新鲜迷迭香",
+        "name_en": "Fresh Rosemary Sprig",
+        "key_volatiles": [
+          "eucalyptol_1_8_cineole",
+          "camphor",
+          "alpha_pinene"
+        ],
+        "solubility": "strongly_lipophilic",
+        "optimal_extraction_temp_c": {
+          "min": 120.0,
+          "max": 155.0
+        },
+        "burn_threshold_temp_c": 180.0,
+        "burn_exposure_limit_s": 60.0,
+        "extraction_speed_multiplier": 1.0,
+        "over_extraction_limit_s": 90.0,
+        "recommended_dosage_per_300g": "1 sprig",
+        "basting_timing": "last_60_to_90_seconds",
+        "notes": "木质针叶耐热强、穿透力极强；但剂量过大或萃取过久易盖过牛肉本味并产生肥皂/松节油感。"
+      },
+      {
+        "id": "fresh_thyme",
+        "name_zh": "新鲜百里香",
+        "name_en": "Fresh Thyme Sprigs",
+        "key_volatiles": [
+          "thymol",
+          "linalool",
+          "carvacrol"
+        ],
+        "solubility": "strongly_lipophilic",
+        "optimal_extraction_temp_c": {
+          "min": 115.0,
+          "max": 145.0
+        },
+        "burn_threshold_temp_c": 165.0,
+        "burn_exposure_limit_s": 40.0,
+        "extraction_speed_multiplier": 2.0,
+        "recommended_dosage_per_300g": "2-3 sprigs",
+        "basting_timing": "last_60_seconds",
+        "notes": "细小叶片比表面积大，萃取速度约迷迭香 2 倍，带来温和草本花香，与焦化黄油契合度最高。"
+      },
+      {
+        "id": "coarse_black_pepper",
+        "name_zh": "现磨粗黑胡椒",
+        "name_en": "Coarse Cracked Black Pepper",
+        "key_volatiles": [
+          "piperine",
+          "rotundone",
+          "beta_caryophyllene",
+          "limonene"
+        ],
+        "solubility": "lipophilic",
+        "optimal_extraction_temp_c": {
+          "min": 100.0,
+          "max": 160.0
+        },
+        "burn_threshold_temp_c": 200.0,
+        "burn_exposure_limit_s": 25.0,
+        "extraction_speed_multiplier": 1.5,
+        "recommended_dosage_per_300g": "1-2 g freshly cracked",
+        "basting_timing": "post_crust_basting_or_after_slicing",
+        "notes": "高温干煎（>200 C）易发苦且粗颗粒会架空肉面影响贴锅导热，建议结壳后或切片装盘时现磨撒上。"
+      }
+    ]
+  },
+  "cookware_profiles": [
+    {
+      "id": "cast_iron",
+      "name_zh": "厚重铸铁锅",
+      "name_en": "Cast Iron Skillet",
+      "typical_mass_kg": {
+        "min": 2.8,
+        "max": 3.5,
+        "default": 3.1
+      },
+      "specific_heat_j_kg_k": 460,
+      "thermal_capacity_tier": "very_high",
+      "heat_uniformity": "low",
+      "preheat_time_min": {
+        "min": 4.0,
+        "max": 5.0
+      },
+      "temp_drop_per_300g_steak_c": {
+        "min": 15.0,
+        "max": 25.0,
+        "default": 20.0
+      },
+      "thermal_inertia": "very_high",
+      "max_safe_temp_c": 300.0,
+      "fond_capability": "medium",
+      "cold_sear_suitable": false,
+      "basting_precaution": "转小火后锅温仍高，下黄油前建议离火晾锅 20-30 秒防黑糊。"
+    },
+    {
+      "id": "carbon_steel",
+      "name_zh": "碳钢锅",
+      "name_en": "Carbon Steel Pan",
+      "typical_mass_kg": {
+        "min": 1.6,
+        "max": 2.2,
+        "default": 1.9
+      },
+      "specific_heat_j_kg_k": 490,
+      "thermal_capacity_tier": "medium_high",
+      "heat_uniformity": "medium",
+      "preheat_time_min": {
+        "min": 2.0,
+        "max": 3.0
+      },
+      "temp_drop_per_300g_steak_c": {
+        "min": 25.0,
+        "max": 35.0,
+        "default": 30.0
+      },
+      "thermal_inertia": "medium",
+      "max_safe_temp_c": 300.0,
+      "fond_capability": "medium",
+      "cold_sear_suitable": false,
+      "basting_precaution": "兼具蓄热与较快降温响应，转小火后较易平稳切入焦化黄油温窗。"
+    },
+    {
+      "id": "tri_ply_stainless",
+      "name_zh": "多层复合不锈钢锅",
+      "name_en": "Tri-Ply Stainless Steel Skillet",
+      "typical_mass_kg": {
+        "min": 1.4,
+        "max": 1.8,
+        "default": 1.6
+      },
+      "specific_heat_j_kg_k": 560,
+      "thermal_capacity_tier": "medium",
+      "heat_uniformity": "very_high",
+      "preheat_time_min": {
+        "min": 1.5,
+        "max": 2.0
+      },
+      "temp_drop_per_300g_steak_c": {
+        "min": 30.0,
+        "max": 45.0,
+        "default": 38.0
+      },
+      "thermal_inertia": "low",
+      "max_safe_temp_c": 260.0,
+      "fond_capability": "very_high",
+      "cold_sear_suitable": false,
+      "basting_precaution": "极易保留焦化底物（Fond）用于制作红酒融锅酱汁；需充分预热达莱顿弗罗斯特水珠效应后倒油防粘。"
+    },
+    {
+      "id": "non_stick",
+      "name_zh": "薄底不粘锅",
+      "name_en": "Non-Stick Skillet",
+      "typical_mass_kg": {
+        "min": 0.7,
+        "max": 1.0,
+        "default": 0.85
+      },
+      "specific_heat_j_kg_k": 880,
+      "thermal_capacity_tier": "low",
+      "heat_uniformity": "high",
+      "preheat_time_min": {
+        "min": 0.5,
+        "max": 1.0
+      },
+      "temp_drop_per_300g_steak_c": {
+        "min": 55.0,
+        "max": 80.0,
+        "default": 68.0
+      },
+      "thermal_inertia": "very_low",
+      "max_safe_temp_c": 225.0,
+      "fond_capability": "very_low",
+      "cold_sear_suitable": true,
+      "basting_precaution": "受限于涂层耐温与低蓄热，不适合极高温爆煎，但为冷锅煎制法（Cold Sear）首选。"
+    }
+  ],
+  "searing_methods": [
+    {
+      "id": "classic_high_heat_frequent_flip",
+      "name_zh": "经典高温直煎 + 高频翻面",
+      "name_en": "High-Heat Pan Sear (Frequent Flip)",
+      "optimal_thickness_mm": {
+        "min": 20.0,
+        "max": 35.0
+      },
+      "preheat_target_c": {
+        "min": 210.0,
+        "max": 230.0
+      },
+      "flip_interval_s": {
+        "min": 30.0,
+        "max": 45.0
+      },
+      "gray_band_reduction_pct_vs_single_flip": {
+        "min": 30.0,
+        "max": 40.0
+      },
+      "smoke_level": "high",
+      "compatible_cookware": [
+        "cast_iron",
+        "carbon_steel",
+        "tri_ply_stainless"
+      ]
+    },
+    {
+      "id": "reverse_sear",
+      "name_zh": "低温反煎",
+      "name_en": "Reverse Sear",
+      "optimal_thickness_mm": {
+        "min": 35.0,
+        "max": 60.0
+      },
+      "oven_temp_c": {
+        "min": 95.0,
+        "max": 120.0
+      },
+      "oven_pull_offset_below_target_c": {
+        "min": 6.0,
+        "max": 8.0
+      },
+      "final_sear_per_side_s": {
+        "min": 45.0,
+        "max": 60.0
+      },
+      "smoke_level": "medium",
+      "compatible_cookware": [
+        "cast_iron",
+        "carbon_steel",
+        "tri_ply_stainless"
+      ]
+    },
+    {
+      "id": "sous_vide_sear",
+      "name_zh": "低温慢煮 + 猛火封壳",
+      "name_en": "Sous Vide + Flash Sear",
+      "optimal_thickness_mm": {
+        "min": 25.0,
+        "max": 60.0
+      },
+      "water_bath_duration_h": {
+        "min": 1.5,
+        "max": 2.5
+      },
+      "final_sear_per_side_s": {
+        "min": 30.0,
+        "max": 45.0
+      },
+      "smoke_level": "medium_high",
+      "critical_requirement": "ice_chill_briefly_and_thoroughly_pat_dry_before_searing",
+      "compatible_cookware": [
+        "cast_iron",
+        "carbon_steel",
+        "tri_ply_stainless"
+      ]
+    },
+    {
+      "id": "cold_sear",
+      "name_zh": "冷锅煎制法",
+      "name_en": "Cold Searing",
+      "optimal_thickness_mm": {
+        "min": 25.0,
+        "max": 35.0
+      },
+      "external_oil_added": false,
+      "initial_high_heat_per_side_s": 120.0,
+      "subsequent_medium_low_flip_interval_s": {
+        "min": 60.0,
+        "max": 120.0
+      },
+      "smoke_level": "very_low",
+      "compatible_cookware": [
+        "non_stick"
+      ]
+    }
+  ],
+  "fat_cap_rendering": {
+    "source_notes": "Based on Serious Eats (J. Kenji Lopez-Alt), America's Test Kitchen, and AmazingRibs.com meat science",
+    "softening_temp_c": {
+      "min": 54.0,
+      "max": 60.0
+    },
+    "rapid_render_temp_c": {
+      "min": 135.0,
+      "max": 205.0
+    },
+    "char_onset_temp_c": 225.0,
+    "recommended_duration_s": {
+      "min": 45.0,
+      "max": 75.0,
+      "ideal": 55.0
+    },
+    "rendered_tallow_smoke_point_c": 205.0,
+    "rendered_tallow_h_contact_w_m2_k": 460.0,
+    "fat_cap_thermal_conductivity_w_m_k": 0.19,
+    "fat_cap_specific_heat_j_kg_k": 2200.0,
+    "penetrates_lean_muscle": false,
+    "impacts": {
+      "rendered_well": {
+        "min_rendered_pct": 75.0,
+        "max_char_pct": 20.0,
+        "crust_bonus": 6,
+        "fat_score_bonus": 10,
+        "aroma_bonus": 12,
+        "description_zh": "白色脂肪帽充分化油焦脆，现炼牛油填补锅面微隙提升传热并赋予浓郁牛脂焦香。"
+      },
+      "under_rendered": {
+        "max_rendered_pct": 35.0,
+        "crust_penalty": 6,
+        "fat_score_penalty": 18,
+        "aroma_penalty": 6,
+        "description_zh": "仅平煎导致侧边厚脂肪帽未获直接导热，残留生韧蜡质感与油腻嚼劲。"
+      },
+      "over_charred": {
+        "min_char_pct": 30.0,
+        "crust_penalty": 14,
+        "aroma_penalty": 14,
+        "description_zh": "脂肪边高温碳化发黑，产生焦苦烟味污染表面焦壳。"
+      }
+    }
+  }
+}

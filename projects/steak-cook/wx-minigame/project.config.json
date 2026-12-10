@@ -1,0 +1,48 @@
+{
+  "description": "你会煎牛排吗 — WeChat Mini Game exported by dsh-game-studio",
+  "setting": {
+    "urlCheck": true,
+    "es6": false,
+    "enhance": false,
+    "minified": true,
+    "uglifyFileName": false,
+    "enhanceWithBabel": false,
+    "postcss": false,
+    "compileWorklet": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "game",
+  "libVersion": "3.5.8",
+  "appid": "wxc3e12b424bbf9581",
+  "projectname": "steak-cook",
+  "condition": {},
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "file",
+        "value": ".studio-wx-manifest.json"
+      },
+      {
+        "type": "file",
+        "value": "WECHAT_SUBMISSION_DRAFT.md"
+      },
+      {
+        "type": "glob",
+        "value": "**/*.md"
+      }
+    ]
+  }
+}

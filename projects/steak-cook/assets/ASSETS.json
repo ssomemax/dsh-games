@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "assets": {
+    "hero": {
+      "slot": "hero",
+      "file": "assets/hero.svg",
+      "source": "template",
+      "appliedAt": "2026-12-03T04:03:26.743Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "34a129331b53d201a6b702dde212ec43ae4acd93218a7e7de40af3e41b85eb37"
+    },
+    "enemy": {
+      "slot": "enemy",
+      "file": "assets/enemy.svg",
+      "source": "template",
+      "appliedAt": "2026-12-03T04:03:26.743Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "3c27027b78447e87ee3ebefb70e3a64f37c6b7a2da1f8aeb0f1eaeaa4f0074cf"
+    },
+    "pickup": {
+      "slot": "pickup",
+      "file": "assets/pickup.svg",
+      "source": "template",
+      "appliedAt": "2026-12-03T04:03:26.743Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "2c48e9056196f33fb792c0cbb6e97765d8d433f9c152d6d9b8aa71e9fa27cab4"
+    },
+    "background": {
+      "slot": "background",
+      "file": "assets/background.svg",
+      "source": "template",
+      "appliedAt": "2026-12-03T04:03:26.743Z",
+      "license": "MIT (bundled template art, original to dsh-game-studio)",
+      "sha256": "d1f3f4027641bebc2ef20015d910705ddcb92adb408e2ec8a1bd26fc10468b34"
+    }
+  }
+}

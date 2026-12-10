@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "managedImages": [
+    "background.png",
+    "enemy.png",
+    "hero.png",
+    "pickup.png"
+  ],
+  "managedAudio": [
+    "bgm_bistro_loop.mp3"
+  ]
+}

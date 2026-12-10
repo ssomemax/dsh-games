@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "template": "collector",
+  "title": "你会煎牛排吗",
+  "orientation": "portrait",
+  "slots": {
+    "hero": {
+      "file": "assets/hero.svg",
+      "label": "牛排",
+      "size": [256, 256],
+      "transparent": true
+    },
+    "enemy": {
+      "file": "assets/enemy.svg",
+      "label": "煎锅",
+      "size": [256, 256],
+      "transparent": true
+    },
+    "pickup": {
+      "file": "assets/pickup.svg",
+      "label": "黄油香草",
+      "size": [256, 256],
+      "transparent": true
+    },
+    "background": {
+      "file": "assets/background.svg",
+      "label": "厨房台面",
+      "size": [512, 512],
+      "transparent": false,
+      "tile": true
+    }
+  },
+  "rules": {
+    "duration": 360,
+    "defaultSpeed": 1,
+    "searFastScale": 4,
+    "restFastScale": 15,
+    "physicsHz": 10,
+    "layers": 20,
+    "noAdFallbackMode": "free",
+    "knowledgeBase": "data/steak_culinary_knowledge_base.json"
+  },
+  "style": "现代极简触觉插画风（方案D）：哑光陶土米白 #F6F4EF、极淡暖灰 #ECE8DF 无边框分区、深炭灰 #2B2A29、哑光赤陶橙实体键 #C85A32、鼠尾草绿 #5B7357 与极简少字交互"
+}
