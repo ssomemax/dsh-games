@@ -264,6 +264,8 @@
       butterData: butterData,
       aromaticSpecs: aromaticSpecs,
       thermalConstants: tc,
+      // 本块牛排要煎到的中心温：缺省为部位理想温，顾客点名熟度时由调用方指定
+      targetCoreC: typeof opts.targetCoreC === 'number' ? opts.targetCoreC : cut.recommended_core_temp_c.ideal,
 
       T: T,
       prevT: prevT,
@@ -475,6 +477,21 @@
       state.restPeakReached = false;
       state.restDownTicks = 0;
       for (var i = 0; i < N_LAYERS; i++) state.prevT[i] = state.T[i];
+    }
+
+    // 复制一份当前牛排并立刻离火醒肉，用来推算「现在起锅，余温会到几度」，不影响正在煎的这块
+    function forkToRest() {
+      var fork = createSimulation(kb, opts);
+      Object.keys(state).forEach(function (key) {
+        var v = state[key];
+        if (v instanceof Float64Array) fork.state[key].set(v);
+        else if (Array.isArray(v)) fork.state[key] = v.slice();
+        else if (key === 'aromatics' || key === 'aromaticHotSec') {
+          for (var k in v) fork.state[key][k] = v[k];
+        } else if (v === null || typeof v !== 'object') fork.state[key] = v;
+      });
+      fork.startRest();
+      return fork;
     }
 
     function getCurrentFourier() {
@@ -893,7 +910,7 @@
 
     function evaluateResult(slicedEarly) {
       var coreMax = (state.layerPeakTemp[9] + state.layerPeakTemp[10]) * 0.5;
-      var targetCore = state.cut.recommended_core_temp_c.ideal;
+      var targetCore = state.targetCoreC;
       var grayMm = getGrayBandMm();
       var avgCrust = (state.crust[0] + state.crust[1]) * 0.5;
       var avgChar = (state.charAmt[0] + state.charAmt[1]) * 0.5;
@@ -1008,6 +1025,7 @@
       toggleAromaticsPlacement: toggleAromaticsPlacement,
       triggerBaste: triggerBaste,
       startRest: startRest,
+      forkToRest: forkToRest,
       step: step,
       evaluateResult: evaluateResult
     };
