@@ -1,0 +1,17 @@
+{
+  "name": "steak-cook-3d-spike",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "一次性 3D 样片：验证画面与手感，不是正式工程",
+  "scripts": {
+    "extract": "node tools/extract-physics.mjs",
+    "dev": "npm run extract && vite",
+    "build": "npm run extract && vite build --emptyOutDir --logLevel warn && node tools/single-file.mjs",
+    "check": "npm run extract && node tools/check-spike.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "vite": "^8.4.2"
+  }
+}

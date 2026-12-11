@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>你会煎牛排吗 3D 样片</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="灶台。空格翻面，左右方向键调火，B 黄油或淋油，V 掀起看底面"></canvas>
+<p id="boot" role="status">正在热锅</p>
+<div id="vignette" aria-hidden="true"></div>
+
+<div id="rail" aria-hidden="true"></div>
+<section id="ticket" aria-live="polite">
+  <h1 id="t-cut"></h1>
+  <p id="t-size"></p>
+  <p id="t-want"></p>
+  <p id="t-time" hidden></p>
+  <div id="t-result" hidden></div>
+</section>
+
+<nav id="corner">
+  <button id="speed" type="button">4 倍速</button>
+  <button id="probe" type="button" aria-pressed="false">测温</button>
+  <button id="sound" type="button" aria-pressed="true">声音</button>
+</nav>
+<output id="probe-read" hidden></output>
+
+<p id="hint"></p>
+<div id="actions"></div>
+<div id="labels"></div>
+<output id="fps" hidden></output>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
