@@ -1,0 +1,20 @@
+{
+  "name": "mole-crew",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "快挖！鼹鼠队 — 原创竖屏放置挖宝微信小游戏",
+  "scripts": {
+    "dev": "node tools/build.mjs --serve",
+    "build": "node tools/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-reporter=dot \"tests/*.test.ts\"",
+    "balance": "node tools/balance.ts",
+    "check": "npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
