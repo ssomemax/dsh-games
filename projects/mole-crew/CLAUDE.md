@@ -13,5 +13,5 @@
 - 构建后用微信开发者工具导入 `dist/wechat`
 
 ## 约定
-- 改数值后跑 `npm run balance`；`tests/core.test.ts` 守住单局 3–5 分钟、15–40 局解锁搬家、硬挖不划算。
+- 改数值后跑 `npm run balance`；`tests/core.test.ts` 守住前三局由短到长（首局约一分半）、之后单局 3–5 分钟、15–40 局解锁搬家、硬挖不划算。
 - 上线前清单见 README「上线前」：换正式 AppID、填广告位、登记打点、真机走查。

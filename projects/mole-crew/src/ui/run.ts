@@ -120,7 +120,7 @@ export function drawRun(app: App, run: Run): void {
   const by = ui.bottom - 92;
   const full = run.boost > 0.85;
   drawCombo(app, run, by - 66);
-  text(c, frenzy ? '宝物直飞回窝！' : full ? '干劲满满！' : '点屏幕，挖得更快', 110, by - 18, { size: 26, color: C.white, outline: C.ink });
+  text(c, frenzy ? '宝物直飞回窝！' : full ? '干劲满满！' : '按住屏幕挖更快', 110, by - 18, { size: 26, color: C.white, outline: C.ink });
   const speedUp = boostMultiplier(run);
   if (speedUp >= 1.1) text(c, `×${speedUp.toFixed(1)}`, 408, by - 18, { size: 34, color: C.gold, align: 'right', outline: C.ink });
   ui.bar({ x: 108, y: by + 8, w: 300, h: 26 }, frenzy ? run.frenzyLeft / BALANCE.run.frenzySeconds : run.boost, full ? C.gold : '#8CCF7E');

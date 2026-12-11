@@ -49,6 +49,8 @@ export interface Run {
   time: number;
   depth: number;
   boost: number;
+  /** 手指正按着屏幕 */
+  holding: boolean;
   /** 裂缝用自己的随机数，点不点都不影响宝物分布 */
   crackRng: Rng;
   crack: Crack | null;
@@ -95,6 +97,7 @@ export function createRun(stats: RunStats, seed: number): Run {
     time: 0,
     depth: stats.startDepth,
     boost: 0,
+    holding: false,
     crackRng: createRng(seed ^ 0x5f3759df),
     crack: null,
     nextCrack: B.crackFirst,
@@ -150,7 +153,7 @@ export function digRate(run: Run): number {
 }
 
 export function quakeRate(run: Run): number {
-  return (B.quakeRate * (1 + run.depth / B.quakeDepth)) / run.stats.resist;
+  return (B.quakeRate * (1 + run.depth / B.quakeDepth) * run.stats.quakePace) / run.stats.resist;
 }
 
 /** 帧间隔可能很大（切后台回来、低端机掉帧），按固定小步推进保证结果稳定。 */
@@ -184,7 +187,8 @@ function stepRhythm(run: Run, dt: number): void {
     run.frenzyLeft = Math.max(0, run.frenzyLeft - dt);
     return;
   }
-  run.boost *= Math.exp(-B.boostDecay * dt);
+  if (run.holding && run.boost < B.holdBoost) run.boost = Math.min(B.holdBoost, run.boost + B.holdRise * dt);
+  else run.boost *= Math.exp(-B.boostDecay * dt);
   if (run.crack) {
     run.crack.left -= dt;
     if (run.crack.left > 0) return;

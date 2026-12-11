@@ -14,6 +14,7 @@ export interface TouchPoint { id: number; x: number; y: number }
 
 export interface TouchHandlers {
   start(p: TouchPoint): void;
+  move(p: TouchPoint): void;
   end(p: TouchPoint): void;
   cancel(id: number): void;
 }

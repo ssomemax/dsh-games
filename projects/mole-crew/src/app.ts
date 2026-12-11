@@ -1,5 +1,6 @@
 /** 总控：串起存档、单局、界面、广告和打点。 */
 import type { RewardedPlacement } from './config/ads.ts';
+import { BALANCE } from './config/balance.ts';
 import type { PerkId, UpgradeId } from './config/balance.ts';
 import { markInterstitialShown, shouldShowInterstitial } from './core/adPolicy.ts';
 import { TREASURES } from './config/treasures.ts';
@@ -29,6 +30,8 @@ const MIN_DESIGN_H = 1200;
 /** 塌方先播一小段落石，再弹选择 */
 const CAVING_DELAY = 0.9;
 const AUTOSAVE_SECONDS = 5;
+/** 按住时每隔多久刨一下土（声音和碎土） */
+const HOLD_DIG_GAP = 0.2;
 
 export class App {
   readonly platform: Platform;
@@ -55,6 +58,9 @@ export class App {
   private panel: Panel = null;
   private tutorial: Tutorial | null = null;
   private waitingAd = false;
+  /** 正按在洞里的手指，设计坐标 */
+  private fingers = new Map<number, { x: number; y: number }>();
+  private sinceHoldDig = 0;
   private hidden = false;
   private lastFrame = 0;
   private sinceSave = 0;
@@ -77,10 +83,11 @@ export class App {
     this.platform.onResize(() => this.layout());
     this.platform.onTouch({
       start: (p) => this.touchStart(p.id, p.x, p.y),
-      end: (p) => { const q = this.toDesign(p.x, p.y); this.ui.up(p.id, q.x, q.y); },
-      cancel: (id) => this.ui.cancel(id),
+      move: (p) => { if (this.fingers.has(p.id)) this.fingers.set(p.id, this.toDesign(p.x, p.y)); },
+      end: (p) => { const q = this.toDesign(p.x, p.y); this.fingers.delete(p.id); this.ui.up(p.id, q.x, q.y); },
+      cancel: (id) => { this.fingers.delete(id); this.ui.cancel(id); },
     });
-    this.platform.onHide(() => { this.hidden = true; this.persist(true); });
+    this.platform.onHide(() => { this.hidden = true; this.fingers.clear(); this.persist(true); });
     this.platform.onShow(() => { this.hidden = false; this.lastFrame = 0; this.comeBack(); });
     this.recoverUnfinished();
     this.comeBack();
@@ -176,6 +183,8 @@ export class App {
 
   private async whileWaiting<T>(job: () => Promise<T>): Promise<T> {
     this.waitingAd = true;
+    // 广告盖住画面后收不到抬手，先当作都松开了
+    this.fingers.clear();
     try { return await job(); } finally { this.waitingAd = false; }
   }
 
@@ -283,15 +292,37 @@ export class App {
     if (this.ui.down(id, x, y)) return;
     const run = this.run;
     if (!run || run.status !== 'digging' || this.waitingAd) return;
-    if (run.crack) {
-      const at = crackPoint(this, run, run.crack);
-      if (Math.hypot(x - at.x, y - at.y) <= CRACK_RADIUS) { this.smash(run, at.x, at.y); return; }
-    }
+    this.fingers.set(id, { x, y });
+    this.sinceHoldDig = 0;
+    if (this.smashUnder(run, x, y)) return;
     tapDig(run);
-    this.tutorial?.tap();
+    this.digFeedback();
+  }
+
+  private digFeedback(): void {
+    this.tutorial?.dig();
     this.sound.play('dig');
     const p = digPoint(this);
     this.fx.burst(p.x + (Math.random() * 120 - 60), p.y, 7, ['#C99A72', '#8A6A78', '#E0BE9A']);
+  }
+
+  /** 按住：维持干劲；手指滑到裂缝上就是一次重击 */
+  private updateHold(run: Run, dt: number): void {
+    run.holding = this.fingers.size > 0;
+    if (!run.holding || run.status !== 'digging') return;
+    for (const f of this.fingers.values()) this.smashUnder(run, f.x, f.y);
+    this.sinceHoldDig += dt;
+    if (this.sinceHoldDig < HOLD_DIG_GAP) return;
+    this.sinceHoldDig = 0;
+    this.digFeedback();
+  }
+
+  private smashUnder(run: Run, x: number, y: number): boolean {
+    if (!run.crack) return false;
+    const at = crackPoint(this, run, run.crack);
+    if (Math.hypot(x - at.x, y - at.y) > CRACK_RADIUS) return false;
+    this.smash(run, at.x, at.y);
+    return true;
   }
 
   /** 点中裂缝的重击反馈；连击攒满时换成狂挖开场 */
@@ -329,10 +360,15 @@ export class App {
   private update(dt: number): void {
     const { run } = this;
     if (run && !this.waitingAd) {
+      this.updateHold(run, dt);
       for (let i = 0; i < this.timeScale && run.status === 'digging'; i++) stepRun(run, dt);
       this.digPhase += dt * Math.min(3.2, 1 + (boostMultiplier(run) - 1) * 0.5);
       this.consumeEvents(run);
       this.tutorial?.update(run, dt);
+      if (this.save.runsTotal === 0 && run.status === 'digging' && run.quake >= BALANCE.run.firstRunAutoCashout) {
+        this.cashout();
+        this.toast('快塌了，先替你收工！下局记得自己点');
+      }
       if (run.status === 'caving') {
         this.cavingAge += dt;
         this.fx.dust(this.ui.width, 0, 2, 12);

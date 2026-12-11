@@ -8,6 +8,8 @@ export interface RunStats {
   haulers: number;
   haulSpeed: number;
   resist: number;
+  /** 地震快慢，头几局大于 1 */
+  quakePace: number;
   value: number;
   startDepth: number;
   alarm: boolean;
@@ -66,6 +68,7 @@ export function deriveStats(save: SaveData): RunStats {
     haulers: BALANCE.run.haulers + upgradeEffect('crew', u.crew),
     haulSpeed: BALANCE.run.haulSpeed * upgradeEffect('carry', u.carry),
     resist: upgradeEffect('brace', u.brace),
+    quakePace: BALANCE.run.openingPace[save.runsTotal] ?? 1,
     value: upgradeEffect('value', u.value) * perkDef('yield').step ** save.perks.yield,
     startDepth: perkDef('start').step * save.perks.start,
     alarm: save.perks.alarm > 0,

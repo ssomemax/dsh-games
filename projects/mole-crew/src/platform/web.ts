@@ -23,6 +23,7 @@ export function createWebPlatform(canvas: HTMLCanvasElement, stage: HTMLElement)
         return { id: e.pointerId, x: e.clientX - box.left, y: e.clientY - box.top };
       };
       canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); h.start(point(e)); });
+      window.addEventListener('pointermove', (e) => h.move(point(e)));
       window.addEventListener('pointerup', (e) => h.end(point(e)));
       window.addEventListener('pointercancel', (e) => h.cancel(e.pointerId));
     },

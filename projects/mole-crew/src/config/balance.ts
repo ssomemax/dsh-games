@@ -9,6 +9,9 @@ export const BALANCE = {
     boostPerTap: 0.15,
     boostDecay: 0.5,
     boostBonus: 1,
+    /** 按住不放：干劲每秒涨多少、能稳在多少（约等于每秒点 3 下） */
+    holdRise: 1.2,
+    holdBoost: 0.9,
     /** 浅层土松：满干劲时再加的倍率，随深度按 e 指数回落，让开局点起来立刻见效 */
     boostShallowBonus: 4,
     boostShallowDepth: 30,
@@ -36,6 +39,10 @@ export const BALANCE = {
     /** 地震值每秒基础涨幅（满值为 1），随深度加快 */
     quakeRate: 1 / 700,
     quakeDepth: 55,
+    /** 头几局地震来得更快，让新玩家早点走完「挖—收工—升级」；之后恢复正常 */
+    openingPace: [3.2, 2, 1.4],
+    /** 第一局地震值到这里还没收工，就替玩家收一次；留出一次余震的余量 */
+    firstRunAutoCashout: 0.9,
     /** 地震值过了这条线会有余震：随机间隔、随机跳涨 */
     tremorFrom: 0.6,
     tremorGap: [6, 12],

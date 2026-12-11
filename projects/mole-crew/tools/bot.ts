@@ -12,18 +12,21 @@ export interface BotStyle {
   tapsPerSecond: number;
   /** 地震值到多少时收工；1 以上表示硬挖到塌方 */
   cashoutAt: number;
+  /** 一直按住屏幕 */
+  hold?: boolean;
   /** 发光裂缝点中的概率，看到后约 0.7 秒出手；不填表示只会闷头点 */
   crackHit?: number;
 }
 
 /** 普通玩家：节奏守卫和数值曲线都按他来 */
-export const TYPICAL = { tapsPerSecond: 3, cashoutAt: 0.88, crackHit: 0.75 } as const;
+export const TYPICAL = { tapsPerSecond: 0, hold: true, cashoutAt: 0.88, crackHit: 0.75 } as const;
 const REACTION = 0.7;
 
 export function playRun(save: SaveData, style: BotStyle, seed: number): RunResult {
   const run = createRun(deriveStats(save), seed);
   save.goldShovelReady = false;
   const dt = 1 / 30;
+  run.holding = style.hold ?? false;
   const aim = createRng(seed + 7);
   let target: Crack | null = null;
   let willHit = false;

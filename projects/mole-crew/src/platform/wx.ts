@@ -73,6 +73,7 @@ export function createWxPlatform(wx: Wx): Platform {
           for (const t of e.changedTouches) fn({ id: t.identifier, x: t.clientX, y: t.clientY });
         };
       wx.onTouchStart(each((p) => h.start(p)));
+      wx.onTouchMove(each((p) => h.move(p)));
       wx.onTouchEnd(each((p) => h.end(p)));
       wx.onTouchCancel(each((p) => h.cancel(p.id)));
     },

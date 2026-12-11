@@ -7,6 +7,7 @@ import { formatDuration, formatNumber } from '../src/core/format.ts';
 import * as P from '../src/core/progress.ts';
 import * as R from '../src/core/run.ts';
 import { newSave, parseSave } from '../src/core/save.ts';
+import type { BotStyle } from '../tools/bot.ts';
 import { playAndShop, playRun, TYPICAL } from '../tools/bot.ts';
 
 const T0 = new Date(2026, 11, 11, 12).getTime();
@@ -164,11 +165,38 @@ test('8 种宝物都能在 500 米内的搬家路上挖到', () => {
 });
 
 /* 节奏守卫：改数值后若失败，跑 npm run balance 看曲线，再调 config/balance.ts */
-test('节奏：单局 3 到 5 分钟，15 到 40 局解锁搬家', () => {
+test('新手前三局由短到长：首局约一分半，完全不碰屏幕也不超过两分半', () => {
+  const mean = (style: BotStyle): number[] => {
+    const total = [0, 0, 0, 0];
+    for (let s = 0; s < 30; s++) {
+      const save = newSave(T0);
+      for (let i = 0; i < 4; i++) total[i]! += playAndShop(save, style, s * 10 + i).duration / 30;
+      assert.ok(save.upgrades.dig >= 1, '前几局攒的钱至少买得起一级升级');
+    }
+    return total;
+  };
+  const typical = mean(TYPICAL), idle = mean({ tapsPerSecond: 0, cashoutAt: BALANCE.run.firstRunAutoCashout });
+  assert.ok(typical[0]! >= 70 && typical[0]! <= 100, `首局 ${typical[0]!.toFixed(0)} 秒`);
+  assert.ok(typical[0]! < typical[1]! && typical[1]! < typical[2]! && typical[2]! < typical[3]!, typical.map(Math.round).join('/'));
+  assert.ok(idle[0]! <= 150, `不碰屏幕首局 ${idle[0]!.toFixed(0)} 秒`);
+});
+
+test('按住不放和每秒连点 3 下一样赚，不逼玩家狂点', () => {
+  const mean = (style: Partial<BotStyle>): number => {
+    let total = 0;
+    for (let s = 0; s < 100; s++) total += playRun(newSave(T0), { tapsPerSecond: 0, cashoutAt: 0.88, crackHit: 0.75, ...style }, s).coins;
+    return total / 100;
+  };
+  const hold = mean({ hold: true }), mash = mean({ tapsPerSecond: 3 });
+  assert.ok(hold >= mash * 0.95, `按住 ${hold | 0}，连点 ${mash | 0}`);
+});
+
+test('节奏：前三局之后单局 3 到 5 分钟，15 到 40 局解锁搬家', () => {
   const save = newSave(T0);
   let runs = 0;
   while (!P.canMove(save) && runs < 60) {
     const r = playAndShop(save, TYPICAL, 1000 + runs++);
+    if (runs <= BALANCE.run.openingPace.length) continue;
     assert.ok(r.duration >= 180 && r.duration <= 300, `第 ${runs} 局时长 ${r.duration.toFixed(0)} 秒，应在 180 到 300 秒`);
   }
   assert.ok(runs >= 15 && runs <= 40, `${runs} 局解锁搬家，应在 15 到 40 局`);

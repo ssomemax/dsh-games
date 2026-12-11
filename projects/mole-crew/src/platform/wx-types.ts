@@ -23,6 +23,7 @@ export interface Wx {
   getMenuButtonBoundingClientRect?(): { top: number; bottom: number };
   getAccountInfoSync?(): { miniProgram: { envVersion?: 'develop' | 'trial' | 'release' } };
   onTouchStart(cb: (e: WxTouchEvent) => void): void;
+  onTouchMove(cb: (e: WxTouchEvent) => void): void;
   onTouchEnd(cb: (e: WxTouchEvent) => void): void;
   onTouchCancel(cb: (e: WxTouchEvent) => void): void;
   onShow(cb: () => void): void;
