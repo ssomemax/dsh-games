@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { BALANCE, UPGRADES } from '../src/config/balance.ts';
+import { TREASURES } from '../src/config/treasures.ts';
+import { markInterstitialShown, shouldShowInterstitial } from '../src/core/adPolicy.ts';
+import { formatDuration, formatNumber } from '../src/core/format.ts';
+import * as P from '../src/core/progress.ts';
+import * as R from '../src/core/run.ts';
+import { newSave, parseSave } from '../src/core/save.ts';
+import { playAndShop, playRun } from '../tools/bot.ts';
+
+const T0 = new Date(2026, 11, 11, 12).getTime();
+const HOUR = 3600_000;
+
+function runUntil(run: R.Run, done: (r: R.Run) => boolean): void {
+  for (let i = 0; i < 60 * 3600 && !done(run); i++) R.stepRun(run, 1 / 30);
+  assert.ok(done(run), '模拟一小时仍未到达预期状态');
+}
+
+test('大数显示只舍不入', () => {
+  assert.equal(formatNumber(9999.9), '9999');
+  assert.equal(formatNumber(12345), '1.23万');
+  assert.equal(formatNumber(99999), '9.99万');
+  assert.equal(formatNumber(99999999), '9999万');
+  assert.equal(formatNumber(1e8), '1亿');
+  assert.equal(formatNumber(1.239e15), '1.23e15');
+  assert.equal(formatNumber(9.9999e20), '9.99e20');
+  assert.equal(formatDuration(8 * 3600), '8 小时');
+  assert.equal(formatDuration(3900), '1 小时 5 分钟');
+});
+
+test('宝物守恒：每件只在洞里、背上或窝里，不重复不丢失', () => {
+  const save = newSave(T0);
+  save.upgrades.crew = 5;
+  const run = R.createRun(P.deriveStats(save), 7);
+  runUntil(run, (r) => {
+    const held = r.haulers.reduce((a, h) => a + h.cargo.length, 0);
+    const home = r.bankedByKind.reduce((a, b) => a + b, 0);
+    assert.equal(r.ground.length + held + home, r.nextLootId - 1);
+    return r.status === 'caving';
+  });
+  assert.ok(run.banked > 0);
+});
+
+test('收工拿到背上的和平安奖；塌方只剩已运回的', () => {
+  const make = (): R.Run => {
+    const r = R.createRun(P.deriveStats(newSave(T0)), 3);
+    runUntil(r, (x) => x.banked > 0 && R.carriedValue(x) > 0);
+    return r;
+  };
+  const a = make();
+  const carried = R.carriedValue(a);
+  const safe = R.finishRun(a, 'cashout');
+  assert.equal(safe.coins, Math.floor((a.banked + carried) * (1 + BALANCE.run.safeBonus)));
+  const b = make();
+  const ground = R.groundValue(b);
+  const fallen = R.finishRun(b, 'collapse');
+  assert.equal(fallen.coins, Math.floor(b.banked));
+  assert.equal(fallen.lost, ground + carried);
+  assert.throws(() => R.finishRun(b, 'collapse'));
+});
+
+test('撑住洞顶：每局一次，续挖 20 秒，期间可收工', () => {
+  const run = R.createRun(P.deriveStats(newSave(T0)), 5);
+  assert.equal(R.holdRoof(run), false);
+  runUntil(run, (r) => r.status === 'caving');
+  const before = run.time;
+  assert.equal(R.holdRoof(run), true);
+  runUntil(run, (r) => r.status === 'caving');
+  assert.ok(Math.abs(run.time - before - 20) < 0.1);
+  assert.equal(R.holdRoof(run), false);
+  assert.throws(() => R.finishRun(run, 'cashout'));
+});
+
+test('塌方哨：满值后多撑 8 秒，只响一次', () => {
+  const save = newSave(T0);
+  save.perks.alarm = 1;
+  const run = R.createRun(P.deriveStats(save), 5);
+  runUntil(run, (r) => r.alarmLeft > 0);
+  const at = run.time;
+  runUntil(run, (r) => r.status === 'caving');
+  assert.ok(Math.abs(run.time - at - BALANCE.run.alarmSeconds) < 0.1);
+});
+
+test('升级价格每级乘 1.15，钱不够或满级买不了', () => {
+  for (const u of UPGRADES) {
+    assert.equal(P.upgradeCost(u.id, 0), u.baseCost);
+    assert.ok(Math.abs(P.upgradeCost(u.id, 40) / P.upgradeCost(u.id, 39) - 1.15) < 0.01);
+  }
+  const save = newSave(T0);
+  assert.equal(P.buyUpgrade(save, 'dig'), false);
+  save.coins = 1e30;
+  while (P.buyUpgrade(save, 'crew'));
+  assert.equal(P.deriveStats(save).haulers, 20);
+});
+
+test('搬家：500 米解锁，清空花园、保留爪印和历史纪录', () => {
+  const save = newSave(T0);
+  save.bestDepth = 499.9;
+  assert.equal(P.moveHouse(save), 0);
+  save.bestDepth = 500;
+  save.recordDepth = 500;
+  save.coins = 99;
+  save.upgrades.dig = 9;
+  assert.equal(P.moveHouse(save), 5);
+  assert.deepEqual([save.coins, save.upgrades.dig, save.bestDepth, save.recordDepth, save.moves], [0, 0, 0, 500, 1]);
+  assert.ok(P.buyPerk(save, 'alarm') && P.buyPerk(save, 'yield'));
+  assert.equal(P.deriveStats(save).value, 1.5);
+  assert.equal(P.buyPerk(save, 'alarm'), false);
+});
+
+test('离线：封顶 8 小时、回拨时钟不产出、领取一次清零', () => {
+  const save = newSave(T0);
+  save.bestRunCoins = 1000;
+  P.accrueOffline(save, T0 + 2 * HOUR);
+  P.accrueOffline(save, T0 + 100 * HOUR);
+  assert.equal(P.offlineCoins(save), 2400);
+  assert.equal(P.claimOffline(save, 2), 4800);
+  assert.equal(P.offlineCoins(save), 0);
+  P.accrueOffline(save, T0);
+  assert.equal(save.offlineSeconds, 0);
+  P.accrueOffline(save, T0 + HOUR);
+  assert.equal(P.offlineCoins(save), 300);
+});
+
+test('金铲子：每天一次，只作用下一局', () => {
+  const save = newSave(T0);
+  const normal = P.deriveStats(save).digSpeed;
+  P.grantGoldShovel(save, T0);
+  assert.equal(P.deriveStats(save).digSpeed, normal * 2);
+  save.goldShovelReady = false;
+  assert.equal(P.canClaimGoldShovel(save, T0 + HOUR), false);
+  assert.equal(P.canClaimGoldShovel(save, T0 + 24 * HOUR), true);
+});
+
+test('插屏：前 3 局不出，之后每 3 局最多一次，看过激励视频不叠加', () => {
+  const save = newSave(T0);
+  const shown: number[] = [];
+  for (let run = 1; run <= 12; run++) {
+    save.runsTotal++;
+    save.runsSinceInterstitial++;
+    if (shouldShowInterstitial(save, run === 7)) { shown.push(run); markInterstitialShown(save); }
+  }
+  assert.deepEqual(shown, [4, 8, 11]);
+});
+
+test('存档：往返一致，坏数据不崩、不产生非法数值', () => {
+  const save = newSave(T0);
+  save.coins = 1234.5;
+  save.upgrades.value = 7;
+  save.perks.start = 2;
+  assert.deepEqual(parseSave(JSON.stringify(save), T0 + 1), save);
+  for (const bad of ['', '{', null, undefined, [], { version: 9 }]) assert.deepEqual(parseSave(bad, T0), newSave(T0));
+  const fixed = parseSave({ version: 1, coins: -5, upgrades: { dig: 'x', crew: 999 }, prints: 2.7, offlineSeconds: 1e9 }, T0);
+  assert.deepEqual([fixed.coins, fixed.upgrades.dig, fixed.upgrades.crew, fixed.prints, fixed.offlineSeconds], [0, 0, 19, 2, 8 * 3600]);
+});
+
+test('8 种宝物都能在 500 米内的搬家路上挖到', () => {
+  assert.equal(TREASURES.length, 8);
+  for (let k = 0; k < 8; k++) {
+    assert.equal(R.lootWeight(k, TREASURES[k]!.minDepth - 0.1), 0);
+    assert.ok(R.lootWeight(k, 490) > 0);
+  }
+});
+
+/* 节奏守卫：改数值后若失败，跑 npm run balance 看曲线，再调 config/balance.ts */
+test('节奏：单局 3 到 5 分钟，15 到 40 局解锁搬家', () => {
+  const save = newSave(T0);
+  let runs = 0;
+  while (!P.canMove(save) && runs < 60) {
+    const r = playAndShop(save, { tapsPerSecond: 3, cashoutAt: 0.88 }, 1000 + runs++);
+    assert.ok(r.duration >= 180 && r.duration <= 300, `第 ${runs} 局时长 ${r.duration.toFixed(0)} 秒，应在 180 到 300 秒`);
+  }
+  assert.ok(runs >= 15 && runs <= 40, `${runs} 局解锁搬家，应在 15 到 40 局`);
+});
+
+test('核心决策成立：晚收工比早收工赚，硬挖到塌方比见好就收亏', () => {
+  for (const level of [0, 20, 40]) {
+    const mean = (cashoutAt: number): number => {
+      let total = 0;
+      for (let s = 0; s < 80; s++) {
+        const save = newSave(T0);
+        save.upgrades = { dig: level, crew: Math.min(19, level), carry: level, brace: level, value: level };
+        total += playRun(save, { tapsPerSecond: 3, cashoutAt }, s).coins;
+      }
+      return total / 80;
+    };
+    const early = mean(0.6), late = mean(0.92), greedy = mean(2);
+    assert.ok(late > early * 1.1 && late > greedy * 1.1, `等级 ${level}：早收 ${early | 0}，晚收 ${late | 0}，硬挖 ${greedy | 0}`);
+  }
+});

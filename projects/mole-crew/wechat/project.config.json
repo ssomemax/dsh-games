@@ -1,0 +1,16 @@
+{
+  "description": "快挖！鼹鼠队",
+  "compileType": "game",
+  "appid": "touristappid",
+  "projectname": "mole-crew",
+  "libVersion": "3.5.8",
+  "setting": {
+    "urlCheck": true,
+    "es6": false,
+    "enhance": false,
+    "postcss": false,
+    "minified": false,
+    "uploadWithSourceMap": false
+  },
+  "condition": {}
+}
