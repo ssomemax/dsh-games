@@ -1,11 +1,11 @@
 import type { App } from '../app.ts';
 import { BALANCE } from '../config/balance.ts';
 import { formatNumber } from '../core/format.ts';
-import type { Run } from '../core/run.ts';
-import { groundValue } from '../core/run.ts';
+import type { Crack, Run } from '../core/run.ts';
+import { boostMultiplier, groundValue } from '../core/run.ts';
 import type { Rect } from '../render/draw.ts';
-import { C, clamp01, fillRound, line, mix, oval, roundRect, text } from '../render/draw.ts';
-import { digScreenY, drawRunWorld } from '../render/world.ts';
+import { C, clamp01, fillRound, hash, line, mix, oval, roundRect, text } from '../render/draw.ts';
+import { digScreenY, drawRunWorld, PX_PER_M } from '../render/world.ts';
 import { coinChip, soundButton } from './nest.ts';
 
 const TREMOR_FROM = BALANCE.run.tremorFrom;
@@ -18,6 +18,68 @@ export function digPoint(app: App): { x: number; y: number } {
   return { x: 375, y: digScreenY(app.ui.height) + 40 };
 }
 
+/** 裂缝的可点半径，比看到的大一圈，手指粗也点得中 */
+export const CRACK_RADIUS = 88;
+
+/** 裂缝落在鼹鼠脚下或洞壁两侧，避开中间的鼹鼠、天空和底部按钮 */
+export function crackPoint(app: App, run: Run, crack: Crack): { x: number; y: number } {
+  const dig = digPoint(app).y;
+  const x = mix01(130, 640, crack.u);
+  const beside = Math.abs(x - 375) > 150;
+  const top = beside ? dig - Math.min(240, Math.max(0, run.depth * PX_PER_M - 70)) : dig + 80;
+  // 可点范围离收工按钮再留 40，手偏一点也不会误收工
+  const bottom = cashoutRect(app).y - CRACK_RADIUS - 40;
+  return { x, y: mix01(top, bottom, crack.v) };
+}
+
+const mix01 = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+function drawCrack(app: App, run: Run, crack: Crack): void {
+  const c = app.ui.c;
+  const { x, y } = crackPoint(app, run, crack);
+  const left = clamp01(crack.left / BALANCE.run.crackLife);
+  const grow = Math.min(1, (1 - left) * 12);
+  const pulse = 1 + Math.sin(app.clock * 12) * 0.08;
+  oval(c, x, y, 74 * pulse * grow, 74 * pulse * grow, 'rgba(255,214,107,0.28)');
+  oval(c, x, y, 50 * pulse * grow, 50 * pulse * grow, 'rgba(255,236,170,0.40)');
+  for (const [color, width] of [[C.ink, 17], ['#FFD66B', 10], ['#FFFFFF', 4]] as const) {
+    for (const arm of CRACK_ARMS) line(c, arm.map((p, i) => (i % 2 ? y : x) + p * grow), color, width);
+  }
+  // 收缩的外圈就是剩余时间
+  c.beginPath();
+  c.arc(x, y, 62, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left);
+  c.strokeStyle = left < 0.35 ? C.radish : '#FFFFFF';
+  c.lineWidth = 8;
+  c.stroke();
+}
+
+const CRACK_ARMS: readonly (readonly number[])[] = [
+  [0, 0, -14, -16, -10, -28, -26, -42],
+  [0, 0, 18, -10, 24, -26, 40, -30],
+  [0, 0, 12, 18, 6, 30, 20, 44],
+  [0, 0, -20, 8, -28, 22, -42, 22],
+];
+
+/** 狂挖：四周金光加向上飞掠的速度线 */
+function drawFrenzy(app: App): void {
+  const { ui, clock } = app;
+  const c = ui.c;
+  const glow = 0.32 + Math.sin(clock * 10) * 0.1;
+  for (const [from, to] of [[0, 130], [ui.width, ui.width - 130]] as const) {
+    const g = c.createLinearGradient(from, 0, to, 0);
+    g.addColorStop(0, `rgba(255,196,60,${glow})`);
+    g.addColorStop(1, 'rgba(255,196,60,0)');
+    c.fillStyle = g;
+    c.fillRect(Math.min(from, to), 0, 130, ui.height);
+  }
+  for (let i = 0; i < 14; i++) {
+    const x = hash(i, 3) * ui.width;
+    const length = 90 + hash(i, 5) * 150;
+    const y = ui.height - ((clock * (1500 + hash(i, 7) * 900) + hash(i, 9) * 2000) % (ui.height + length));
+    line(c, [x, y, x, y + length], 'rgba(255,240,190,0.35)', 4);
+  }
+}
+
 export function drawRun(app: App, run: Run): void {
   const { ui, fx } = app;
   const c = ui.c;
@@ -26,7 +88,10 @@ export function drawRun(app: App, run: Run): void {
   const rumble = run.status === 'digging' ? Math.max(0, run.quake - TREMOR_FROM) * 6 : 0;
   const shake = fx.shake + rumble;
   if (shake > 0.1) c.translate(Math.sin(t * 71) * shake, Math.cos(t * 83) * shake);
-  drawRunWorld(c, run, { width: ui.width, height: ui.height, t, digging: run.status === 'digging' });
+  drawRunWorld(c, run, { width: ui.width, height: ui.height, t, digging: run.status === 'digging', digPhase: app.digPhase });
+  const frenzy = run.status === 'digging' && run.frenzyLeft > 0;
+  if (frenzy) drawFrenzy(app);
+  if (run.status === 'digging' && run.crack) drawCrack(app, run, run.crack);
   fx.draw(c);
   c.restore();
 
@@ -54,8 +119,11 @@ export function drawRun(app: App, run: Run): void {
 
   const by = ui.bottom - 92;
   const full = run.boost > 0.85;
-  text(c, full ? '干劲满满！' : '点屏幕，挖得更快', 110, by - 18, { size: 26, color: C.white, outline: C.ink });
-  ui.bar({ x: 108, y: by + 8, w: 300, h: 26 }, run.boost, full ? C.gold : '#8CCF7E');
+  drawCombo(app, run, by - 66);
+  text(c, frenzy ? '宝物直飞回窝！' : full ? '干劲满满！' : '点屏幕，挖得更快', 110, by - 18, { size: 26, color: C.white, outline: C.ink });
+  const speedUp = boostMultiplier(run);
+  if (speedUp >= 1.1) text(c, `×${speedUp.toFixed(1)}`, 408, by - 18, { size: 34, color: C.gold, align: 'right', outline: C.ink });
+  ui.bar({ x: 108, y: by + 8, w: 300, h: 26 }, frenzy ? run.frenzyLeft / BALANCE.run.frenzySeconds : run.boost, full ? C.gold : '#8CCF7E');
 
   if (run.status !== 'digging') return;
   const r = cashoutRect(app);
@@ -67,6 +135,20 @@ export function drawRun(app: App, run: Run): void {
     c.stroke();
   }
   ui.button('cashout', r, '收工', 'leaf', () => app.cashout(), { size: 46, sub: '背上的全算，再加 20%' });
+}
+
+/** 攒满就狂挖的连击格 */
+function drawCombo(app: App, run: Run, y: number): void {
+  const c = app.ui.c;
+  const need = BALANCE.run.comboForFrenzy;
+  const lit = run.frenzyLeft > 0 ? need : run.combo;
+  text(c, '狂挖', 110, y, { size: 26, color: lit > 0 ? C.gold : C.white, outline: C.ink });
+  for (let i = 0; i < need; i++) {
+    const on = i < lit;
+    const r = on ? 14 + Math.sin(app.clock * 9 + i) * 1.5 : 12;
+    oval(c, 196 + i * 42, y, r + 4, r + 4, C.ink);
+    oval(c, 196 + i * 42, y, r, r, on ? C.gold : 'rgba(255,255,255,0.22)');
+  }
 }
 
 function drawQuakeBar(app: App, run: Run): void {

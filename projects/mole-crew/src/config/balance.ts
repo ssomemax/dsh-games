@@ -6,9 +6,25 @@ export const BALANCE = {
     /** 土层变硬：深度每增加这么多米，挖掘时间多一倍基准 */
     hardnessDepth: 130,
     /** 点击加速：每次点击加的干劲、每秒流失的比例、满干劲时的额外倍率 */
-    boostPerTap: 0.12,
+    boostPerTap: 0.15,
     boostDecay: 0.5,
     boostBonus: 1,
+    /** 浅层土松：满干劲时再加的倍率，随深度按 e 指数回落，让开局点起来立刻见效 */
+    boostShallowBonus: 4,
+    boostShallowDepth: 30,
+    /** 发光裂缝：出现间隔、停留秒数；点中立刻前冲，相当于按当前速度多挖这么多秒 */
+    crackFirst: 4,
+    crackGap: [1.2, 2.4],
+    crackLife: 2.2,
+    crackSeconds: 1,
+    /** 前冲快进倍数，越大冲得越猛 */
+    dashSpeed: 5,
+    /** 连中这么多次进入狂挖；漏掉一条裂缝扣几次连击 */
+    comboForFrenzy: 5,
+    comboMiss: 2,
+    /** 狂挖：自动满干劲，速度再乘倍率，挖到的宝物直接飞回窝 */
+    frenzySeconds: 5,
+    frenzyDig: 1.5,
     /** 平均每隔几米出一件宝物 */
     lootSpacing: 1.1,
     haulers: 1,
@@ -18,7 +34,7 @@ export const BALANCE = {
     /** 到窝卸货、再出发前的停顿（秒） */
     unloadTime: 0.6,
     /** 地震值每秒基础涨幅（满值为 1），随深度加快 */
-    quakeRate: 1 / 540,
+    quakeRate: 1 / 700,
     quakeDepth: 55,
     /** 地震值过了这条线会有余震：随机间隔、随机跳涨 */
     tremorFrom: 0.6,
@@ -31,7 +47,7 @@ export const BALANCE = {
     /** 爪印强化“塌方哨”：满值后还能撑的秒数 */
     alarmSeconds: 8,
   },
-  upgradeCostGrowth: 1.15,
+  upgradeCostGrowth: 1.22,
   move: {
     unlockDepth: 500,
     basePrints: 5,

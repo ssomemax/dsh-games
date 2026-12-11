@@ -7,7 +7,7 @@ import { formatDuration, formatNumber } from '../src/core/format.ts';
 import * as P from '../src/core/progress.ts';
 import * as R from '../src/core/run.ts';
 import { newSave, parseSave } from '../src/core/save.ts';
-import { playAndShop, playRun } from '../tools/bot.ts';
+import { playAndShop, playRun, TYPICAL } from '../tools/bot.ts';
 
 const T0 = new Date(2026, 11, 11, 12).getTime();
 const HOUR = 3600_000;
@@ -82,10 +82,10 @@ test('塌方哨：满值后多撑 8 秒，只响一次', () => {
   assert.ok(Math.abs(run.time - at - BALANCE.run.alarmSeconds) < 0.1);
 });
 
-test('升级价格每级乘 1.15，钱不够或满级买不了', () => {
+test('升级价格每级按涨价系数上涨，钱不够或满级买不了', () => {
   for (const u of UPGRADES) {
     assert.equal(P.upgradeCost(u.id, 0), u.baseCost);
-    assert.ok(Math.abs(P.upgradeCost(u.id, 40) / P.upgradeCost(u.id, 39) - 1.15) < 0.01);
+    assert.ok(Math.abs(P.upgradeCost(u.id, 40) / P.upgradeCost(u.id, 39) - BALANCE.upgradeCostGrowth) < 0.01);
   }
   const save = newSave(T0);
   assert.equal(P.buyUpgrade(save, 'dig'), false);
@@ -168,10 +168,62 @@ test('节奏：单局 3 到 5 分钟，15 到 40 局解锁搬家', () => {
   const save = newSave(T0);
   let runs = 0;
   while (!P.canMove(save) && runs < 60) {
-    const r = playAndShop(save, { tapsPerSecond: 3, cashoutAt: 0.88 }, 1000 + runs++);
+    const r = playAndShop(save, TYPICAL, 1000 + runs++);
     assert.ok(r.duration >= 180 && r.duration <= 300, `第 ${runs} 局时长 ${r.duration.toFixed(0)} 秒，应在 180 到 300 秒`);
   }
   assert.ok(runs >= 15 && runs <= 40, `${runs} 局解锁搬家，应在 15 到 40 局`);
+});
+
+test('开局点击见效：每秒 3 下，10 秒内到 10 米，且至少比不点快 3 倍', () => {
+  const secondsTo10m = (tapsPerSecond: number): number => {
+    const run = R.createRun(P.deriveStats(newSave(T0)), 1);
+    for (let taps = 0; run.depth < 10; ) {
+      taps += tapsPerSecond / 30;
+      while (taps >= 1) { R.tapDig(run); taps -= 1; }
+      R.stepRun(run, 1 / 30);
+    }
+    return run.time;
+  };
+  const tapping = secondsTo10m(3), idle = secondsTo10m(0);
+  assert.ok(tapping <= 10 && idle >= tapping * 3, `点击 ${tapping.toFixed(1)} 秒，不点 ${idle.toFixed(1)} 秒`);
+});
+
+test('裂缝：点中前冲并累计连击，漏掉扣连击，攒满进狂挖且宝物直接到账', () => {
+  const B = BALANCE.run;
+  const run = R.createRun(P.deriveStats(newSave(T0)), 5);
+  const step = (until: () => boolean): void => {
+    for (let i = 0; !until(); i++) { assert.ok(i < 3000, '等太久'); R.stepRun(run, 1 / 30); }
+  };
+  assert.equal(R.hitCrack(run), null);
+  step(() => run.crack !== null);
+  const before = run.depth;
+  assert.deepEqual(R.hitCrack(run), { combo: 1, frenzy: false });
+  assert.equal(R.hitCrack(run), null, '同一条裂缝只能点一次');
+  for (let i = 0; i < 15; i++) R.stepRun(run, 1 / 30);
+  assert.ok(run.depth - before > 1.5, `重击后只前进了 ${(run.depth - before).toFixed(2)} 米`);
+  step(() => run.crack !== null);
+  step(() => run.crack === null);
+  assert.equal(run.combo, 0);
+  for (let i = 1; i <= B.comboForFrenzy; i++) {
+    step(() => run.crack !== null);
+    assert.equal(R.hitCrack(run)!.frenzy, i === B.comboForFrenzy);
+  }
+  run.events.length = 0;
+  const banked = run.banked;
+  step(() => run.frenzyLeft === 0);
+  const flown = run.events.flatMap((e) => (e.type === 'flown' ? [e.loot] : []));
+  assert.ok(flown.length > 0 && !run.events.some((e) => e.type === 'found'));
+  assert.ok(run.banked - banked >= flown.reduce((a, l) => a + l.value, 0));
+});
+
+test('会瞄准比手速快更赚：每秒点 1 下抓裂缝，收入超过每秒闷头点 5 下的 1.4 倍', () => {
+  const mean = (style: { tapsPerSecond: number; crackHit: number }): number => {
+    let total = 0;
+    for (let s = 0; s < 60; s++) total += playRun(newSave(T0), { ...style, cashoutAt: 0.88 }, s).coins;
+    return total / 60;
+  };
+  const aiming = mean({ tapsPerSecond: 1, crackHit: 0.75 }), mashing = mean({ tapsPerSecond: 5, crackHit: 0 });
+  assert.ok(aiming > mashing * 1.4, `瞄准 ${aiming | 0}，闷头点 ${mashing | 0}`);
 });
 
 test('核心决策成立：晚收工比早收工赚，硬挖到塌方比见好就收亏', () => {
@@ -181,7 +233,7 @@ test('核心决策成立：晚收工比早收工赚，硬挖到塌方比见好�
       for (let s = 0; s < 80; s++) {
         const save = newSave(T0);
         save.upgrades = { dig: level, crew: Math.min(19, level), carry: level, brace: level, value: level };
-        total += playRun(save, { tapsPerSecond: 3, cashoutAt }, s).coins;
+        total += playRun(save, { ...TYPICAL, cashoutAt }, s).coins;
       }
       return total / 80;
     };

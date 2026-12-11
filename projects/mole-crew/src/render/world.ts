@@ -129,7 +129,7 @@ export function drawSoil(c: Ctx, width: number, height: number, yOf: (d: number)
 
 const wobble = (d: number, side: number): number => Math.sin(d * 0.9 + side * 2) * 9 + Math.sin(d * 0.37 + side) * 8;
 
-export interface WorldView { width: number; height: number; t: number; digging: boolean }
+export interface WorldView { width: number; height: number; t: number; digging: boolean; digPhase: number }
 
 export function digScreenY(height: number): number { return height * 0.64; }
 
@@ -185,10 +185,9 @@ export function drawRunWorld(c: Ctx, run: Run, v: WorldView): void {
   if (surface > -60 && surface < v.height + 40) drawGrass(c, v.width, surface, true);
 
   // 刨土的两只
-  const speed = v.digging ? 1 + run.boost * 1.2 : 0;
   for (const side of [-1, 1] as const) {
     drawMole(c, SHAFT_X + side * 56, digY, {
-      pose: v.digging ? 'dig' : 'stand', t: v.t * (speed || 1) + (side > 0 ? 0.22 : 0), scale: 1.12, flip: side < 0,
+      pose: v.digging ? 'dig' : 'stand', t: (v.digging ? v.digPhase : v.t) + (side > 0 ? 0.22 : 0), scale: 1.12, flip: side < 0,
       gold: run.stats.goldShovel, hat: side < 0 ? '#B5763A' : '#9C5A4A',
     });
   }

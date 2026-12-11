@@ -2,10 +2,11 @@
 import type { RewardedPlacement } from './config/ads.ts';
 import type { PerkId, UpgradeId } from './config/balance.ts';
 import { markInterstitialShown, shouldShowInterstitial } from './core/adPolicy.ts';
+import { TREASURES } from './config/treasures.ts';
 import { formatNumber } from './core/format.ts';
 import * as P from './core/progress.ts';
 import type { Run, RunResult } from './core/run.ts';
-import { canHold, createRun, finishRun, holdRoof, settleRun, stepRun, tapDig } from './core/run.ts';
+import { boostMultiplier, canHold, createRun, finishRun, hitCrack, holdRoof, settleRun, stepRun, tapDig } from './core/run.ts';
 import type { SaveData } from './core/save.ts';
 import { parseSave, SAVE_KEY } from './core/save.ts';
 import type { Platform } from './platform/types.ts';
@@ -17,7 +18,7 @@ import { Analytics } from './services/analytics.ts';
 import { Sound } from './services/sound.ts';
 import { drawNest } from './ui/nest.ts';
 import { drawCaving, drawConfirmMove, drawMove, drawOffline, drawSettle, drawWaiting } from './ui/panels.ts';
-import { digPoint, drawRun } from './ui/run.ts';
+import { CRACK_RADIUS, crackPoint, digPoint, drawRun } from './ui/run.ts';
 import { Tutorial } from './ui/tutorial.ts';
 import { Ui } from './ui/ui.ts';
 
@@ -42,11 +43,15 @@ export class App {
   /** 仅调试用：模拟加速倍数 */
   timeScale = 1;
   settleNewRecord = false;
+  /** 刨土动作的累积相位，挖得越快手刨得越快 */
+  digPhase = 0;
 
   private result: RunResult | null = null;
   private resultAge = 0;
   private doubled = false;
   private cavingAge = 0;
+  /** 这一局见过的宝物种类，第一次见到时报名字 */
+  private seenKinds = new Set<number>();
   private panel: Panel = null;
   private tutorial: Tutorial | null = null;
   private waitingAd = false;
@@ -127,6 +132,7 @@ export class App {
     this.doubled = false;
     this.cavingAge = 0;
     this.fx.clear();
+    this.seenKinds = new Set([0]);
     this.tutorial = this.save.tutorialDone ? null : new Tutorial();
     this.analytics.track('run_start', {
       run_no: this.save.runsTotal + 1, gold_shovel: stats.goldShovel ? 1 : 0, start_depth: stats.startDepth,
@@ -277,11 +283,35 @@ export class App {
     if (this.ui.down(id, x, y)) return;
     const run = this.run;
     if (!run || run.status !== 'digging' || this.waitingAd) return;
+    if (run.crack) {
+      const at = crackPoint(this, run, run.crack);
+      if (Math.hypot(x - at.x, y - at.y) <= CRACK_RADIUS) { this.smash(run, at.x, at.y); return; }
+    }
     tapDig(run);
     this.tutorial?.tap();
     this.sound.play('dig');
     const p = digPoint(this);
     this.fx.burst(p.x + (Math.random() * 120 - 60), p.y, 7, ['#C99A72', '#8A6A78', '#E0BE9A']);
+  }
+
+  /** 点中裂缝的重击反馈；连击攒满时换成狂挖开场 */
+  private smash(run: Run, x: number, y: number): void {
+    const hit = hitCrack(run);
+    if (!hit) return;
+    this.tutorial?.hit();
+    this.platform.vibrate();
+    this.fx.ring(x, y, '#FFE08A');
+    this.fx.burst(x, y, 22, ['#FFD66B', '#FFF3C4', '#C99A72', '#8A6A78'], 520);
+    if (hit.frenzy) {
+      this.sound.play('frenzy');
+      this.fx.shake = 16;
+      this.fx.ring(x, y, '#FFFFFF', 420);
+      this.fx.pop(375, this.ui.height * 0.4, '狂挖！', '#FFD66B', 110);
+    } else {
+      this.sound.play('crack', hit.combo - 1);
+      this.fx.shake = 7;
+      this.fx.pop(x, y - 70, hit.combo > 1 ? `重击 ×${hit.combo}` : '重击！', '#FFE08A', 44 + hit.combo * 5);
+    }
   }
 
   /* ---------- 每帧 ---------- */
@@ -300,6 +330,7 @@ export class App {
     const { run } = this;
     if (run && !this.waitingAd) {
       for (let i = 0; i < this.timeScale && run.status === 'digging'; i++) stepRun(run, dt);
+      this.digPhase += dt * Math.min(3.2, 1 + (boostMultiplier(run) - 1) * 0.5);
       this.consumeEvents(run);
       this.tutorial?.update(run, dt);
       if (run.status === 'caving') {
@@ -321,7 +352,14 @@ export class App {
   private consumeEvents(run: Run): void {
     for (const e of run.events) {
       switch (e.type) {
-        case 'found': this.sound.play('found', e.loot.kind); break;
+        case 'found': this.sound.play('found', e.loot.kind); this.announce(e.loot.kind); break;
+        case 'flown': {
+          const from = digPoint(this);
+          this.sound.play('found', e.loot.kind + 4);
+          this.fx.fly(e.loot.kind, from.x, from.y, 60, (this.ui.menuTop + this.ui.top - 18) / 2);
+          this.announce(e.loot.kind);
+          break;
+        }
         case 'banked':
           this.sound.play('bank');
           this.fx.pop(150, this.ui.top + 170, `+${formatNumber(e.value)}`, '#FFE08A', 32);
@@ -332,6 +370,14 @@ export class App {
       }
     }
     run.events.length = 0;
+  }
+
+  private announce(kind: number): void {
+    if (this.seenKinds.has(kind)) return;
+    this.seenKinds.add(kind);
+    const p = digPoint(this);
+    this.fx.ring(p.x, p.y, '#BFE3FF', 200);
+    this.fx.pop(p.x, p.y - 190, `挖到${TREASURES[kind]!.name}！`, '#FFFFFF', 46);
   }
 
   private jolt(sound: 'tremor' | 'alarm' | 'collapse', shake: number, rocks: number, size: number): void {

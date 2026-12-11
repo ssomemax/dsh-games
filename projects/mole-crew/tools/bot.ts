@@ -1,8 +1,10 @@
 /** 数值机器人：按固定策略玩，供 balance 脚本和节奏测试共用。 */
-import { UPGRADES } from '../src/config/balance.ts';
+import { BALANCE, UPGRADES } from '../src/config/balance.ts';
 import { buyUpgrade, deriveStats, upgradeCost, isUpgradeMaxed } from '../src/core/progress.ts';
 import type { RunResult } from '../src/core/run.ts';
-import { createRun, finishRun, settleRun, stepRun, tapDig } from '../src/core/run.ts';
+import { createRun, finishRun, hitCrack, settleRun, stepRun, tapDig } from '../src/core/run.ts';
+import type { Crack } from '../src/core/run.ts';
+import { createRng } from '../src/core/rng.ts';
 import type { SaveData } from '../src/core/save.ts';
 
 export interface BotStyle {
@@ -10,16 +12,30 @@ export interface BotStyle {
   tapsPerSecond: number;
   /** 地震值到多少时收工；1 以上表示硬挖到塌方 */
   cashoutAt: number;
+  /** 发光裂缝点中的概率，看到后约 0.7 秒出手；不填表示只会闷头点 */
+  crackHit?: number;
 }
+
+/** 普通玩家：节奏守卫和数值曲线都按他来 */
+export const TYPICAL = { tapsPerSecond: 3, cashoutAt: 0.88, crackHit: 0.75 } as const;
+const REACTION = 0.7;
 
 export function playRun(save: SaveData, style: BotStyle, seed: number): RunResult {
   const run = createRun(deriveStats(save), seed);
   save.goldShovelReady = false;
   const dt = 1 / 30;
+  const aim = createRng(seed + 7);
+  let target: Crack | null = null;
+  let willHit = false;
   let taps = 0;
   while (run.status === 'digging') {
     taps += style.tapsPerSecond * dt;
     while (taps >= 1) { tapDig(run); taps -= 1; }
+    if (run.crack !== target) {
+      target = run.crack;
+      willHit = aim() < (style.crackHit ?? 0);
+    }
+    if (willHit && run.crack && run.crack.left <= BALANCE.run.crackLife - REACTION) hitCrack(run);
     stepRun(run, dt);
     run.events.length = 0;
     if (run.status === 'digging' && run.quake >= style.cashoutAt) return finishRun(run, 'cashout');

@@ -18,6 +18,9 @@ export interface Loot {
   claimed: boolean;
 }
 
+/** 发光裂缝：u、v 是 0–1 的相对位置，由画面层换算成屏幕坐标 */
+export interface Crack { u: number; v: number; left: number }
+
 export interface Hauler {
   phase: 'rest' | 'down' | 'up';
   depth: number;
@@ -29,6 +32,8 @@ export interface Hauler {
 
 export type RunEvent =
   | { type: 'found'; loot: Loot }
+  /** 狂挖中挖到：不落地，直接到账 */
+  | { type: 'flown'; loot: Loot }
   | { type: 'banked'; value: number; count: number }
   | { type: 'tremor' }
   | { type: 'alarm' }
@@ -44,6 +49,15 @@ export interface Run {
   time: number;
   depth: number;
   boost: number;
+  /** 裂缝用自己的随机数，点不点都不影响宝物分布 */
+  crackRng: Rng;
+  crack: Crack | null;
+  nextCrack: number;
+  combo: number;
+  /** 重击后还没冲完的挖掘秒数 */
+  dash: number;
+  /** 狂挖剩余秒数，0 表示不在狂挖 */
+  frenzyLeft: number;
   quake: number;
   nextTremor: number;
   nextLootAt: number;
@@ -81,6 +95,12 @@ export function createRun(stats: RunStats, seed: number): Run {
     time: 0,
     depth: stats.startDepth,
     boost: 0,
+    crackRng: createRng(seed ^ 0x5f3759df),
+    crack: null,
+    nextCrack: B.crackFirst,
+    combo: 0,
+    dash: 0,
+    frenzyLeft: 0,
     quake: 0,
     nextTremor: between(rng, B.tremorGap[0], B.tremorGap[1]),
     nextLootAt: stats.startDepth + B.lootSpacing,
@@ -103,8 +123,30 @@ export function tapDig(run: Run): void {
   if (run.status === 'digging') run.boost = Math.min(1, run.boost + B.boostPerTap);
 }
 
+/** 点中裂缝：往前冲一截并累计连击，攒满进入狂挖。没有裂缝可点时返回 null。 */
+export function hitCrack(run: Run): { combo: number; frenzy: boolean } | null {
+  if (run.status !== 'digging' || !run.crack) return null;
+  run.crack = null;
+  run.nextCrack = between(run.crackRng, B.crackGap[0], B.crackGap[1]);
+  run.boost = 1;
+  run.dash = B.crackSeconds;
+  const combo = ++run.combo;
+  const frenzy = combo >= B.comboForFrenzy;
+  if (frenzy) {
+    run.combo = 0;
+    run.frenzyLeft = B.frenzySeconds;
+  }
+  return { combo, frenzy };
+}
+
+/** 当前点击加速倍率，1 表示没有加速 */
+export function boostMultiplier(run: Run): number {
+  const tapped = 1 + run.boost * (B.boostBonus + B.boostShallowBonus * Math.exp(-run.depth / B.boostShallowDepth));
+  return run.frenzyLeft > 0 ? tapped * B.frenzyDig : tapped;
+}
+
 export function digRate(run: Run): number {
-  return (run.stats.digSpeed * (1 + B.boostBonus * run.boost)) / (1 + run.depth / B.hardnessDepth);
+  return (run.stats.digSpeed * boostMultiplier(run)) / (1 + run.depth / B.hardnessDepth);
 }
 
 export function quakeRate(run: Run): number {
@@ -123,14 +165,36 @@ export function stepRun(run: Run, dt: number): void {
 
 function tick(run: Run, dt: number): void {
   run.time += dt;
-  run.depth += digRate(run) * dt;
-  run.boost *= Math.exp(-B.boostDecay * dt);
+  const dash = Math.min(run.dash, dt * B.dashSpeed);
+  run.dash -= dash;
+  run.depth += digRate(run) * (dt + dash);
   while (run.nextLootAt <= run.depth) {
     spawnLoot(run, run.nextLootAt);
     run.nextLootAt += B.lootSpacing * between(run.rng, 0.7, 1.3);
   }
+  stepRhythm(run, dt);
   for (const h of run.haulers) moveHauler(run, h, dt);
   stepQuake(run, dt);
+}
+
+/** 干劲流失、裂缝出没、狂挖倒计时 */
+function stepRhythm(run: Run, dt: number): void {
+  if (run.frenzyLeft > 0) {
+    run.boost = 1;
+    run.frenzyLeft = Math.max(0, run.frenzyLeft - dt);
+    return;
+  }
+  run.boost *= Math.exp(-B.boostDecay * dt);
+  if (run.crack) {
+    run.crack.left -= dt;
+    if (run.crack.left > 0) return;
+    run.crack = null;
+    run.combo = Math.max(0, run.combo - B.comboMiss);
+    run.nextCrack = between(run.crackRng, B.crackGap[0], B.crackGap[1]);
+    return;
+  }
+  run.nextCrack -= dt;
+  if (run.nextCrack <= 0) run.crack = { u: run.crackRng(), v: run.crackRng(), left: B.crackLife };
 }
 
 export function lootWeight(kind: number, depth: number): number {
@@ -154,6 +218,12 @@ function spawnLoot(run: Run, depth: number): void {
   const loot: Loot = {
     id, kind, depth, side: id % 2 === 0 ? 1 : -1, value: TREASURES[kind]!.value * run.stats.value, claimed: false,
   };
+  if (run.frenzyLeft > 0) {
+    run.banked += loot.value;
+    run.bankedByKind[kind]! += 1;
+    run.events.push({ type: 'flown', loot });
+    return;
+  }
   run.ground.push(loot);
   run.events.push({ type: 'found', loot });
 }

@@ -2,7 +2,8 @@
 import type { Platform } from '../platform/types.ts';
 
 export type SoundName =
-  | 'dig' | 'found' | 'bank' | 'tap' | 'buy' | 'deny' | 'tremor' | 'alarm' | 'collapse' | 'cashout' | 'move';
+  | 'dig' | 'found' | 'bank' | 'tap' | 'buy' | 'deny' | 'tremor' | 'alarm' | 'collapse' | 'cashout' | 'move'
+  | 'crack' | 'frenzy';
 
 const MIN_GAP: Partial<Record<SoundName, number>> = { dig: 0.07, found: 0.08, bank: 0.12 };
 
@@ -44,6 +45,16 @@ export class Sound {
       case 'alarm': [0, 0.25, 0.5].forEach((d) => this.tone(t + d, 1500, 2100, 0.18, 0.09, 'sine')); break;
       case 'collapse': this.hiss(t, 1.4, 260, 0.8); this.tone(t, 90, 28, 1.2, 0.4, 'sine'); break;
       case 'cashout': [523, 659, 784, 1047].forEach((f, i) => this.tone(t + i * 0.1, f, f, 0.22, 0.1, 'triangle')); break;
+      // 连击越高音越高，听得出快满了
+      case 'crack': {
+        const f = 440 * 2 ** ([0, 2, 4, 7, 9][Math.min(4, pitch)]! / 12);
+        this.hiss(t, 0.12, 1400, 0.3);
+        this.tone(t, 120, 45, 0.14, 0.3, 'sine');
+        this.tone(t, f, f, 0.18, 0.12, 'triangle');
+        this.tone(t + 0.05, f * 2, f * 2, 0.16, 0.06, 'triangle');
+        break;
+      }
+      case 'frenzy': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(t + i * 0.05, f, f * 1.02, 0.25, 0.1, 'square')); this.hiss(t, 0.5, 700, 0.35); break;
       case 'move': [392, 494, 587, 784, 988].forEach((f, i) => this.tone(t + i * 0.12, f, f, 0.35, 0.09, 'sine')); break;
     }
   }
