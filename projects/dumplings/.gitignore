@@ -1,0 +1,6 @@
+node_modules/
+dist/
+/project.config.json
+project.private.config.json
+wechat/project.private.config.json
+wechat/game.js
