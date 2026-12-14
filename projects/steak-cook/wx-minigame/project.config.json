@@ -32,17 +32,21 @@
   "packOptions": {
     "ignore": [
       {
-        "type": "file",
-        "value": ".studio-wx-manifest.json"
+        "value": ".studio-wx-manifest.json",
+        "type": "file"
       },
       {
-        "type": "file",
-        "value": "WECHAT_SUBMISSION_DRAFT.md"
+        "value": "WECHAT_SUBMISSION_DRAFT.md",
+        "type": "file"
       },
       {
-        "type": "glob",
-        "value": "**/*.md"
+        "value": "**/*.md",
+        "type": "glob"
       }
-    ]
-  }
+    ],
+    "include": []
+  },
+  "simulatorPluginLibVersion": {},
+  "isGameTourist": false,
+  "editorSetting": {}
 }
