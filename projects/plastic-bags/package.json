@@ -1,0 +1,20 @@
+{
+  "name": "plastic-bags",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "叠完外婆的一百万个塑料袋 — 竖屏点按放置微信小游戏",
+  "scripts": {
+    "dev": "node tools/build.mjs --serve",
+    "build": "node tools/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-reporter=dot \"tests/*.test.ts\"",
+    "balance": "node tools/balance.ts",
+    "check": "npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
