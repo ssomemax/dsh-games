@@ -1,3 +1,4 @@
+import { drawHelper } from '../render/characters.ts';
 import type { App } from '../app.ts';
 import type { HelperDef, ToolDef } from '../config/balance.ts';
 import {
@@ -112,7 +113,7 @@ function drawHelpersDrawer(app: App, body: Rect): void {
     `每点走 ${spt < 10 ? spt.toFixed(1).replace(/\.0$/, '') : Math.floor(spt)} 步`,
     techRect.x + 14,
     techRect.y + rowH * 0.72,
-    { size: 18, color: PAL.inkSoft, weight: 'normal' },
+    { size: 18, color: PAL.inkSoft, weight: 'bold' },
   );
 
   const techBtn: Rect = { x: techRect.x + techRect.w - 172, y: techRect.y + (rowH - 50) / 2, w: 158, h: 50 };
@@ -169,13 +170,13 @@ function drawHelperRow(
   const lv = save.helperLevels[h.id];
   const gradTier = HELPER_GRADUATION_LEVELS.filter((k) => lv >= k).length;
 
-  fillRound(c, r, 14, unlocked ? PAL.paperDeep : '#E8DEC8');
-  fillRound(c, { x: r.x + 10, y: r.y + 10, w: 9, h: r.h - 20 }, 4, unlocked ? h.color : PAL.mute);
+  fillRound(c, r, 14, unlocked ? PAL.paperDeep : '#EFDBB8');
+  drawHelper(c,h.id,r.x+33,r.y+r.h/2,{t:app.clock,scale:0.61,resting:!lv,graduated:gradTier>0});
 
   const title = unlocked ? `${h.name} Lv.${lv}` : h.name;
-  text(c, title, r.x + 28, r.y + r.h * 0.34, { size: 22, color: unlocked ? PAL.ink : PAL.inkSoft });
+  text(c, title, r.x + 70, r.y + r.h * 0.34, { size: 22, color: unlocked ? PAL.ink : PAL.inkSoft });
   if (gradTier > 0) {
-    const bx = r.x + 216;
+    const bx = r.x + 310;
     fillRound(c, { x: bx, y: r.y + r.h * 0.34 - 12, w: 72, h: 24 }, 12, PAL.gold);
     text(c, gradTier > 1 ? `出师×${gradTier}` : '已出师', bx + 36, r.y + r.h * 0.34, {
       size: 14,
@@ -189,11 +190,11 @@ function drawHelperRow(
       ? `自动 ${formatRate(helperRate(h, lv, toolMult, fillingMult))}`
       : h.note
     : `包满${VENUES[h.unlockVenue - 1]?.name ?? '上一场地'}解锁`;
-  text(c, sub, r.x + 28, r.y + r.h * 0.72, {
-    size: 17,
+  text(c, sub, r.x + 70, r.y + r.h * 0.72, {
+    size: 19,
     color: PAL.inkSoft,
-    weight: 'normal',
-    maxWidth: r.w - 216,
+    weight: 'bold',
+    maxWidth: r.w - 258,
   });
 
   const btn: Rect = { x: r.x + r.w - 172, y: r.y + (r.h - 50) / 2, w: 158, h: 50 };
@@ -247,7 +248,7 @@ function drawToolsDrawer(app: App, body: Rect): void {
     next ? `升到 ${next.hours} 小时，守岁睡觉照样攒` : '已升到最高 12 小时上限',
     or.x + 16,
     or.y + 60,
-    { size: 18, color: PAL.inkSoft, weight: 'normal', maxWidth: or.w - 204 },
+    { size: 18, color: PAL.inkSoft, weight: 'bold', maxWidth: or.w - 204 },
   );
 
   const btn: Rect = { x: or.x + or.w - 172, y: or.y + 17, w: 158, h: 52 };
@@ -274,12 +275,12 @@ function drawToolRow(app: App, t: ToolDef, r: Rect, now: number): void {
   const unlocked = isToolUnlocked(save, t.id);
   const inTrial = save.activeTrialTool === t.id && save.activeTrialUntil > now;
 
-  fillRound(c, r, 14, owned || unlocked ? PAL.paperDeep : '#E8DEC8');
+  fillRound(c, r, 14, owned || unlocked ? PAL.paperDeep : '#EFDBB8');
   text(c, t.name, r.x + 16, r.y + r.h * 0.34, { size: 22, color: PAL.ink });
   text(c, t.desc, r.x + 16, r.y + r.h * 0.72, {
-    size: 17,
+    size: 19,
     color: PAL.inkSoft,
-    weight: 'normal',
+    weight: 'bold',
     maxWidth: r.w - 214,
   });
 
@@ -348,16 +349,16 @@ function drawFillingsDrawer(app: App, body: Rect): void {
     const unlocked = isFillingUnlocked(save.dumplingsMade, f);
     const active = save.selectedFilling === f.id;
 
-    fillRound(c, r, 14, active ? '#FCE8CA' : unlocked ? PAL.paperDeep : '#E8DEC8');
+    fillRound(c, r, 14, active ? '#FCE8CA' : unlocked ? PAL.paperDeep : '#EFDBB8');
     if (active) strokeRound(c, r, 14, PAL.red, 2.5);
 
     drawDumplingIcon(c, r.x + 36, r.y + rowH / 2, 18, f.rimColor, f.doughTint);
     text(c, f.name, r.x + 68, r.y + rowH * 0.34, { size: 22, color: unlocked ? PAL.ink : PAL.inkSoft });
     const sub = unlocked ? f.note : `包满${VENUES[f.unlockVenue - 1]?.name ?? '上一场地'}解锁（永久+10%）`;
     text(c, sub, r.x + 68, r.y + rowH * 0.72, {
-      size: 17,
+      size: 19,
       color: PAL.inkSoft,
-      weight: 'normal',
+      weight: 'bold',
       maxWidth: r.w - 240,
     });
 
@@ -415,7 +416,7 @@ function drawGoodsDrawer(app: App, body: Rect): void {
     const y = listTop + idx * (rowH + gap);
     const r: Rect = { x: body.x, y, w: body.w, h: rowH };
     const found = save.discoveredGoods.includes(item.id);
-    fillRound(c, r, 16, found ? PAL.paperDeep : '#E8DEC8');
+    fillRound(c, r, 16, found ? PAL.paperDeep : '#EFDBB8');
     fillRound(c, { x: r.x + 12, y: r.y + (rowH - 58) / 2, w: 58, h: 58 }, 12, PAL.paper);
 
     if (found) {
@@ -424,7 +425,7 @@ function drawGoodsDrawer(app: App, body: Rect): void {
       text(c, item.caption, r.x + 84, r.y + rowH * 0.72, {
         size: 18,
         color: PAL.inkSoft,
-        weight: 'normal',
+        weight: 'bold',
         maxWidth: r.w - 175,
       });
       fillRound(c, { x: r.x + r.w - 86, y: r.y + (rowH - 34) / 2, w: 72, h: 34 }, 17, PAL.leaf);
@@ -435,7 +436,7 @@ function drawGoodsDrawer(app: App, body: Rect): void {
       text(c, `本场地包到 ${Math.round(item.threshold * 100)}% 自动露出`, r.x + 84, r.y + rowH * 0.72, {
         size: 18,
         color: PAL.muteDark,
-        weight: 'normal',
+        weight: 'bold',
         maxWidth: r.w - 104,
       });
     }
@@ -481,7 +482,7 @@ function drawQuestsDrawer(app: App, body: Rect): void {
     if (current) strokeRound(c, { x: cx, y: cy, w: cw, h: 84 }, 12, PAL.red, 2.5);
     text(c, d.label, cx + cw / 2, cy + 20, { size: 16, color: done ? PAL.white : PAL.ink, align: 'center' });
     text(c, d.glasses ? '老花镜' : formatNumber(d.nianwei), cx + cw / 2, cy + 50, {
-      size: 17,
+      size: 19,
       color: done ? PAL.white : PAL.redDark,
       align: 'center',
       maxWidth: cw - 8,
@@ -508,7 +509,7 @@ function drawQuestsDrawer(app: App, body: Rect): void {
     text(c, `进度 ${q.progress}/${q.target} · 奖 ${formatNumber(q.reward)}`, r.x + 16, r.y + qH * 0.72, {
       size: 18,
       color: PAL.inkSoft,
-      weight: 'normal',
+      weight: 'bold',
     });
 
     const btn: Rect = { x: r.x + r.w - 150, y: r.y + (qH - 48) / 2, w: 136, h: 48 };

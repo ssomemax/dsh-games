@@ -1,3 +1,7 @@
+import { drawSprite, sprite } from '../render/pixel.ts';
+import { countdown } from '../render/digits.ts';
+import { drawHelper } from '../render/characters.ts';
+import { drawGoodsIcon } from '../render/goods.ts';
 import type { App } from '../app.ts';
 import { LANTERN_TARGET, POWU_TARGET, TOTAL_DUMPLINGS, VENUES } from '../config/balance.ts';
 import { soupRemainingSec } from '../core/adPolicy.ts';
@@ -12,7 +16,7 @@ import {
 import { formatCountdownLong, formatExact, formatNumber } from '../core/format.ts';
 import { canClaimCheckIn } from '../core/game.ts';
 import type { Rect } from '../render/draw.ts';
-import { PAL, fillRound, line, oval, poly, strokeRound, text, textWidth } from '../render/draw.ts';
+import { PAL, drawDumplingIcon, woodFrame, fillRound, line, oval, poly, strokeRound, text, textWidth } from '../render/draw.ts';
 
 export type DrawerTab = 'helpers' | 'tools' | 'fillings' | 'goods' | 'quests';
 
@@ -30,33 +34,35 @@ export function drawTopBar(app: App): void {
   const c = ui.c;
   const rowY = (ui.menuTop + ui.top - 10) / 2;
 
+  const height=Math.ceil(ui.top/3)+2;
+  drawSprite(c,sprite('header'+height,250,height,p=>{
+    p.box(-1,0,252,height,PAL.woodDark);
+    for(let i=0;i<height-3;i+=8) {
+      p.rect(0,i+1,250,1,'#AA5126');
+      for(let j=0;j<8;j++) p.rect((i*7+j*37)%250,i+3+j%3,8+(i+j)%17,1,'#9A4A28');
+    }
+    p.rect(0,height-3,250,1,PAL.gold);
+  }),0,0);
+
   const valStr = formatNumber(save.nianweiValue);
   const chipW = Math.min(246, Math.max(166, textWidth(c, valStr, 26) + 122));
   fillRound(c, { x: 18, y: rowY - 25, w: chipW, h: 50 }, 25, PAL.paper);
   strokeRound(c, { x: 18, y: rowY - 25, w: chipW, h: 50 }, 25, PAL.ink, 2.5);
   ui.nianweiIcon(45, rowY, 14);
-  text(c, '年味值', 68, rowY, { size: 18, color: PAL.inkSoft, weight: 'normal' });
+  text(c, '年味值', 68, rowY, { size: 18, color: PAL.inkSoft, weight: 'bold' });
   text(c, valStr, 128, rowY + 1, { size: 26, color: PAL.ink, maxWidth: chipW - 140 });
 
   // 声音按钮
   const sx = 296;
-  oval(c, sx, rowY, 23, 23, PAL.paper);
-  c.beginPath();
-  c.arc(sx, rowY, 23, 0, Math.PI * 2);
-  c.strokeStyle = PAL.ink;
-  c.lineWidth = 2.5;
-  c.stroke();
+  oval(c,sx,rowY,24,24,PAL.ink);
+  oval(c,sx,rowY,21,21,PAL.paper);
   poly(
     c,
     [sx - 10, rowY - 5, sx - 4, rowY - 5, sx + 3, rowY - 11, sx + 3, rowY + 11, sx - 4, rowY + 5, sx - 10, rowY + 5],
     PAL.ink,
   );
   if (save.soundOn) {
-    c.beginPath();
-    c.arc(sx + 4, rowY, 8, -0.8, 0.8);
-    c.strokeStyle = PAL.ink;
-    c.lineWidth = 3;
-    c.stroke();
+    line(c,[sx+8,rowY-7,sx+12,rowY,sx+8,rowY+7],PAL.ink,3);
   } else {
     line(c, [sx + 6, rowY - 7, sx + 14, rowY + 7], PAL.red, 4);
   }
@@ -124,8 +130,7 @@ export function drawCountdownBand(app: App, area: Rect): void {
   const now = app.now();
   const fest = getFestivalState(now);
 
-  fillRound(c, area, 22, PAL.paper);
-  strokeRound(c, area, 22, PAL.ink, 2.5);
+  woodFrame(c, area);
 
   if (game.mode === 'powu' || game.mode === 'lantern') {
     const isPowu = game.mode === 'powu';
@@ -133,16 +138,11 @@ export function drawCountdownBand(app: App, area: Rect): void {
     const target = isPowu ? POWU_TARGET : LANTERN_TARGET;
     const rem = Math.max(0, target - done);
     const title = rem > 0 ? `还差 ${formatExact(rem)} 个` : isPowu ? '破五小灶圆满！' : '元宵汤圆搓完啦！';
-    text(c, title, area.x + area.w / 2, area.y + 36, {
-      size: 38,
-      color: rem > 0 ? PAL.redDark : PAL.leafDark,
-      align: 'center',
-      maxWidth: area.w - 36,
-    });
-    const barR: Rect = { x: area.x + 22, y: area.y + 82, w: area.w - 44, h: 26 };
+    countdown(c,title,375,area.y+43,rem > 0 ? PAL.redDark : PAL.leafDark);
+    const barR: Rect = { x: area.x + 22, y: area.y + 78, w: area.w - 44, h: 26 };
     ui.bar(barR, done / target, PAL.red);
     text(c, `${isPowu ? '破五加餐' : '搓汤圆'} ${Math.floor((done / target) * 100)}%`, area.x + area.w / 2, barR.y + 13, {
-      size: 17,
+      size: 19, outline: PAL.paper,
       color: PAL.ink,
       align: 'center',
     });
@@ -157,12 +157,7 @@ export function drawCountdownBand(app: App, area: Rect): void {
         ? '一亿个饺子全数开席！'
         : `已包完！开席倒计时 ${formatCountdownLong(fest.msToFeast)}`;
 
-  text(c, title, area.x + area.w / 2, area.y + 36, {
-    size: remain > 0 ? 38 : 30,
-    color: remain > 0 ? PAL.redDark : PAL.leafDark,
-    align: 'center',
-    maxWidth: area.w - 36,
-  });
+  countdown(c,title,375,area.y+43,remain > 0 ? PAL.redDark : PAL.leafDark,remain > 0 ? 36 : 28);
 
   const vIdx = currentVenueIndex(save.dumplingsMade);
   const venue = VENUES[vIdx] ?? VENUES[VENUES.length - 1]!;
@@ -170,12 +165,12 @@ export function drawCountdownBand(app: App, area: Rect): void {
   const totalRatio = Math.min(1, save.dumplingsMade / TOTAL_DUMPLINGS);
 
   const barW = (area.w - 56) / 2;
-  const leftBar: Rect = { x: area.x + 20, y: area.y + 84, w: barW, h: 26 };
-  const rightBar: Rect = { x: area.x + 36 + barW, y: area.y + 84, w: barW, h: 26 };
+  const leftBar: Rect = { x: area.x + 20, y: area.y + 78, w: barW, h: 26 };
+  const rightBar: Rect = { x: area.x + 36 + barW, y: area.y + 78, w: barW, h: 26 };
 
   ui.bar(leftBar, vp.ratio, venue.accentColor);
   text(c, `${venue.name} ${Math.floor(vp.ratio * 100)}%`, leftBar.x + barW / 2, leftBar.y + 13, {
-    size: 17,
+    size: 19, outline: PAL.paper,
     color: PAL.ink,
     align: 'center',
     maxWidth: barW - 14,
@@ -183,7 +178,7 @@ export function drawCountdownBand(app: App, area: Rect): void {
 
   ui.bar(rightBar, totalRatio, PAL.leaf);
   text(c, `一亿进度 ${(totalRatio * 100).toFixed(2)}%`, rightBar.x + barW / 2, rightBar.y + 13, {
-    size: 17,
+    size: 19, outline: PAL.paper,
     color: PAL.ink,
     align: 'center',
     maxWidth: barW - 14,
@@ -221,7 +216,7 @@ export function drawCountdownBand(app: App, area: Rect): void {
     if (px < area.x + 16) break;
     fillRound(c, { x: px, y: area.y - 14, w: pw, h: 28 }, 14, p.bg);
     strokeRound(c, { x: px, y: area.y - 14, w: pw, h: 28 }, 14, PAL.ink, 2);
-    text(c, p.label, px + pw / 2, area.y, { size: 16, color: p.fg, align: 'center' });
+    text(c, p.label, px + pw / 2, area.y, { size: 17, color: p.fg, align: 'center' });
     px -= 8;
   }
 }
@@ -236,10 +231,26 @@ export function drawTabBar(app: App, y: number): void {
     ui.button(
       `tab-${tab.id}`,
       { x, y, w, h: 88 },
-      tab.label,
+      '',
       active ? 'primary' : 'plain',
       () => app.toggleDrawer(tab.id),
       { size: 28, radius: 18 },
     );
+    const cy = y + 41 + (ui.isDown('tab-'+tab.id) ? 6 : 0);
+    const cx = x+42;
+    if (idx === 0) drawHelper(ui.c,'grandma',cx,cy,{t:app.clock,scale:0.68});
+    if (idx === 1) {
+      const pin=sprite('tool-tab',21,21,p=>{
+        p.line(1,17,17,1,PAL.woodDark,3);
+        p.line(4,13,13,4,PAL.wood,5);
+        p.line(4,13,13,4,PAL.gold,2);
+        p.line(8,17,17,8,PAL.woodDark);
+        p.outline();
+      });
+      drawSprite(ui.c,pin,cx-30,cy-30);
+    }
+    if (idx === 2) drawDumplingIcon(ui.c,cx,cy,28,'#7FB749',PAL.white);
+    if (idx === 3) drawGoodsIcon(ui.c,'lantern',cx,cy);
+    text(ui.c,tab.label,x+112,cy,{size:29,align:'center'});
   });
 }

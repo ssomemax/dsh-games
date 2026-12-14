@@ -4,8 +4,11 @@ export interface ViewMetrics {
   width: number;
   height: number;
   dpr: number;
+  menuLeft?: number;
   menuTop: number;
   menuBottom: number;
+  /** 刘海、灵动岛、状态栏的下沿，按钮不得高于它。 */
+  safeTop: number;
   safeBottom: number;
 }
 
@@ -49,8 +52,8 @@ export interface Platform {
   showRewarded(unitId: string, onShown: () => void): Promise<AdOutcome>;
   showInterstitial(unitId: string, onShown: () => void): Promise<AdOutcome>;
   showMockAd(label: string, onShown: () => void): Promise<AdOutcome>;
+  createTextureCanvas(width: number, height: number): OffscreenSurface | null;
   createOffscreenCanvas(width: number, height: number): OffscreenSurface | null;
   shareCard(title: string, surface: OffscreenSurface | null): void;
-  postFriendScore(score: number): void;
   report(event: string, data: Record<string, string | number>): void;
 }

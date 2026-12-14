@@ -26,8 +26,10 @@ export function createWebPlatform(canvas: HTMLCanvasElement, stage: HTMLElement)
       width: box.width,
       height: box.height,
       dpr,
+      menuLeft: box.width,
       menuTop: 20,
       menuBottom: 52,
+      safeTop: 0,
       safeBottom: 0,
     };
   }
@@ -104,6 +106,13 @@ export function createWebPlatform(canvas: HTMLCanvasElement, stage: HTMLElement)
         stage.append(box);
       });
     },
+    createTextureCanvas(width, height) {
+      try {
+        return this.createOffscreenCanvas(width, height);
+      } catch {
+        return null;
+      }
+    },
     createOffscreenCanvas(width, height): OffscreenSurface | null {
       const c = document.createElement('canvas');
       c.width = width;
@@ -153,7 +162,6 @@ export function createWebPlatform(canvas: HTMLCanvasElement, stage: HTMLElement)
       box.append(row);
       stage.append(box);
     },
-    postFriendScore: () => {},
     report: () => {},
   };
 }

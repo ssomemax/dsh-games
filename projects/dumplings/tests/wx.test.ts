@@ -11,13 +11,16 @@ const DIST = path.resolve(import.meta.dirname, '../dist/wechat');
 const CODE = readFileSync(path.join(DIST, 'game.js'), 'utf8');
 type Fn = (...a: never[]) => unknown;
 
-function boot(opt: { env?: string; store?: Map<string, string>; bare?: boolean; now?: number } = {}) {
+function boot(opt: { env?: string; store?: Map<string, string>; bare?: boolean; narrow?: boolean; island?: boolean; noTexture?: boolean; now?: number } = {}) {
   const store = opt.store ?? new Map<string, string>();
   const cb: Record<string, (arg?: unknown) => void> = {};
   const events: string[] = [];
   const modals: { title: string; success(r: { confirm: boolean }): void }[] = [];
   const shares: { title: string; imageUrl?: string }[] = [];
   const texts: { s: string; x: number; y: number }[] = [];
+  const digits: string[] = [];
+  let canvasCount = 0;
+  let fills = 0;
   let frameCb: (() => void) | null = null;
   let now = opt.now ?? Date.UTC(2027, 0, 16, 2, 0, 0);
 
@@ -28,10 +31,16 @@ function boot(opt: { env?: string; store?: Map<string, string>; bare?: boolean; 
       'save', 'restore', 'translate', 'rotate', 'scale', 'setTransform',
       'beginPath', 'closePath', 'moveTo', 'lineTo', 'arc', 'arcTo',
       'quadraticCurveTo', 'bezierCurveTo', 'rect', 'clip', 'fill',
-      'stroke', 'fillRect', 'strokeText',
+      'drawImage', 'clearRect', 'stroke', 'fillRect', 'strokeText',
     ]) {
       ctx[m] = () => {};
     }
+    ctx.fillRect = () => { if (recordTexts) fills++; };
+    ctx.drawImage = (_: unknown, sx: number, sy: number, w: number, h: number, x: number, y: number, dw: number, dh: number) => {
+      assert.ok([sx, sy, w, h, x, y, dw, dh].every(Number.isFinite));
+      assert.equal(ctx.imageSmoothingEnabled, false);
+      if (recordTexts && dh === 48 && h === 16) digits.push(w === 4 ? ',' : sx + '/' + sy);
+    };
     ctx.measureText = (s: string) => ({ width: s.length * 16 });
     ctx.createLinearGradient = () => ({ addColorStop() {} });
     ctx.fillText = (s: string, x: number, y: number) => {
@@ -47,18 +56,23 @@ function boot(opt: { env?: string; store?: Map<string, string>; bare?: boolean; 
   };
 
   const wx: Record<string, unknown> = {
-    createCanvas: () => ({
-      width: 0,
-      height: 0,
-      getContext: () => mainCtx,
-      toTempFilePathSync: () => 'wxfile://tmp_card.png',
-    }),
+    createCanvas: () => {
+      const main = canvasCount++ === 0;
+      if (!main && opt.noTexture) throw new Error('贴图画布不可用');
+      const context = main ? mainCtx : makeCtx(false);
+      return {
+        width: 0,
+        height: 0,
+        getContext: () => context,
+        toTempFilePathSync: () => 'wxfile://tmp_card.png',
+      };
+    },
     getSystemInfoSync: () => ({
-      windowWidth: 375,
-      windowHeight: 812,
+      windowWidth: opt.island ? 402 : opt.narrow ? 320 : 375,
+      windowHeight: opt.island ? 874 : 812,
       pixelRatio: 2,
-      statusBarHeight: 44,
-      safeArea: { bottom: 778 },
+      statusBarHeight: opt.island ? 62 : 44,
+      safeArea: opt.island ? { top: 62, bottom: 840 } : { top: 44, bottom: 778 },
     }),
     onTouchStart: on('start'),
     onTouchEnd: on('end'),
@@ -78,14 +92,14 @@ function boot(opt: { env?: string; store?: Map<string, string>; bare?: boolean; 
       getContext: () => makeCtx(false),
       toTempFilePathSync: () => 'wxfile://tmp_card.png',
     });
-    wx.getMenuButtonBoundingClientRect = () => ({ top: 48, bottom: 80 });
+    wx.getMenuButtonBoundingClientRect = () => opt.island ? { top: 15, bottom: 47, left: 304 } : ({ top: 48, bottom: 80, left: opt.narrow ? 210 : 270 });
     wx.getAccountInfoSync = () => ({ miniProgram: { envVersion: opt.env ?? 'develop' } });
     wx.getLaunchOptionsSync = () => ({ query: { from: '二姨' } });
     wx.reportEvent = (id: string) => events.push(id);
     wx.showShareMenu = () => {};
     wx.onShareAppMessage = () => {};
     wx.shareAppMessage = (o: { title: string; imageUrl?: string }) => shares.push(o);
-    wx.setUserCloudStorage = () => {};
+    wx.setUserCloudStorage = () => assert.fail('按单机申报，不上传好友数据');
     wx.createRewardedVideoAd = () => {
       throw new Error('没配广告位时不该创建广告');
     };
@@ -109,6 +123,8 @@ function boot(opt: { env?: string; store?: Map<string, string>; bare?: boolean; 
   const frames = (seconds: number): void => {
     for (let i = 0; i < Math.max(1, Math.round(seconds * 30)); i++) {
       now += 1000 / 30;
+      digits.length = 0;
+      fills = 0;
       texts.length = 0;
       frameCb!();
     }
@@ -127,6 +143,9 @@ function boot(opt: { env?: string; store?: Map<string, string>; bare?: boolean; 
     frames,
     touch,
     cb,
+    digits,
+    fills: () => fills,
+    textY: (s: string) => texts.find(t => t.s === s)?.y,
     sees: (s: string) => texts.some((t) => t.s.includes(s)),
     press(s: string) {
       const t = texts.find((q) => q.s === s);
@@ -155,7 +174,11 @@ test('新玩家：开场语音、按住包饺、升级奶奶、切换四主抽�
   assert.ok(g.sees('拿出擀面杖') || g.sees('拿起擀面杖'));
   g.press('拿起擀面杖');
   assert.ok(g.sees('奶奶家厨房'));
-  assert.ok(g.sees('还差 100,000,000 个'));
+  assert.ok(g.sees('还差') && g.sees('个'));
+  // 相同数字必须复用同一图集坐标，开局应为 100,000,000。
+  const [one, zero] = g.digits;
+  assert.notEqual(one, zero);
+  assert.deepEqual(g.digits, [one, zero, zero, ',', zero, zero, zero, ',', zero, zero, zero]);
 
   // 按住案板 21 秒（跨越自动存档），包出 15 个以上饺子
   g.cb.start!({ changedTouches: [{ identifier: 1, clientX: 140, clientY: 540 }] });
@@ -187,6 +210,16 @@ test('新玩家：开场语音、按住包饺、升级奶奶、切换四主抽�
   g.press('×');
   g.frames(0.1);
   assert.ok(!g.sees('音效：开'));
+});
+
+test('灵动岛机型：胶囊与灵动岛同高时，顶栏整行让到安全区以下', () => {
+  const g = boot({ island: true });
+  g.frames(0.2);
+  for (const s of ['年味值', '委托', '拜年卡']) {
+    // 按钮半高 25 设计单位，换算成屏幕点
+    const top = (g.textY(s)! - 25) * 402 / 750;
+    assert.ok(top >= 62, `「${s}」顶边 ${top.toFixed(1)} 被灵动岛挡住`);
+  }
 });
 
 test('拜年卡正常调起 wx.shareAppMessage 且零奖励', () => {
@@ -260,4 +293,13 @@ test('除夕 20:00 满一亿同步开席：弹出开席冷链车结局且不弹�
   assert.equal(g.save().seenFeast, true);
   assert.equal(g.modals.length, 0);
   assert.ok(g.events.includes('nye_feast'));
+});
+
+test('窄屏顶栏避开胶囊，无法创建贴图画布时回退直绘', () => {
+  const g = boot({ narrow: true, noTexture: true });
+  g.frames(0);
+  assert.ok(g.sees('拿起擀面杖'));
+  assert.ok((g.textY('拜年卡')! - 23) * 320 / 750 >= 80);
+  assert.equal(g.digits.length, 0);
+  assert.ok(g.fills() > 1000);
 });

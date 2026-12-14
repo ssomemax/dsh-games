@@ -1,5 +1,6 @@
+import { snap } from './pixel.ts';
 import type { Ctx } from './draw.ts';
-import { PAL, drawDumplingIcon, oval, text } from './draw.ts';
+import { PAL, drawDumplingIcon, text } from './draw.ts';
 
 interface Particle {
   x: number;
@@ -118,7 +119,8 @@ export class Fx {
   draw(c: Ctx): void {
     for (const b of this.bits) {
       c.globalAlpha = Math.min(1, (b.life / b.max) * 2);
-      oval(c, b.x, b.y, b.r, b.r, b.color);
+      c.fillStyle = b.color;
+      c.fillRect(snap(b.x), snap(b.y), snap(b.r * 1.5), snap(b.r * 1.5));
     }
     c.globalAlpha = 1;
 
@@ -128,16 +130,13 @@ export class Fx {
       const x = inv * inv * f.x0 + 2 * inv * u * f.cx + u * u * f.x1;
       const y = inv * inv * f.y0 + 2 * inv * u * f.cy + u * u * f.y1;
       const r = (f.kind === 'coin' ? 22 : f.kind === 'ingot' ? 20 : 15) * (1 - u * 0.25);
-      c.save();
-      c.translate(x, y);
-      c.rotate(u * 4.4);
-      drawDumplingIcon(c, 0, 0, r, f.rimColor, f.doughTint, f.kind);
-      c.restore();
+      drawDumplingIcon(c, x, y, r, f.rimColor, f.doughTint, f.kind);
     }
 
     for (const p of this.pops) {
       c.globalAlpha = Math.min(1, p.life * 2);
-      text(c, p.s, p.x, p.y, { size: p.size, color: p.color, align: 'center', outline: PAL.ink });
+      const x = Math.min(750 - p.s.length * p.size / 2 - 6, p.x);
+      text(c, p.s, x, p.y, { size: p.size, color: p.color, align: 'center', outline: PAL.ink, maxWidth: 2 * x - 12 });
     }
     c.globalAlpha = 1;
   }

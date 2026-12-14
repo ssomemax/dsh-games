@@ -1,21 +1,22 @@
-/** 画布基础工具：暖红米白年味色板 + 微信全版本兼容的 2D API（不用 roundRect / ellipse / reset）。 */
+import { LINE, PX, drawSpriteMid, scanPoly, shade, snap, sprite } from './pixel.ts';
+/** 画布基础工具：暖调像素年味色板 + 微信全版本兼容的 2D API（不用 roundRect / ellipse / reset）。 */
 export const PAL = {
-  ink: '#3B2219',
-  inkSoft: '#75584E',
-  paper: '#FFF9EE',
-  paperDeep: '#F2E3CB',
-  wall: '#FFF3DF',
-  wood: '#C78A52',
-  woodDark: '#935F33',
-  red: '#D64B38',
-  redDark: '#A12E22',
-  terracotta: '#D64B38',
-  terracottaDark: '#A12E22',
-  leaf: '#4A8E66',
-  leafDark: '#2F6546',
-  gold: '#F0B43C',
-  goldDark: '#C4831D',
-  plum: '#7A5BB5',
+  ink: LINE,
+  inkSoft: '#74432E',
+  paper: '#FFF1C7',
+  paperDeep: '#F8DFA6',
+  wall: '#AD6036',
+  wood: '#DA8840',
+  woodDark: '#843D26',
+  red: '#CB3827',
+  redDark: '#922633',
+  terracotta: '#CB3827',
+  terracottaDark: '#922633',
+  leaf: '#377557',
+  leafDark: '#20524A',
+  gold: '#FFBD37',
+  goldDark: '#AC511D',
+  plum: '#794F93',
   plumDark: '#553B8B',
   mute: '#CBBCA8',
   muteDark: '#968674',
@@ -34,82 +35,85 @@ export interface Rect {
 
 export type Ctx = CanvasRenderingContext2D;
 
-export function roundRect(c: Ctx, r: Rect, radius: number): void {
-  const k = Math.min(radius, r.w / 2, r.h / 2);
-  c.beginPath();
-  c.moveTo(r.x + k, r.y);
-  c.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, k);
-  c.arcTo(r.x + r.w, r.y + r.h, r.x, r.y + r.h, k);
-  c.arcTo(r.x, r.y + r.h, r.x, r.y, k);
-  c.arcTo(r.x, r.y, r.x + r.w, r.y, k);
-  c.closePath();
-}
-
-export function fillRound(c: Ctx, r: Rect, radius: number, color: string): void {
+// 同色扫描线合在一条路径里，避免非整数 DPR 下出现横缝。
+function stepped(c: Ctx, r: Rect, radius: number, color: string, border = 0): void {
   if (r.w <= 0 || r.h <= 0) return;
-  roundRect(c, r, radius);
+  const x = snap(r.x), y = snap(r.y);
+  const w = Math.max(PX, snap(r.w)), h = Math.max(PX, snap(r.h));
+  const k = Math.min(3, Math.floor(radius / 5), Math.floor(Math.min(w,h) / (2 * PX)));
+  const b = border ? Math.max(PX, snap(border)) : 0;
+  c.beginPath();
+  const row = (offset: number, inset: number, height: number) => {
+    const len = w - inset * 2;
+    if (b && offset >= b && offset + height <= h - b && len > 2*b) {
+      c.rect(x + inset, y + offset, b, height);
+      c.rect(x + w - inset - b, y + offset, b, height);
+    } else c.rect(x + inset, y + offset, len, height);
+  };
+  const end = Math.min(Math.max(k * PX, b), Math.floor(h / (2*PX))*PX);
+  for (let i = 0; i < end; i += PX) {
+    const inset = Math.max(0, k * PX - i);
+    row(i, inset, PX);
+    row(h - i - PX, inset, PX);
+  }
+  if (h > end*2) row(end, 0, h - end*2);
   c.fillStyle = color;
   c.fill();
 }
 
-export function strokeRound(c: Ctx, r: Rect, radius: number, color: string, width: number): void {
-  if (r.w <= 0 || r.h <= 0) return;
-  roundRect(c, r, radius);
-  c.strokeStyle = color;
-  c.lineWidth = width;
-  c.stroke();
+export function fillRound(c: Ctx, r: Rect, radius: number, color: string): void {
+  stepped(c, r, radius, color);
 }
 
-export function oval(
-  c: Ctx,
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-  color: string,
-  angle = 0,
-): void {
+export function strokeRound(c: Ctx, r: Rect, radius: number, color: string, width: number): void {
+  stepped(c, r, radius, color, width);
+}
+
+export function oval(c: Ctx, x: number, y: number, rx: number, ry: number, color: string, angle = 0): void {
   if (rx <= 0 || ry <= 0) return;
-  c.save();
-  c.translate(x, y);
-  c.rotate(angle);
-  c.scale(rx, ry);
+  const a = Math.sin(angle), b = Math.cos(angle);
+  const height = Math.hypot(rx*a, ry*b);
+  const slope = a*b*(rx*rx - ry*ry)/(height*height);
   c.beginPath();
-  c.arc(0, 0, 1, 0, Math.PI * 2);
-  c.restore();
+  for (let j = 0; j < height; j += PX) {
+    const span = rx*ry / height * Math.sqrt(1 - (j/height)**2);
+    for (const dy of j ? [-j, j] : [0]) {
+      c.rect(snap(x + dy*slope - span), snap(y) + dy, Math.max(PX, snap(span*2)), PX);
+    }
+  }
   c.fillStyle = color;
   c.fill();
 }
 
 export function line(c: Ctx, points: readonly number[], color: string, width: number): void {
-  if (points.length < 4) return;
-  c.beginPath();
-  c.moveTo(points[0]!, points[1]!);
+  const d = Math.max(PX, snap(width));
+  c.fillStyle = color;
   for (let i = 2; i < points.length; i += 2) {
-    c.lineTo(points[i]!, points[i + 1]!);
+    const x = points[i-2]!, y = points[i-1]!;
+    const dx = points[i]! - x, dy = points[i+1]! - y;
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/PX));
+    for (let j = 0; j <= n; j++) c.fillRect(snap(x + dx*j/n - d/2), snap(y + dy*j/n - d/2), d, d);
   }
-  c.strokeStyle = color;
-  c.lineWidth = width;
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  c.stroke();
 }
 
 export function poly(c: Ctx, points: readonly number[], color: string, stroke?: string, lineWidth = 2): void {
   if (points.length < 6) return;
   c.beginPath();
-  c.moveTo(points[0]!, points[1]!);
-  for (let i = 2; i < points.length; i += 2) {
-    c.lineTo(points[i]!, points[i + 1]!);
-  }
-  c.closePath();
+  scanPoly(points.map(v => v/PX), (x,y,w) => c.rect(x*PX,y*PX,w*PX,PX));
   c.fillStyle = color;
   c.fill();
-  if (stroke) {
-    c.strokeStyle = stroke;
-    c.lineWidth = lineWidth;
-    c.lineJoin = 'round';
-    c.stroke();
+  if (stroke) line(c, [...points, ...points.slice(0,2)], stroke, lineWidth);
+}
+
+export function woodFrame(c: Ctx, r: Rect): void {
+  fillRound(c, r, 16, PAL.wood);
+  strokeRound(c, r, 16, LINE, 3);
+  const paper = { x:r.x+9, y:r.y+9, w:r.w-18, h:r.h-18 };
+  fillRound(c, paper, 9, PAL.paper);
+  strokeRound(c, paper, 9, PAL.woodDark, 3);
+  fillRound(c, {x:r.x+12,y:r.y+3,w:r.w-24,h:3},0,'#FFCE77');
+  for (const x of [r.x+5,r.x+r.w-8]) for (const y of [r.y+12,r.y+r.h-15]) {
+    fillRound(c,{x,y,w:3,h:3},0,PAL.gold);
   }
 }
 
@@ -139,15 +143,38 @@ export function text(c: Ctx, s: string, x: number, y: number, st: TextStyle): vo
     c.strokeStyle = st.outline;
     c.lineWidth = Math.max(4, size * 0.18);
     c.lineJoin = 'round';
-    c.strokeText(s, x, y);
+    if (st.maxWidth) c.strokeText(s, x, y, st.maxWidth);
+    else c.strokeText(s, x, y);
   }
   c.fillStyle = st.color ?? PAL.ink;
-  c.fillText(s, x, y);
+  if (st.maxWidth) c.fillText(s, x, y, st.maxWidth);
+  else c.fillText(s, x, y);
 }
 
 export function textWidth(c: Ctx, s: string, size: number, weight: 'normal' | 'bold' = 'bold'): number {
   c.font = `${weight} ${size}px ${FONT}`;
   return c.measureText(s).width;
+}
+
+/** 按宽度逐字折行；标点不落行首，连同前一个字一起移到下一行。 */
+export function wrapLines(str: string, maxWidth: number, measure: (s: string) => number): string[] {
+  const lines: string[] = [];
+  let cur = '';
+  for (const ch of str) {
+    if (cur && measure(cur + ch) > maxWidth) {
+      let cut = cur.length;
+      if (/[，。！？、；：”’」）…]/.test(ch)) {
+        do cut--; while (cut > 0 && /[，。！？、；：”’」）…]/.test(cur[cut]!));
+        if (cut <= 0) cut = cur.length;
+      }
+      lines.push(cur.slice(0, cut));
+      cur = cur.slice(cut) + ch;
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
 }
 
 /** 通用 Q 版小饺子图标绘制（支持馅料色与元宝/铜钱样式）。 */
@@ -160,51 +187,41 @@ export function drawDumplingIcon(
   doughTint: string,
   kind: 'normal' | 'ingot' | 'coin' | 'tangyuan' = 'normal',
 ): void {
-  if (kind === 'tangyuan') {
-    oval(c, x, y, r * 0.88, r * 0.84, '#FFFDF9');
-    c.beginPath();
-    c.arc(x, y, r * 0.86, 0, Math.PI * 2);
-    c.strokeStyle = PAL.ink;
-    c.lineWidth = Math.max(1.5, r * 0.12);
-    c.stroke();
-    oval(c, x - r * 0.28, y - r * 0.25, r * 0.2, r * 0.14, 'rgba(255,255,255,0.85)');
-    return;
-  }
-
-  if (kind === 'ingot') {
-    poly(
-      c,
-      [x - r, y + r * 0.2, x - r * 0.65, y - r * 0.35, x + r * 0.65, y - r * 0.35, x + r, y + r * 0.2, x + r * 0.5, y + r * 0.55, x - r * 0.5, y + r * 0.55],
-      '#F8CE5B',
-      PAL.ink,
-      Math.max(1.5, r * 0.12),
-    );
-    oval(c, x, y - r * 0.25, r * 0.45, r * 0.26, '#FFE694');
-    return;
-  }
-
-  const body = kind === 'coin' ? '#FBE394' : doughTint;
-  const edge = kind === 'coin' ? PAL.goldDark : rimColor;
-  // 月牙胖肚
-  oval(c, x, y + r * 0.12, r * 0.96, r * 0.56, body);
-  c.beginPath();
-  c.arc(x, y + r * 0.12, r * 0.84, Math.PI * 1.05, Math.PI * 1.95);
-  c.strokeStyle = edge;
-  c.lineWidth = Math.max(2, r * 0.24);
-  c.lineCap = 'round';
-  c.stroke();
-
-  c.beginPath();
-  c.arc(x, y + r * 0.12, r * 0.88, Math.PI * 1.02, Math.PI * 1.98);
-  c.strokeStyle = PAL.ink;
-  c.lineWidth = Math.max(1.5, r * 0.12);
-  c.stroke();
-  line(c, [x - r * 0.86, y + r * 0.2, x, y + r * 0.64, x + r * 0.86, y + r * 0.2], PAL.ink, Math.max(1.5, r * 0.12));
-
-  if (kind === 'coin') {
-    oval(c, x, y + r * 0.1, r * 0.34, r * 0.34, PAL.gold);
-    text(c, '福', x, y + r * 0.12, { size: Math.max(10, Math.round(r * 0.52)), color: PAL.redDark, align: 'center' });
-  }
+  const s = sprite('food'+kind+rimColor+doughTint, 25, 19, p => {
+    if (kind === 'tangyuan') {
+      p.disc(12,9,8,8,'#CEAAC0');
+      p.disc(12,8,8,7,'#FFEFDC');
+      p.disc(10,6,5,4,PAL.white);
+      p.rect(14,12,3,1,'#FFCEAC');
+    } else if (kind === 'ingot') {
+      p.poly([1,5,12,9,24,5,19,16,6,16], '#D36620');
+      p.disc(12,7,6,5,PAL.gold);
+      p.disc(11,5,4,2,'#FFF487');
+      p.poly([1,5,12,9,24,5,19,13,6,13],PAL.gold);
+      p.line(2,5,12,9,'#FFF594');
+      p.line(12,9,22,5,'#FFF594');
+    } else {
+      const rim = kind === 'coin' ? PAL.gold : rimColor;
+      const dark = shade(rim,-0.31);
+      p.disc(12,11,11,5,dark);
+      for (let i=-3;i<=3;i++) {
+        const x=12+i*3, y=4+Math.round(i*i*0.66);
+        p.disc(x,y,2,2,rim);
+        p.line(x-1,y-1,x,y+2,dark);
+        p.set(x+1,y-1,PAL.white);
+      }
+      p.disc(12,11,9,4,shade(doughTint,-0.15));
+      p.disc(12,10,8,4,doughTint);
+      p.rect(9,14,7,1,rim);
+      if (kind === 'coin') {
+        p.disc(12,10,5,5,PAL.redDark);
+        p.disc(12,10,4,4,PAL.gold);
+      }
+    }
+    p.outline();
+  });
+  drawSpriteMid(c,s,x,y,r/12);
+  if (kind === 'coin' && r >= 15) text(c,'福',x,y+r/12,{size:r*0.6,color:PAL.redDark,align:'center'});
 }
 
 export function hash(a: number, b: number): number {

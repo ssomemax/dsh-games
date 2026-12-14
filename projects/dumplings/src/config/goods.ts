@@ -54,12 +54,12 @@ export const GOODS_COLLECTION: readonly GoodsDef[] = [
   { id: 'peanut_candy', name: '花生酥糖罐', venueIndex: 3, threshold: 0.55, icon: 'peanut_candy', caption: '歇手抓一把嚼着，越包越精神' },
   { id: 'folding_stool', name: '铁皮折叠凳', venueIndex: 3, threshold: 0.85, icon: 'folding_stool', caption: '从家家户户凑出来的，排成三大排' },
 
-  // 4. 桂花镇大食堂
+  // 4. 团圆镇大食堂
   { id: 'apron', name: '红底碎花围裙', venueIndex: 4, threshold: 0.25, icon: 'apron', caption: '志愿者统一装备，沾满面粉最光荣' },
   { id: 'tea_tin', name: '桂花铁皮茶罐', venueIndex: 4, threshold: 0.55, icon: 'tea_tin', caption: '大食堂沏好热茶，端着喝一口继续干' },
   { id: 'calendar', name: '手撕老黄历', venueIndex: 4, threshold: 0.85, icon: 'calendar', caption: '红字标着腊月廿九就是今年除夕' },
 
-  // 5. 安平县体育馆
+  // 5. 福满县体育馆
   { id: 'gong', name: '铜锣开席牌', venueIndex: 5, threshold: 0.25, icon: 'gong', caption: '敲一下全馆听见：第两千万个下锅啦' },
   { id: 'banner', name: '邻里守望横幅', venueIndex: 5, threshold: 0.55, icon: 'banner', caption: '体育馆二楼垂下来，红底黄字贼提气' },
   { id: 'newyear_print', name: '年年有余版画', venueIndex: 5, threshold: 0.85, icon: 'newyear_print', caption: '原创胖鲤鱼怀抱大白饺，喜气洋洋' },

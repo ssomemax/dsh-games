@@ -1,6 +1,6 @@
 import type { HelperId } from '../config/balance.ts';
 import type { Ctx } from './draw.ts';
-import { PAL, fillRound, line, oval, poly, strokeRound, text } from './draw.ts';
+import { PAL, fillRound, oval, strokeRound, text } from './draw.ts';
 
 export interface CharacterPose {
   t: number;
@@ -9,177 +9,151 @@ export interface CharacterPose {
   resting?: boolean;
 }
 
-/** 6 位帮手 Q 版立绘（奶奶/爸爸/小姑/张叔一家/小区志愿队/食堂大师傅），支持包/歇/出师三态。 */
-export function drawHelper(
-  c: Ctx,
-  id: HelperId,
-  x: number,
-  y: number,
-  pose: CharacterPose,
-): void {
-  const s = pose.scale ?? 1;
-  const speed = pose.resting ? 1.5 : 5.5;
-  const bob = Math.sin(pose.t * speed) * (pose.resting ? 1.2 : 3.2);
-  const armWave = pose.resting ? 0.1 : Math.sin(pose.t * speed * 1.6) * 0.45;
+import { LINE, drawSpriteMid, shade, sprite, type Pix } from './pixel.ts';
 
-  c.save();
-  c.translate(x, y);
-  c.scale(s, s);
+const shirts: Record<HelperId,string> = {
+  grandma:'#E54131', dad:'#458DA5', aunt:'#B15B95',
+  zhang:'#D7332D', volunteers:'#F04126', chef:'#FFF8E5',
+};
+const skin = '#FFC084', cream = '#FFDAA1';
 
-  oval(c, 0, 26, 22, 7, 'rgba(59,34,25,0.18)');
-  c.translate(0, bob);
-
-  const outfit: Record<HelperId, string> = {
-    grandma: '#D64B38',
-    dad: '#4F778D',
-    aunt: '#7C5BB2',
-    zhang: '#D44234',
-    volunteers: '#C8322D',
-    chef: '#F8F7F2',
-  };
-  const shirt = outfit[id];
-
-  // 身体与双臂
-  fillRound(c, { x: -16, y: -4, w: 32, h: 28 }, 12, shirt);
-  strokeRound(c, { x: -16, y: -4, w: 32, h: 28 }, 12, PAL.ink, 2.2);
-
-  // 奶奶碎花围裙 + 袖套
-  if (id === 'grandma') {
-    fillRound(c, { x: -12, y: 2, w: 24, h: 22 }, 7, '#FBE9D4');
-    oval(c, -4, 11, 2.5, 2.5, PAL.red);
-    oval(c, 5, 16, 2.5, 2.5, PAL.goldDark);
-    oval(c, -16, 8, 5, 6, '#3D6285');
-    oval(c, 16, 8, 5, 6, '#3D6285');
+function person(p:Pix,id:HelperId,frame:number) {
+  const shirt = shirts[id], trim = shade(shirt,-0.34);
+  const grey = id === 'grandma', curls = id === 'aunt';
+  const hair = grey ? '#CBC2B7' : curls ? '#934628' : '#593023';
+  const light = grey ? '#FFF7DB' : curls ? '#CC6733' : '#81462A';
+  const wave = [0,1,0,-1,0][frame]!;
+  // 布鞋、裤脚、衣襟
+  for (const x of [6,13]) {
+    p.rect(x,27,5,5,'#424058');
+    p.rect(x,31,5,2,LINE);
+    p.rect(x,31,3,1,'#9B6552');
   }
-
-  // 志愿队红马甲 V 领
-  if (id === 'volunteers') {
-    poly(c, [-8, -4, 8, -4, 0, 12], PAL.paper);
-    text(c, '志愿', 0, 18, { size: 8, color: PAL.gold, align: 'center' });
-  }
-
-  // 大师傅围裙扣子
-  if (id === 'chef') {
-    oval(c, -4, 6, 2, 2, PAL.ink);
-    oval(c, -4, 14, 2, 2, PAL.ink);
-  }
-
-  // 摆动双手
-  c.save();
-  c.translate(-17, 6);
-  c.rotate(-0.4 + armWave);
-  oval(c, 0, 4, 4.5, 4.5, '#FCD7B6');
-  c.restore();
-
-  c.save();
-  c.translate(17, 6);
-  c.rotate(0.4 - armWave);
-  oval(c, 0, 4, 4.5, 4.5, '#FCD7B6');
-  // 爸爸拿擀面杖，小姑拿手机
-  if (id === 'dad') {
-    fillRound(c, { x: -3, y: -12, w: 6, h: 20 }, 3, PAL.wood);
-  } else if (id === 'aunt') {
-    fillRound(c, { x: -4, y: -8, w: 8, h: 13 }, 2, '#343640');
-    fillRound(c, { x: -2.5, y: -6, w: 5, h: 9 }, 1, '#98D5F5');
-  }
-  c.restore();
-
-  // 大头
-  oval(c, 0, -21, 18, 17, '#FCD7B6');
-  c.beginPath();
-  c.arc(0, -21, 17.5, 0, Math.PI * 2);
-  c.strokeStyle = PAL.ink;
-  c.lineWidth = 2.2;
-  c.stroke();
-
-  drawHairAndHat(c, id);
-
-  // 眼睛（歇息时眯眼）
-  if (pose.resting) {
-    line(c, [-8, -21, -4, -21], PAL.ink, 2);
-    line(c, [4, -21, 8, -21], PAL.ink, 2);
+  p.disc(12,24,8,5,trim);
+  p.rect(5,21,14,8,shirt);
+  p.rect(6,27,12,1,trim);
+  if (grey) {
+    p.rect(7,21,10,9,PAL.paper);
+    for (const x of [8,12,15]) {
+      p.rect(x,x===12?24:27,2,2,PAL.red);
+      p.set(x-1,x===12?24:27,PAL.leaf);
+    }
+  } else if (id === 'chef') {
+    for (const x of [10,14]) for (const y of [24,27]) p.set(x,y,LINE);
   } else {
-    oval(c, -6, -21, 2.2, 2.6, PAL.ink);
-    oval(c, 6, -21, 2.2, 2.6, PAL.ink);
-  }
-  if (id === 'dad' || id === 'grandma') {
-    c.strokeStyle = id === 'dad' ? PAL.ink : PAL.goldDark;
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.arc(-6, -21, 4.5, 0, Math.PI * 2);
-    c.stroke();
-    c.beginPath();
-    c.arc(6, -21, 4.5, 0, Math.PI * 2);
-    c.stroke();
-    line(c, [-1.5, -21, 1.5, -21], PAL.ink, 1.5);
-  }
-  line(c, [-3, -14, 0, -12, 3, -14], PAL.redDark, 1.8);
-
-  if (pose.graduated) {
-    // 出师金星徽章
-    oval(c, 15, -36, 7.5, 7.5, PAL.gold);
-    text(c, '★', 15, -35.5, { size: 11, color: PAL.redDark, align: 'center' });
+    p.poly([6,21,18,21,12,26],id==='zhang'?PAL.gold:PAL.paper);
+    p.rect(12,25,1,4,trim);
   }
 
-  c.restore();
+  p.disc(12,13,9,9,shade(hair,-0.32));
+  if (grey) {
+    p.disc(10,5,5,4,hair);
+    p.rect(8,2,5,1,light);
+    p.rect(7,5,9,2,PAL.red);
+  }
+  if (curls) for (const x of [4,20]) for(const y of [11,16,20]) {
+    p.disc(x,y,3,3,shade(hair,-0.35));
+    p.disc(x-1,y-1,2,2,hair);
+  }
+  p.disc(12,15,8,7,'#DD805A');
+  p.disc(12,15,8,6,skin);
+  p.disc(12,16,7,5,cream);
+  for (const x of [5,19]) p.rect(x,17,3,2,'#F58466');
+  p.disc(12,9,8,4,hair);
+  for (const x of [6,9,14,17]) {
+    p.disc(x,x===9?10:9,2,3,hair);
+    p.rect(x-1,7,2,1,light);
+  }
+  if (id === 'chef') {
+    p.rect(5,4,15,7,'#EDDBCD');
+    for(const x of [6,12,18]) p.disc(x,x===12?4:5,4,3,PAL.white);
+    p.rect(6,8,13,1,PAL.white);
+  }
+  if (id === 'volunteers') {
+    p.disc(12,8,9,5,shirt);
+    p.rect(2,9,20,2,trim);
+    p.rect(5,8,14,1,'#FF9954');
+    p.rect(11,5,3,2,PAL.gold);
+  }
+  if (grey || id === 'dad') {
+    const wire = grey ? '#9B5A25' : LINE;
+    p.rect(11,15,3,1,wire);
+    for(const x of [8,16]) {
+      p.disc(x,15,3,2,wire);
+      p.rect(x-2,14,5,3,'#FFEAC4');
+      p.set(x-2,14,PAL.white);
+    }
+  }
+  for (const x of [8,16]) {
+    if (frame===4) p.rect(x-1,16,3,1,LINE);
+    else {
+      p.rect(x,14,2,3,LINE);
+      p.set(x+1,14,PAL.white);
+    }
+  }
+  p.rect(11,19,3,1,PAL.redDark);
+  if(id==='zhang') p.rect(10,18,5,1,LINE);
+  // 袖口与随手移动的工具
+  for (const side of [-1,1]) {
+    const x=12+side*8, y=24+side*wave*2;
+    p.disc(x,24,2,3,grey?'#40638C':trim);
+    p.disc(x-side,y,2,2,grey?'#75B3D0':shirt);
+    p.disc(x-side*3,y+1,2,2,LINE);
+    p.disc(x-side*3,y,2,2,skin);
+    p.rect(x-side*3-1,y-1,3,1,cream);
+  }
+  if (id==='dad') {
+    p.line(5,24-wave,18,24+wave,LINE,3);
+    p.line(5,25-wave,19,25+wave,'#E99D42',2);
+  }
+  if (curls) p.box(16,19+wave,6,9,'#7DE1ED');
+  p.outline();
 }
 
-function drawHairAndHat(c: Ctx, id: HelperId): void {
-  switch (id) {
-    case 'grandma':
-      oval(c, 0, -34, 10, 8, '#D7D2CB');
-      oval(c, 0, -31, 17, 7, '#D7D2CB');
-      break;
-    case 'dad':
-      oval(c, 0, -32, 16, 7, '#3D2A22');
-      break;
-    case 'aunt':
-      oval(c, 0, -31, 17, 8, '#4E342A');
-      oval(c, -15, -21, 5, 9, '#4E342A');
-      oval(c, 15, -21, 5, 9, '#4E342A');
-      break;
-    case 'zhang':
-      oval(c, 0, -32, 16, 6, '#3B2B23');
-      poly(c, [-10, -4, 10, -4, 0, 2], '#F9D64A');
-      break;
-    case 'volunteers':
-      oval(c, 0, -32, 17, 7, '#3D2B22');
-      fillRound(c, { x: -14, y: -38, w: 28, h: 8 }, 4, '#C8322D');
-      break;
-    case 'chef':
-      fillRound(c, { x: -13, y: -48, w: 26, h: 17 }, 7, '#FFFFFF');
-      strokeRound(c, { x: -13, y: -48, w: 26, h: 17 }, 7, PAL.ink, 2);
-      oval(c, 0, -48, 14, 6, '#FFFFFF');
-      break;
+export function drawHelper(c:Ctx,id:HelperId,x:number,y:number,pose:CharacterPose):void {
+  const size=(pose.scale??1)*2.65;
+  const frame=pose.resting?4:Math.floor(pose.t*6)%4;
+  const bob=pose.resting?Math.round(Math.sin(pose.t*2)):frame%2;
+  oval(c,x,y+size*15,size*10,size*2,'rgba(84,35,33,0.32)');
+  const s=sprite('helper'+id+frame,25,34,p=>person(p,id,frame));
+  drawSpriteMid(c,s,x,y+bob*size,size);
+  if(id==='volunteers' && size>=2.4) text(c,'志愿',x,y+size*(10+bob),{size:10,color:PAL.white,align:'center'});
+  if(pose.graduated) {
+    drawSpriteMid(c,sprite('star',11,11,p=>{
+      p.rows(1,1,['....y','...ywy','...ywy','yyywwyyyy','.yyyyyyy','..yyyyy','..yyoyy','.yyo.oyy','.o.....o'],{y:PAL.gold,w:PAL.paper,o:'#DC631C'});
+      p.outline();
+    }),x+size*9,y-size*12,size);
   }
 }
 
-/** 窗外春运行人或来串门的好友小人。 */
-export function drawVisitorSprite(
-  c: Ctx,
-  x: number,
-  y: number,
-  color: string,
-  withLuggage: boolean,
-  label?: string,
-  greeting?: string,
-): void {
-  c.save();
-  c.translate(x, y);
-  fillRound(c, { x: -9, y: -6, w: 18, h: 18 }, 6, color);
-  oval(c, 0, -14, 9, 9, '#FCD7B6');
-  oval(c, 0, -19, 8.5, 4, PAL.ink);
-  if (withLuggage) {
-    fillRound(c, { x: 10, y: -4, w: 10, h: 14 }, 2, PAL.goldDark);
-    line(c, [15, -4, 15, -11], PAL.ink, 2);
+export function drawVisitorSprite(c:Ctx,x:number,y:number,color:string,withLuggage:boolean,label?:string,greeting?:string):void {
+  const s=sprite('guest'+color+withLuggage,21,21,p=>{
+    p.rect(5,14,3,6,LINE);
+    p.rect(10,14,3,6,LINE);
+    p.box(3,10,11,8,color);
+    p.disc(8,7,6,5,skin);
+    p.disc(8,5,6,4,LINE);
+    p.rect(6,7,8,3,cream);
+    p.rect(8,7,1,2,LINE);
+    p.rect(12,7,1,2,LINE);
+    p.rect(4,11,9,1,PAL.gold);
+    p.rect(6,13,3,2,skin);
+    if(withLuggage) {
+      p.rect(16,10,1,6,LINE);
+      p.box(14,13,6,7,PAL.gold);
+    }
+    p.outline();
+  });
+  drawSpriteMid(c,s,x,y,label?2.65:1.75);
+  if(label) text(c,label,x,y+39,{size:18,color:PAL.ink,align:'center',outline:PAL.paper,maxWidth:94});
+  if(greeting) {
+    const chars=Array.from(greeting);
+    const split=Math.ceil(chars.length/3);
+    const r={x:x-54,y:y-95,w:108,h:63};
+    fillRound(c,r,10,PAL.paper);
+    strokeRound(c,r,10,LINE,3);
+    for(let i=0;i<3;i++) text(c,chars.slice(i*split,(i+1)*split).join(''),x,r.y+14+i*18,{
+      size:16,color:PAL.redDark,align:'center',maxWidth:99,
+    });
   }
-  if (label) {
-    text(c, label, 0, 19, { size: 14, color: PAL.ink, align: 'center', outline: PAL.paper });
-  }
-  if (greeting) {
-    fillRound(c, { x: -42, y: -44, w: 84, h: 20 }, 10, PAL.paper);
-    strokeRound(c, { x: -42, y: -44, w: 84, h: 20 }, 10, PAL.red, 1.5);
-    text(c, greeting, 0, -34, { size: 12, color: PAL.redDark, align: 'center', maxWidth: 76 });
-  }
-  c.restore();
 }

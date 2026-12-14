@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "node tools/build.mjs --serve",
     "build": "node tools/build.mjs",
+    "share": "node tools/build.mjs --share",
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-reporter=dot \"tests/*.test.ts\"",
     "balance": "node tools/balance.ts",

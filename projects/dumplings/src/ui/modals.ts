@@ -1,3 +1,4 @@
+import { vignette } from '../render/scenery.ts';
 import type { App } from '../app.ts';
 import {
   MIN_OFFLINE_POPUP_SECONDS,
@@ -11,7 +12,7 @@ import { offlineEstimate } from '../core/economy.ts';
 import { formatCountdownLong, formatDuration, formatExact, formatNumber } from '../core/format.ts';
 import { drawHelper } from '../render/characters.ts';
 import type { Rect } from '../render/draw.ts';
-import { PAL, fillRound, line, oval, strokeRound, text } from '../render/draw.ts';
+import { PAL, fillRound, line, oval, strokeRound, text, wrapLines } from '../render/draw.ts';
 import { drawGoodsIcon } from '../render/goods.ts';
 
 export type ModalState =
@@ -88,16 +89,17 @@ function drawOpeningModal(app: App): void {
   const c = ui.c;
   const r = centeredCard(app, 580, OPENING_VOICE.dateLabel, PAL.red);
 
-  drawHelper(c, 'grandma', 375, r.y + 150, { t: app.clock * 2, scale: 1.25 });
-  fillRound(c, { x: r.x + 48, y: r.y + 216, w: r.w - 96, h: 52 }, 26, PAL.leaf);
-  text(c, `${OPENING_VOICE.speaker}  ▶ 58"`, 375, r.y + 242, {
+  vignette(c,375,r.y+157,606,146);
+  drawHelper(c,'grandma',175,r.y+171,{t:app.clock*2,scale:1.08});
+  fillRound(c, { x: r.x + 48, y: r.y + 237, w: r.w - 96, h: 52 }, 26, PAL.leaf);
+  text(c, `${OPENING_VOICE.speaker}  ▶ 58"`, 375, r.y + 263, {
     size: 21,
     color: PAL.white,
     align: 'center',
   });
 
-  fillRound(c, { x: r.x + 34, y: r.y + 286, w: r.w - 68, h: 156 }, 16, PAL.paperDeep);
-  drawWrapped(c, OPENING_VOICE.text, 375, r.y + 324, r.w - 110, 23, PAL.ink);
+  fillRound(c, { x: r.x + 34, y: r.y + 300, w: r.w - 68, h: 144 }, 16, PAL.paperDeep);
+  drawWrapped(c, OPENING_VOICE.text, 375, r.y + 329, r.w - 110, 25, PAL.ink);
 
   ui.button('open-ok', { x: r.x + 80, y: r.y + 468, w: r.w - 160, h: 84 }, '拿起擀面杖', 'primary', () => {
     app.dismissOpening();
@@ -207,7 +209,7 @@ function drawMilestoneModal(app: App, count: number): void {
     size: 22,
     color: PAL.inkSoft,
     align: 'center',
-    weight: 'normal',
+    weight: 'bold',
     maxWidth: 580,
   });
 
@@ -270,7 +272,7 @@ function drawFeastWaitingModal(app: App): void {
     size: 20,
     color: PAL.inkSoft,
     align: 'center',
-    weight: 'normal',
+    weight: 'bold',
   });
 
   const rows: { key: 'cloth' | 'cutout' | 'lantern'; label: string; names: readonly string[] }[] = [
@@ -376,20 +378,10 @@ function drawWrapped(
   size: number,
   color: string,
 ): void {
-  c.font = `normal ${size}px "PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif`;
-  const lines: string[] = [];
-  let cur = '';
-  for (const ch of str) {
-    if (c.measureText(cur + ch).width > maxWidth) {
-      lines.push(cur);
-      cur = ch;
-    } else {
-      cur += ch;
-    }
-  }
-  if (cur) lines.push(cur);
+  c.font = `bold ${size}px "PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif`;
+  const lines = wrapLines(str, maxWidth, (s) => c.measureText(s).width);
   lines.slice(0, 3).forEach((ln, i) => {
-    text(c, ln, cx, topY + i * (size + 8), { size, color, align: 'center', weight: 'normal' });
+    text(c, ln, cx, topY + i * (size + 8), { size, color, align: 'center', weight: 'bold' });
   });
 }
 

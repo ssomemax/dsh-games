@@ -100,7 +100,7 @@ export const VENUES: readonly VenueDef[] = [
   {
     id: 'canteen',
     index: 4,
-    name: '桂花镇大食堂',
+    name: '团圆镇大食堂',
     dumplings: 8_000_000,
     cumulative: 10_000_000,
     wallColor: '#F2E5CE',
@@ -113,7 +113,7 @@ export const VENUES: readonly VenueDef[] = [
   {
     id: 'stadium',
     index: 5,
-    name: '安平县体育馆',
+    name: '福满县体育馆',
     dumplings: 30_000_000,
     cumulative: 40_000_000,
     wallColor: '#EDE6D8',

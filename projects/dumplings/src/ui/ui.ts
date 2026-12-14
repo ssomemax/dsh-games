@@ -1,5 +1,6 @@
+import { shade } from '../render/pixel.ts';
 import type { Ctx, Rect } from '../render/draw.ts';
-import { PAL, clamp01, drawDumplingIcon, fillRound, poly, strokeRound, text, textWidth } from '../render/draw.ts';
+import { PAL, woodFrame, clamp01, drawDumplingIcon, fillRound, poly, strokeRound, text, textWidth } from '../render/draw.ts';
 
 export type Tone = 'primary' | 'ad' | 'leaf' | 'plain' | 'off';
 
@@ -83,18 +84,20 @@ export class Ui {
     label: string,
     tone: Tone,
     fn: () => void,
-    opt: { sub?: string; size?: number; radius?: number } = {},
+    opt: { contentOffset?: number; sub?: string; size?: number; radius?: number } = {},
   ): void {
     const c = this.c;
     const t = TONES[tone];
     const rad = opt.radius ?? 18;
-    const pressOffset = this.isDown(id) ? 4 : 0;
+    const pressOffset = this.isDown(id) ? 6 : 0;
     const face = { ...r, y: r.y + pressOffset, h: Math.max(8, r.h - 6) };
     fillRound(c, { ...r, y: r.y + 4, h: Math.max(8, r.h - 4) }, rad, t.edge);
     fillRound(c, face, rad, t.face);
+    strokeRound(c,{ ...r, y:face.y, h:r.h-pressOffset },rad,PAL.ink,3);
+    fillRound(c,{x:r.x+10,y:face.y+4,w:r.w-20,h:3},0,shade(t.face,0.65));
 
     const cx = r.x + r.w / 2;
-    const cy = face.y + face.h / 2;
+    const cy = face.y + face.h / 2 + (opt.contentOffset ?? 0);
     const size = opt.size ?? 26;
     const icon = tone === 'ad' ? size * 1.25 : 0;
     const max = Math.max(24, r.w - 22 - icon);
@@ -114,7 +117,7 @@ export class Ui {
         size: Math.max(15, Math.min(19, size - 4)),
         color: t.ink,
         align: 'center',
-        weight: 'normal',
+        weight: 'bold',
         maxWidth: r.w - 16,
       });
     }
@@ -153,11 +156,14 @@ export class Ui {
   card(r: Rect, title: string, headerColor: string): void {
     const c = this.c;
     fillRound(c, { ...r, y: r.y + 6 }, 24, 'rgba(38,20,16,0.35)');
-    fillRound(c, r, 24, PAL.paper);
-    fillRound(c, { x: r.x, y: r.y, w: r.w, h: 76 }, 24, headerColor);
-    c.fillStyle = headerColor;
-    c.fillRect(r.x, r.y + 50, r.w, 26);
-    strokeRound(c, r, 24, PAL.ink, 3);
+    woodFrame(c,r);
+    const banner = {x:r.x+10,y:r.y+9,w:r.w-20,h:66};
+    fillRound(c,banner,10,headerColor);
+    strokeRound(c,banner,10,PAL.ink,3);
+    fillRound(c,{x:r.x+16,y:r.y+12,w:r.w-32,h:3},0,shade(headerColor,0.45));
+    for (const x of [r.x+34,r.x+54]) {
+      poly(c,[x-7,r.y+40,x,r.y+32,x+7,r.y+40,x,r.y+48],PAL.gold);
+    }
     text(c, title, r.x + r.w / 2, r.y + 38, {
       size: 30,
       color: PAL.white,

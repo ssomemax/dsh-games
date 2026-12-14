@@ -1,3 +1,4 @@
+import { initSprites } from './render/pixel.ts';
 /** 总控：串起存档、核心循环、春节日历、画面、广告、分享与打点。 */
 import type { RewardedPlacement } from './config/ads.ts';
 import type { FillingId, HelperId, TableDecorState, ToolId } from './config/balance.ts';
@@ -77,6 +78,7 @@ export class App {
   private lastBench = { boardCenter: { x: 260, y: 1020 }, matCenter: { x: 600, y: 1060 } };
 
   constructor(platform: Platform) {
+    initSprites((w, h) => platform.createTextureCanvas(w, h));
     this.platform = platform;
     this.ui = new Ui(platform.ctx);
     this.analytics = new Analytics(platform);
@@ -135,7 +137,6 @@ export class App {
     this.game.save.lastSeen = now;
     if (now > this.game.save.maxSeenTime) this.game.save.maxSeenTime = now;
     this.platform.writeSave(SAVE_KEY, JSON.stringify(this.game.save), sync);
-    this.platform.postFriendScore(this.game.save.dumplingsMade);
     this.sinceSave = 0;
   }
 
@@ -428,8 +429,9 @@ export class App {
     this.scale = scale;
     this.offsetX = (m.width - DESIGN_W * scale) / 2;
     this.ui.height = m.height / scale;
-    this.ui.menuTop = m.menuTop / scale;
-    this.ui.top = m.menuBottom / scale + 12;
+    const belowMenu = (m.menuLeft ?? m.width - 104) < this.offsetX + 516 * scale;
+    this.ui.menuTop = Math.max(belowMenu ? m.menuBottom + 3 : m.menuTop, m.safeTop) / scale;
+    this.ui.top = Math.max(m.menuBottom / scale, this.ui.menuTop + 56) + 12;
     this.ui.bottom = this.ui.height - m.safeBottom / scale;
   }
 
@@ -605,6 +607,7 @@ export class App {
     c.rect(0, 0, ui.width, ui.height);
     c.clip();
 
+    c.imageSmoothingEnabled = false;
     ui.begin();
 
     const roomTop = ui.top + 4;

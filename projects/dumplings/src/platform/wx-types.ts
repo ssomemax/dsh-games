@@ -32,9 +32,9 @@ export interface Wx {
     windowHeight: number;
     pixelRatio: number;
     statusBarHeight?: number;
-    safeArea?: { bottom: number };
+    safeArea?: { top?: number; bottom: number };
   };
-  getMenuButtonBoundingClientRect?(): { top: number; bottom: number };
+  getMenuButtonBoundingClientRect?(): { left?: number; top: number; bottom: number };
   getAccountInfoSync?(): { miniProgram: { envVersion?: 'develop' | 'trial' | 'release' } };
   getLaunchOptionsSync?(): { query?: Record<string, string | undefined> };
   onTouchStart(cb: (e: WxTouchEvent) => void): void;
@@ -61,6 +61,5 @@ export interface Wx {
   showShareMenu?(o: { withShareTicket?: boolean }): void;
   onShareAppMessage?(cb: () => { title: string; imageUrl?: string }): void;
   shareAppMessage?(o: { title: string; imageUrl?: string }): void;
-  setUserCloudStorage?(o: { KVDataList: { key: string; value: string }[]; fail?: () => void }): void;
   reportEvent?(id: string, data: Record<string, string | number>): void;
 }

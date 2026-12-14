@@ -1,3 +1,5 @@
+import { bamboo } from './scenery.ts';
+import { drawSpriteMid, LINE, shade, sprite } from './pixel.ts';
 import {
   AD_BALANCE,
   FEEL,
@@ -12,7 +14,7 @@ import type { GameState } from '../core/game.ts';
 import { currentStepStage } from '../core/game.ts';
 import type { Ui } from '../ui/ui.ts';
 import type { Ctx, Rect } from './draw.ts';
-import { PAL, drawDumplingIcon, fillRound, line, oval, poly, strokeRound, text } from './draw.ts';
+import { PAL, drawDumplingIcon, fillRound, oval, hash, strokeRound, text } from './draw.ts';
 
 export interface WorkbenchLayout {
   boardCenter: { x: number; y: number };
@@ -35,7 +37,8 @@ export function drawWorkbench(
   // 暖木案板底座
   fillRound(c, area, 24, PAL.woodDark);
   fillRound(c, { x: area.x + 8, y: area.y + 8, w: area.w - 16, h: area.h - 22 }, 18, PAL.wood);
-  line(c, [area.x + 20, area.y + 56, area.x + area.w - 20, area.y + 56], 'rgba(59,34,25,0.2)', 2);
+  fillRound(c,{x:area.x+6,y:area.y+6,w:area.w-12,h:47},12,PAL.woodDark);
+  strokeRound(c,area,18,LINE,3);
 
   drawBenchTools(c, area, g, now);
 
@@ -46,31 +49,48 @@ export function drawWorkbench(
     w: area.w - 248,
     h: area.h - 74,
   };
-  fillRound(c, board, 20, '#F7ECD7');
-  strokeRound(c, board, 20, PAL.woodDark, 3);
-
+  const bw=Math.floor(board.w/3),bh=Math.floor(board.h/3);
+  const surface=sprite('board'+bw+'/'+bh,bw,bh,p=>{
+    p.box(0,0,bw,bh,'#E8A654');
+    for(let i=0;i<bh;i+=15) {
+      p.rect(1,i+1,bw-2,1,'#C78142');
+      p.rect(1,i+2,bw-2,1,'#FFC571');
+      for(let j=0;j<12;j++) {
+        const xx=2+hash(i,j)*(bw-32), yy=i+3+hash(j,i)*11;
+        p.rect(xx,yy,4+hash(i+5,j)*24,1,j%3?'#F1B360':'#DA9448');
+      }
+    }
+    for(const side of [-1,1]) {
+      const x=bw/2+side*60;
+      p.disc(x,bh/2-3,7,3,'#D18A42');
+      p.disc(x,bh/2-3,5,2,'#F6B966');
+      p.rect(x-3,bh/2-3,6,1,'#B96C34');
+    }
+    // 案板中央的薄面粉与散落的粉粒
+    for(let i=0;i<620;i++) {
+      const a=hash(i,7)*Math.PI*2,d=hash(i,23);
+      const x=bw/2+Math.cos(a)*d*63,y=bh/2+Math.sin(a)*d*(bh-33)*0.48;
+      p.rect(x,y,d>0.72?1:3,1,i%3?'#FFE5A5':'#FFF5D9');
+    }
+  });
+  drawSpriteMid(c,surface,board.x+board.w/2,board.y+board.h/2);
   const bx = board.x + board.w / 2;
-  const by = board.y + board.h * 0.5;
-  drawActiveDumpling(c, bx, by, g, clock);
+  const by = board.y + board.h * 0.5 - 3;
+  drawActiveDumpling(c,bx,by,g,clock,Math.min(5,(board.h-94)/32));
 
   // 三步圆点提示：擀皮 · 放馅 · 捏褶
   const doneDots = Math.min(STEPS_PER_DUMPLING, Math.floor(g.stepProgress + 1e-6));
   const labels = ['擀皮', '放馅', '捏褶'];
   const gap = 82;
   const startX = bx - gap;
-  const dotY = board.y + board.h - 42;
+  const dotY = board.y + board.h - 27;
+  fillRound(c,{x:bx-135,y:dotY-17,w:270,h:34},10,PAL.paper);
   for (let i = 0; i < STEPS_PER_DUMPLING; i++) {
     const active = i < doneDots;
     const dx = startX + i * gap;
-    oval(c, dx - 22, dotY, 8, 8, active ? PAL.red : PAL.paperDeep);
-    if (!active) {
-      c.beginPath();
-      c.arc(dx - 22, dotY, 8, 0, Math.PI * 2);
-      c.strokeStyle = PAL.muteDark;
-      c.lineWidth = 2;
-      c.stroke();
-    }
-    text(c, labels[i]!, dx + 8, dotY, { size: 17, color: active ? PAL.redDark : PAL.inkSoft, align: 'center' });
+    oval(c,dx-22,dotY,9,9,LINE);
+    oval(c,dx-22,dotY,6,6,active?PAL.red:PAL.paperDeep);
+    text(c, labels[i]!, dx + 8, dotY, { size: 19, color: active ? PAL.redDark : PAL.inkSoft, align: 'center' });
   }
 
   const nextIsCoin = g.mode === 'main' && (save.manualDumplingsTotal + 1) % FEEL.coinInterval === 0;
@@ -82,11 +102,12 @@ export function drawWorkbench(
       : save.dumplingsMade < 10
         ? '点按或按住案板 · 擀皮 放馅 捏褶'
         : `每次点按走 ${spt < 10 ? spt.toFixed(1).replace(/\.0$/, '') : Math.floor(spt)} 步 · 长按连包`;
+  fillRound(c,{x:board.x+13,y:board.y+7,w:board.w-26,h:35},9,PAL.paper);
   text(c, hint, bx, board.y + 24, {
     size: 20,
     color: nextIsCoin ? PAL.redDark : PAL.inkSoft,
     align: 'center',
-    maxWidth: board.w - 22,
+    maxWidth: board.w - 36,
   });
 
   // 右上：奶奶的饺子汤（激励位 #2）
@@ -135,82 +156,82 @@ function drawBenchTools(c: Ctx, area: Rect, g: GameState, now: number): void {
   }
 }
 
-function drawActiveDumpling(c: Ctx, x: number, y: number, g: GameState, clock: number): void {
-  const stage = currentStepStage(g);
-  const pulse = 1 + Math.sin(clock * 4.5) * 0.02;
-  const filling = currentFillingDef(g.save);
-  const nextIsCoin = g.mode === 'main' && (g.save.manualDumplingsTotal + 1) % FEEL.coinInterval === 0;
-
-  c.save();
-  c.translate(x, y);
-  c.scale(pulse, pulse);
-
-  // 面粉撒粉底圈
-  oval(c, 0, 8, 94, 54, 'rgba(255,255,255,0.65)');
-
-  if (g.mode === 'lantern') {
-    // 元宵搓汤圆模式：糯米粉团 -> 芝麻馅 -> 搓圆
-    if (stage === 0) {
-      oval(c, 0, 0, 56, 36, '#FFFDF9');
-      line(c, [-36, -12, 36, 12], '#DDD1BD', 3);
-    } else if (stage === 1) {
-      oval(c, 0, 0, 58, 38, '#FFFDF9');
-      oval(c, 0, 0, 24, 18, '#3B2B23');
-    } else {
-      drawDumplingIcon(c, 0, 0, 46, '#EADBC1', '#FFFDF9', 'tangyuan');
+function drawActiveDumpling(c:Ctx,x:number,y:number,g:GameState,clock:number,size:number):void {
+  const stage=currentStepStage(g);
+  const f=currentFillingDef(g.save);
+  const round=g.mode==='lantern';
+  const coin=g.mode==='main' && (g.save.manualDumplingsTotal+1)%FEEL.coinInterval===0;
+  const wave=Math.round(Math.sin(clock*7)*4);
+  const sizePx=Math.max(2,size);
+  oval(c,x,y+sizePx*7,23*sizePx,6*sizePx,'rgba(119,56,31,0.25)');
+  if(stage===2) {
+    const kind=round?'tangyuan':coin?'coin':g.nextIsIngot?'ingot':'normal';
+    drawDumplingIcon(c,x,y,14*sizePx,f.rimColor,f.doughTint,kind);
+    for(const side of [-1,1]) {
+      const hand=sprite('pinch'+side,23,20,p=>{
+        p.rows(1,1,[
+          '............ssssss','..........sswwwwwws','........sswwwssssss',
+          '.......swwsssdddd....','......swwssssswwwsss','.....swwssssswwwwwws',
+          '....swwssssssssssssd','...swwssssssssddddd','..swwsssssssssssss',
+          '.bssssssssssssssssd','bbbbbssssssssssddd','bcccbbbssssssssss',
+          'bcccccbbssssssssd','bcccccbbbssssddd','bcccccbbdddd',
+          'bcccccbb','bbbbbbb',
+        ],{s:'#FFB57D',w:'#FFDEA6',d:'#C66946',b:'#245572',c:'#528FAB'});
+        p.outline();
+        if(side===1) for(let j=0;j<p.h;j++) p.data.subarray(j*p.w,(j+1)*p.w).reverse();
+      });
+      drawSpriteMid(c,hand,x+side*(19+wave)*sizePx,y+(round?side*wave:3)*sizePx,sizePx);
     }
-    c.restore();
     return;
   }
 
-  if (stage === 0) {
-    // 1. 擀皮：圆面皮 + 擀面杖咕噜滚动
-    oval(c, 0, 4, 68, 48, filling.doughTint);
-    c.beginPath();
-    c.arc(0, 4, 58, 0, Math.PI * 2);
-    c.strokeStyle = '#DFCDB0';
-    c.lineWidth = 2.5;
-    c.stroke();
-
-    const rollOffset = Math.sin(clock * 7) * 14;
-    c.save();
-    c.translate(0, rollOffset - 6);
-    c.rotate(-0.18);
-    fillRound(c, { x: -78, y: -11, w: 156, h: 22 }, 11, PAL.wood);
-    strokeRound(c, { x: -78, y: -11, w: 156, h: 22 }, 11, PAL.ink, 2.5);
-    fillRound(c, { x: -96, y: -7, w: 18, h: 14 }, 6, PAL.woodDark);
-    fillRound(c, { x: 78, y: -7, w: 18, h: 14 }, 6, PAL.woodDark);
-    c.restore();
-  } else if (stage === 1) {
-    // 2. 放馅：展开圆皮 + 中间一勺当前馅料（第88个多一枚福字铜钱）
-    oval(c, 0, 4, 74, 52, filling.doughTint);
-    c.beginPath();
-    c.arc(0, 4, 62, 0, Math.PI * 2);
-    c.strokeStyle = filling.rimColor;
-    c.lineWidth = 3;
-    c.stroke();
-    oval(c, 0, 4, 34, 24, filling.fillingColor);
-    oval(c, -11, -2, 8, 6, filling.speckColor);
-    oval(c, 12, 8, 7, 5, filling.speckColor);
-    oval(c, 4, -8, 6, 5, filling.speckColor);
-    if (nextIsCoin) {
-      oval(c, 0, 2, 16, 16, PAL.gold);
-      text(c, '福', 0, 3, { size: 18, color: PAL.redDark, align: 'center' });
+  const dough=sprite('dough'+[round,stage,f.id].join('/'),44,27,p=>{
+    const r=round?14:20;
+    p.disc(22,13,r,12,'#BD7C4E');
+    p.disc(22,12,r,11,f.rimColor);
+    p.disc(22,11,r-1,10,f.doughTint);
+    p.disc(21,10,r-4,8,'#FFF1CE');
+    p.rect(13,5,8,1,PAL.white);
+    if(stage===1) {
+      p.disc(22,12,10,7,round?LINE:shade(f.fillingColor,-0.38));
+      for(let i=0;i<58;i++) {
+        const a=hash(i,8)*6.28,d=hash(i,9);
+        const col=round?(i%4?LINE:'#8E6050'):(i%3?f.fillingColor:f.speckColor);
+        p.rect(21+Math.cos(a)*d*9,10+Math.sin(a)*d*6,3,2,col);
+      }
     }
-    // 放馅铁勺
-    line(c, [44, -46, 18, -14], '#8B959E', 6);
-    oval(c, 16, -12, 13, 9, '#AEB8C2', 0.4);
+    p.outline();
+  });
+  drawSpriteMid(c,dough,x,y+sizePx,sizePx);
+  if(stage===0) {
+    const pin=sprite('pin',61,16,p=>{
+      for(let i=1;i<=59;i++) {
+        const j=6-Math.floor(i/9);
+        const handle=i<9||i>51;
+        p.rect(i,j+(handle?3:1),1,handle?4:9,handle?'#894023':'#B35023');
+        p.rect(i,j+(handle?3:1),1,handle?2:6,handle?'#D27132':'#EF9537');
+        if(!handle) p.rect(i,j+2,1,2,'#FFCF6A');
+        if(i===9||i===50) p.rect(i,j+1,1,9,LINE);
+      }
+      p.outline();
+    });
+    drawSpriteMid(c,pin,x,y+wave*sizePx,sizePx);
   } else {
-    // 3. 捏褶：双手对合捏出褶子
-    const kind = nextIsCoin ? 'coin' : g.nextIsIngot ? 'ingot' : 'normal';
-    drawDumplingIcon(c, 0, 2, 62, filling.rimColor, filling.doughTint, kind);
-    // 两侧做收口捏褶动画手势
-    const pinch = Math.abs(Math.sin(clock * 8)) * 8;
-    poly(c, [-86 + pinch, -12, -62 + pinch, -2, -74 + pinch, 20], '#FCD7B6', PAL.ink, 2);
-    poly(c, [86 - pinch, -12, 62 - pinch, -2, 74 - pinch, 20], '#FCD7B6', PAL.ink, 2);
+    const spoon=sprite('spoon',32,21,p=>{
+      p.line(8,14,27,1,'#485263',4);
+      p.line(8,14,27,1,'#CFE1DF',2);
+      p.disc(9,14,8,5,'#647182');
+      p.disc(9,13,8,5,'#FFFAE2');
+      p.disc(9,13,6,4,'#94AEB6');
+      p.rect(6,14,5,1,'#CEE9E2');
+      p.outline();
+    });
+    drawSpriteMid(c,spoon,x+(15+wave)*sizePx,y+(-6+wave/2)*sizePx,sizePx);
+    if(coin) {
+      oval(c,x,y,17,17,PAL.gold);
+      text(c,'福',x,y,{size:22,color:PAL.redDark,align:'center'});
+    }
   }
-
-  c.restore();
 }
 
 function drawSoupCard(
@@ -222,6 +243,18 @@ function drawSoupCard(
   onSoupClick: () => void,
 ): void {
   const c = ui.c;
+  const bowl=sprite('soup',25,16,p=>{
+    p.disc(12,8,11,6,'#33657C');
+    p.disc(12,7,11,6,PAL.paper);
+    p.disc(12,6,11,5,'#66A2B2');
+    p.disc(12,6,10,4,PAL.paper);
+    p.disc(12,7,9,3,'#FBB638');
+    for(const x of [6,11,16]) {
+      p.disc(x,6+x%2,2,1,PAL.white);
+      p.set(x+2,8,PAL.leaf);
+    }
+    p.outline();
+  });
   const activeLeft = soupRemainingSec(g.save, now);
   const coolLeft = soupCooldownSec(g.save, now);
   const ready = canUseSoup(g.save, now);
@@ -236,17 +269,17 @@ function drawSoupCard(
 
   if (!showSoupAd) {
     fillRound(c, r, 18, '#F2E3CB');
-    oval(c, r.x + r.w / 2, r.y + r.h * 0.46, 36, 18, PAL.white);
-    oval(c, r.x + r.w / 2, r.y + r.h * 0.44, 28, 12, '#F6D98D');
+    drawSpriteMid(c,bowl,r.x+r.w/2,r.y+r.h*0.4,Math.min(3,r.h/28));
     text(c, '热饺子汤', r.x + r.w / 2, r.y + r.h * 0.82, { size: 18, color: PAL.inkSoft, align: 'center' });
     return;
   }
 
   if (ready) {
     ui.button('soup', r, '喝饺子汤', 'ad', onSoupClick, {
-      size: 21,
+      size: 21, contentOffset: r.h*0.13,
       sub: `3分×2 (${AD_BALANCE.soupDailyLimit - g.save.soupUsedToday}次)`,
     });
+    drawSpriteMid(c,bowl,r.x+r.w/2,r.y+r.h*0.21+(ui.isDown('soup')?6:0),Math.min(2,Math.max(0.8,(r.h-54)/19)));
   } else {
     const sub = coolLeft > 0 ? `冷却 ${formatClock(coolLeft)}` : '明日再来';
     fillRound(c, r, 18, PAL.paperDeep);
@@ -261,24 +294,17 @@ function drawMatHolder(c: Ctx, r: Rect, matCount: number, matsCarried: number, g
   strokeRound(c, r, 18, PAL.woodDark, 2.5);
 
   const cx = r.x + r.w / 2;
-  const cy = r.y + r.h * 0.48;
-  const rad = Math.min(r.w * 0.36, (r.h - 68) * 0.5);
-  const filling = currentFillingDef(g.save);
-
-  // 竹编圆盖帘
-  oval(c, cx, cy, rad + 6, rad * 0.76, '#D9AF65');
-  c.beginPath();
-  c.arc(cx, cy, rad * 0.78, 0, Math.PI * 2);
-  c.strokeStyle = '#9F6D2F';
-  c.lineWidth = 2;
-  c.stroke();
+  const cy = r.y + r.h * 0.5;
+  const rad=Math.max(18, Math.min(r.w*0.44,(r.h-54)*0.7));
+  const filling=currentFillingDef(g.save);
+  drawSpriteMid(c,sprite('bamboo',53,35,bamboo),cx,cy,rad/26);
 
   // 按进度铺小饺子圆点
-  const dots = Math.min(18, Math.floor((matCount / MAT_CAPACITY) * 18));
+  const dots = Math.min(18, Math.ceil((matCount / MAT_CAPACITY) * 18));
   for (let i = 0; i < dots; i++) {
-    const a = i * 2.399;
-    const dist = Math.sqrt((i + 0.5) / 18) * (rad * 0.65);
-    oval(c, cx + Math.cos(a) * dist, cy + Math.sin(a) * dist * 0.75, 5, 3.6, filling.doughTint);
+    const a = i * Math.PI / 9;
+    const dist = rad * 0.77;
+    drawDumplingIcon(c,cx+Math.cos(a)*dist,cy+Math.sin(a)*dist*0.63,Math.min(8,rad/9),filling.rimColor,filling.doughTint);
   }
 
   fillRound(c, { x: cx - 44, y: cy - 16, w: 88, h: 32 }, 6, PAL.paper);

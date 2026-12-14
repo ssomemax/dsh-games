@@ -40,8 +40,10 @@ export function createWxPlatform(wx: Wx): Platform {
       width: info.windowWidth,
       height: info.windowHeight,
       dpr,
+      menuLeft: menu?.left,
       menuTop,
       menuBottom: menu?.bottom || menuTop + 32,
+      safeTop: Math.max(info.safeArea?.top ?? 0, info.statusBarHeight ?? 0),
       safeBottom: info.safeArea ? Math.max(0, info.windowHeight - info.safeArea.bottom) : 0,
     };
   }
@@ -158,14 +160,31 @@ export function createWxPlatform(wx: Wx): Platform {
         });
       });
     },
+    createTextureCanvas(width, height) {
+      try {
+        const raw = wx.createCanvas();
+        if (raw === canvas) return null;
+        raw.width = width;
+        raw.height = height;
+        const context = raw.getContext('2d');
+        return context ? { raw, ctx: context, width, height } : null;
+      } catch {
+        return null;
+      }
+    },
     createOffscreenCanvas(width, height): OffscreenSurface | null {
-      const off = wx.createOffscreenCanvas
-        ? wx.createOffscreenCanvas({ type: '2d', width, height })
-        : wx.createCanvas();
-      off.width = width;
-      off.height = height;
-      const offCtx = off.getContext('2d');
-      return { ctx: offCtx, width, height, raw: off };
+      try {
+        const off = wx.createOffscreenCanvas?.({ type: '2d', width, height });
+        if (off && off !== canvas) {
+          off.width = width;
+          off.height = height;
+          const context = off.getContext('2d');
+          if (context) return { ctx: context, width, height, raw: off };
+        }
+      } catch {
+        // 部分旧基础库暴露了离屏接口，但不支持 2D。
+      }
+      return this.createTextureCanvas(width, height);
     },
     shareCard(title, surface) {
       let imageUrl: string | undefined;
@@ -182,12 +201,6 @@ export function createWxPlatform(wx: Wx): Platform {
         }
       }
       wx.shareAppMessage?.(imageUrl ? { title, imageUrl } : { title });
-    },
-    postFriendScore(score) {
-      wx.setUserCloudStorage?.({
-        KVDataList: [{ key: 'dumplings', value: String(Math.floor(score)) }],
-        fail: () => {},
-      });
     },
     report(event, data) {
       wx.reportEvent?.(event, data);
