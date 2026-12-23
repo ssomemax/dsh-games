@@ -1339,29 +1339,33 @@ module.exports = { lossLine: lossLine };
   var FIXED_SIM_DT = SI.FIXED_DT; // 0.1 s (10 Hz)
 
   /* =========================================================================
-   * 1. 方案 D（现代极简触觉风）色板与字体
+   * 1. 暖色厚涂插画色板与字体（规范见 DESIGN.md）
    * ========================================================================= */
   var PAL = {
-    bg: '#F6F4EF',         // 温润哑光米白/陶土白
-    zone: '#ECE8DF',       // 极淡暖灰无边框功能区
-    zoneDeep: '#E2DDD3',   // 雷达网格线/旋钮刻度
-    zoneLip: '#D3CCC0',    // 浅灰实体键底影
-    ink: '#2B2A29',        // 深炭灰主文
-    inkSoft: '#524F4A',    // 中炭灰
-    inkMuted: '#7A7772',   // 暖石灰副文
-    accent: '#C85A32',     // 哑光赤陶橙核心主键
-    accentLip: '#993E1E',  // 4px 硬底阴影
-    sage: '#5B7357',       // 哑光鼠尾草绿
-    sageLip: '#3F523C',
-    butter: '#D8A23E',     // 哑光暖黄油色
-    butterLip: '#A67824',
-    stamp: '#B83B2A',      // 哑光朱红印章
-    paper: '#FCFBF7',      // 厨房纸暖白
-    rack: '#B9B1A5',       // 醒肉网架
-    wood: '#7B4F32',       // 牛排刀胡桃木柄
-    woodDark: '#5A361F',
-    steel: '#CFCBC4',      // 不锈钢夹/刀刃
-    steelHi: '#F3F1EC'
+    bg: '#FBB59C',         // 珊瑚色木台面
+    zone: '#FFE6CE',       // 奶油色次要键与浅底
+    zoneDeep: '#F2B98F',   // 杏色：进度、刻度
+    zoneLip: '#D07A72',    // 奶油键底影
+    ink: '#2A1E4A',        // 靛紫主文
+    inkSoft: '#4B2F5C',
+    inkMuted: '#6E3658',   // 梅紫说明文字
+    accent: '#B81C3C',     // 番茄红主键
+    accentLip: '#760F33',
+    sage: '#1F6350',       // 香草绿
+    sageLip: '#123F36',
+    butter: '#FFC04D',
+    butterLip: '#C87F24',
+    stamp: '#A3152F',
+    paper: '#FFF4E3',
+    night: '#3B2E7E',      // 靛蓝展示面
+    nightLip: '#241A55',
+    teal: '#2C8C86',       // 青绿砧板
+    tealLip: '#17575A',
+    rack: '#CFC8EC',
+    wood: '#E0563F',
+    woodDark: '#8E2A3A',
+    steel: '#CFC8EC',
+    steelHi: '#FFFFFF'
   };
 
   var FONT_FAMILY = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
@@ -1484,6 +1488,7 @@ module.exports = { lossLine: lossLine };
   var usableH = 1100;
   var paperTexCache = null;
 
+  // 暖珊瑚色木台面：斜木板、木纹干笔触、窗光。只画一次，之后整张贴图
   function buildPaperTexture() {
     var off = document.createElement('canvas');
     off.width = 720;
@@ -1491,12 +1496,42 @@ module.exports = { lossLine: lossLine };
     var g = off.getContext('2d');
     g.fillStyle = PAL.bg;
     g.fillRect(0, 0, off.width, off.height);
-    for (var i = 0; i < 2400; i++) {
-      var x = seededRand(i * 3 + 1) * off.width;
-      var y = seededRand(i * 3 + 2) * off.height;
-      var r = 0.6 + seededRand(i * 3 + 3) * 1.1;
-      g.fillStyle = i % 2 === 0 ? 'rgba(130,118,98,0.028)' : 'rgba(255,255,255,0.045)';
-      g.fillRect(x, y, r, r);
+
+    var planks = ['#FBB59C', '#F9AC94', '#FDBFA6', '#FAB098'];
+    var plankH = 172;
+    g.save();
+    g.translate(360, 860);
+    g.rotate(-0.10);
+    for (var p = -6; p < 6; p++) {
+      var py = p * plankH;
+      g.fillStyle = planks[(p + 8) % 4];
+      g.fillRect(-520, py, 1040, plankH);
+      drawDryBrush(g, -560, py + 10, 960, plankH - 20, 0, 20, 300 + p * 91, 'rgba(232,126,112,0.20)', 3.5);
+      drawDryBrush(g, -560, py + 10, 960, plankH - 20, 0, 9, 700 + p * 53, 'rgba(255,224,196,0.34)', 5);
+      g.strokeStyle = 'rgba(205,92,98,0.50)';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(-520, py);
+      for (var sx = -400; sx <= 520; sx += 120) g.lineTo(sx, py + (seededRand(p * 31 + sx) - 0.5) * 3);
+      g.stroke();
+      var jx = -300 + seededRand(p * 17 + 3) * 600;
+      g.beginPath();
+      g.moveTo(jx, py);
+      g.lineTo(jx + 2, py + plankH);
+      g.stroke();
+    }
+    g.restore();
+
+    g.fillStyle = 'rgba(255,238,204,0.26)';
+    for (var w = 0; w < 3; w++) {
+      var lx = 250 + w * 210;
+      g.beginPath();
+      g.moveTo(lx, 0);
+      g.lineTo(lx + 150, 0);
+      g.lineTo(lx - 610, off.height);
+      g.lineTo(lx - 760, off.height);
+      g.closePath();
+      g.fill();
     }
     paperTexCache = off;
   }
@@ -2772,7 +2807,7 @@ module.exports = { lossLine: lossLine };
     var guestH = 96;
     var stageTop = guestY + guestH + 20;
     var stageH = (coachY - 34) - stageTop;
-    var panR = Math.round(clamp(stageH * 0.43, 150, 232));
+    var panR = Math.round(clamp(stageH * 0.43, 150, 256));
     return {
       btnH: btnH,
       btnY: btnY,
@@ -2800,7 +2835,7 @@ module.exports = { lossLine: lossLine };
     var stageTop = Math.round(hudBottom + ((ctrlY - hudBottom) - stageH) * 0.48);
     var panR = Math.round(clamp(stageH * 0.40, 186, 212));
     var panScale = panR / 196;
-    var panCx = thermalMirrorOn ? 278 : 324;
+    var panCx = thermalMirrorOn ? 278 : 296;
     var panCy = Math.round(stageTop + stageH * 0.47);
     var stripH = Math.round(clamp(stageH * 0.48, 236, 286));
     var stripY = Math.round(panCy - stripH * 0.54);
@@ -3242,7 +3277,7 @@ module.exports = { lossLine: lossLine };
     var r = opts.radius || 20;
     var fill = opts.fill || PAL.accent;
     var lip = opts.lip || PAL.accentLip;
-    var textCol = opts.textCol || '#FCFBF7';
+    var textCol = opts.textCol || '#FFF4E3';
     var fontSize = opts.fontSize || 28;
     var isDown = pressedId === id;
     var shiftY = isDown ? 3 : 0;
@@ -3343,7 +3378,7 @@ module.exports = { lossLine: lossLine };
       var a = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(now - k * 0.85)), 2);
       var ax = x + 16 + k * 8.5;
       var ay = y + h * 0.5;
-      ctx.strokeStyle = 'rgba(252,251,247,' + a.toFixed(2) + ')';
+      ctx.strokeStyle = 'rgba(255,244,227,' + a.toFixed(2) + ')';
       ctx.lineWidth = 2.2;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -3356,7 +3391,7 @@ module.exports = { lossLine: lossLine };
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#FCFBF7';
+    ctx.fillStyle = '#FFF4E3';
     ctx.font = 'bold 16px ' + FONT_FAMILY;
     ctx.fillText(label, x + 46, y + h * 0.5 + 0.5);
   }
@@ -3366,7 +3401,7 @@ module.exports = { lossLine: lossLine };
    * ========================================================================= */
   // 单一数据源：直接调用 SI 引擎基于知识库 color_hex 与不可逆最高峰值温映射颜色
   function donenessColor(peakTempC) {
-    return SI.donenessColorFromPeakTemp(KB, peakTempC);
+    return vivid(SI.donenessColorFromPeakTemp(KB, peakTempC));
   }
 
   // 四种部位独立程序化解剖轮廓（全局复用：选材、备料、煎制、切开）
@@ -3410,7 +3445,7 @@ module.exports = { lossLine: lossLine };
     // 澳洲M3级 (~6%) 稀疏几道细纹；M6 (~16%) 均匀大理石纹；M9 (~29.5%) 致密霜降网纹
     var crustFade = clamp(1.0 - crustVal * 0.0078, 0.14, 1.0);
     var seedBase = cutId === 'filet_mignon' ? 101 : (cutId === 'ribeye' ? 202 : (cutId === 'striploin' ? 303 : 404));
-    var fatCol = crustVal > 45 ? [228, 194, 146] : [249, 239, 224];
+    var fatCol = crustVal > 45 ? [244, 184, 112] : [255, 236, 214];
 
     // 菲力本身极瘦，纹理克制减半；M9 仍呈现细密霜降感
     var cutFactor = cutId === 'filet_mignon' ? 0.52 : (cutId === 'flat_iron' ? 1.05 : 1.0);
@@ -3454,9 +3489,9 @@ module.exports = { lossLine: lossLine };
         ang = seededRand(s + 4) * TAU;
       }
 
-      var baseAlpha = imfPct >= 22 ? 0.72 : (imfPct >= 10 ? 0.58 : 0.44);
+      var baseAlpha = imfPct >= 22 ? 0.88 : (imfPct >= 10 ? 0.80 : 0.66);
       g.strokeStyle = rgbStr(fatCol, (baseAlpha * crustFade).toFixed(2));
-      g.lineWidth = (imfPct >= 22 ? 2.1 : 1.5) + seededRand(s + 5) * 1.4;
+      g.lineWidth = ((imfPct >= 22 ? 2.6 : 2.2) + seededRand(s + 5) * 2.2) * Math.min(1, rx / 110);
       var mx = sx + Math.cos(ang) * len * 0.5 + (seededRand(s + 6) - 0.5) * 8;
       var my = sy + Math.sin(ang) * len * 0.5 + (seededRand(s + 7) - 0.5) * 8;
       var ex = sx + Math.cos(ang) * len;
@@ -3494,10 +3529,10 @@ module.exports = { lossLine: lossLine };
 
   // 四种部位标志性解剖结构（眼肉脂肪眼+上盖筋膜 / 西冷脂肪帽+平行肌纤维 / 板腱标志性中筋）
   function drawCutAnatomyFeatures(g, cutId, rx, ry, crustVal, showFibers, fatCapRendered, fatCapChar) {
-    var fatRaw = [247, 236, 217];
-    var fatSeared = [194, 142, 82];
+    var fatRaw = [255, 236, 212];
+    var fatSeared = [226, 146, 70];
     var fatRgb = lerpRgb(fatRaw, fatSeared, clamp(crustVal / 85, 0, 1));
-    var fatAlpha = clamp(0.92 - crustVal * 0.0042, 0.42, 0.92);
+    var fatAlpha = clamp(0.98 - crustVal * 0.0030, 0.60, 0.98);
 
     if (cutId === 'ribeye') {
       // 1) 外缘弧形筋膜分隔线（分隔老饕上盖肉与肋脊核心）
@@ -3609,11 +3644,11 @@ module.exports = { lossLine: lossLine };
     if (aromMap.garlic) {
       g.save();
       applyDropTransform('garlic', { xOff: -32, yOff: -18, angle: -0.25, order: 1 });
-      var gc = burnt ? '#5C3C26' : '#F3E7CC';
-      var gs = burnt ? '#3C2314' : '#D5BF94';
+      var gc = burnt ? '#6B3520' : '#FFF4E3';
+      var gs = burnt ? '#3C1420' : '#D58AA6';
       var cloves = [{ x: -12, y: 4, a: -0.35 }, { x: 14, y: -7, a: 0.48 }];
       for (var i = 0; i < cloves.length; i++) {
-        g.fillStyle = 'rgba(43,42,41,0.12)';
+        g.fillStyle = 'rgba(42,30,74,0.12)';
         g.beginPath();
         g.ellipse(cloves[i].x + 2, cloves[i].y + 4, 15, 10, cloves[i].a, 0, TAU);
         g.fill();
@@ -3632,8 +3667,8 @@ module.exports = { lossLine: lossLine };
     if (aromMap.thyme) {
       g.save();
       applyDropTransform('thyme', { xOff: 22, yOff: -10, angle: 0.28, order: 2 });
-      var ts = burnt ? '#4B3A28' : '#567251';
-      var tl = burnt ? '#5E4630' : '#73916B';
+      var ts = burnt ? '#4A2420' : '#1F6350';
+      var tl = burnt ? '#6B3A20' : '#57B07A';
       g.strokeStyle = ts;
       g.lineWidth = 2.4;
       g.lineCap = 'round';
@@ -3659,8 +3694,8 @@ module.exports = { lossLine: lossLine };
     if (aromMap.rosemary) {
       g.save();
       applyDropTransform('rosemary', { xOff: -12, yOff: 22, angle: -0.38, order: 3 });
-      var rs = burnt ? '#3E2E20' : '#3E5741';
-      var rn = burnt ? '#503C2A' : '#4C6C50';
+      var rs = burnt ? '#3C1C1C' : '#134436';
+      var rn = burnt ? '#5C3020' : '#2F8F68';
       g.strokeStyle = rs;
       g.lineWidth = 3.2;
       g.lineCap = 'round';
@@ -3689,100 +3724,123 @@ module.exports = { lossLine: lossLine };
     opts = opts || {};
     var cutId = opts.cutId || 'ribeye';
     var imfPct = opts.imfPct !== undefined ? opts.imfPct : 10;
-    var crustVal = opts.crust || 0;
-    var charVal = opts.charAmt || 0;
+    var crustVal = Math.round((opts.crust || 0) / 2) * 2;   // 按 2 分一档重绘，肉眼看不出跳变
+    var charVal = Math.round((opts.charAmt || 0) / 2) * 2;
     var thickMm = opts.thickMm || 30;
-    var wetLevel = opts.wetLevel || 0;
+    var wetLevel = Math.round((opts.wetLevel || 0) * 10) / 10;
     var dryMatte = !!opts.dryMatte;
-    var butterGloss = !!opts.butterGloss;
     var flipScale = opts.flipScale !== undefined ? opts.flipScale : 1;
     var shadowLift = opts.shadowLift || 0;
+    var fatRendered = Math.round((opts.fatCapRendered || 0) / 3) * 3;
+    var fatChar = Math.round((opts.fatCapChar || 0) / 3) * 3;
+    var unit = rx / 130;   // 笔触粗细随牛排大小缩放，知识库小图里不会糊成一团
 
     g.save();
     g.translate(cx, cy);
 
-    var sideDepth = Math.round(10 + (thickMm - 15) * 0.34);
+    var sideDepth = Math.round((10 + (thickMm - 15) * 0.42) * Math.min(1, unit + 0.15));
 
-    // 柔和接触底影（牛排夹提起时底影下移并变淡放大）
-    g.save();
-    g.translate(0, sideDepth + 6 + shadowLift * 0.8);
-    g.scale(1 + shadowLift * 0.002, Math.max(0.22, Math.abs(flipScale)));
-    traceAnatomicalCut(g, cutId, rx * 1.02, ry * 1.02);
-    g.fillStyle = 'rgba(43,42,41,' + clamp(0.14 - shadowLift * 0.0012, 0.05, 0.14).toFixed(2) + ')';
-    g.fill();
-    g.restore();
+    function paintBody(g) {
+      // 硬边投影（牛排夹提起时下移、变淡）
+      g.save();
+      g.translate(8 * unit, sideDepth + 9 * unit + shadowLift * 0.8);
+      g.scale(1 + shadowLift * 0.002, Math.max(0.22, Math.abs(flipScale)));
+      traceAnatomicalCut(g, cutId, rx * 1.02, ry * 1.02);
+      g.fillStyle = 'rgba(28,8,44,' + clamp(0.40 - shadowLift * 0.003, 0.16, 0.40).toFixed(2) + ')';
+      g.fill();
+      g.restore();
 
-    g.scale(1, Math.max(0.16, Math.abs(flipScale)));
+      g.save();
+      g.scale(1, Math.max(0.16, Math.abs(flipScale)));
 
-    // 依据部位与分级动态调制生肉基色：菲力偏深红，M9 偏粉嫩霜降，风干肉略加深变哑光
-    var rawBase;
-    if (cutId === 'filet_mignon') {
-      rawBase = imfPct >= 22 ? [184, 72, 74] : [162, 46, 50];
-    } else if (imfPct >= 22) {
-      rawBase = [206, 102, 100]; // 澳洲M9级 粉嫩霜降感
-    } else if (imfPct >= 10) {
-      rawBase = [192, 78, 72];   // 澳洲M6级
-    } else {
-      rawBase = [176, 58, 56];   // 澳洲M3级
+      // 生肉基色：菲力偏深红，M9 偏粉，风干后略深
+      var rawBase;
+      if (cutId === 'filet_mignon') rawBase = imfPct >= 22 ? [182, 60, 68] : [150, 34, 46];
+      else if (imfPct >= 22) rawBase = [208, 98, 100];
+      else if (imfPct >= 10) rawBase = [184, 58, 62];
+      else rawBase = [164, 42, 50];
+      if (dryMatte) rawBase = lerpRgb(rawBase, [126, 26, 40], 0.34);
+
+      // 焦壳色仍取自 SI.crustColorFromState，只统一提一档饱和度
+      var topRgb = vivid(SI.crustColorFromState(rawBase, crustVal, charVal));
+      var sear = clamp((crustVal - 18) / 70, 0, 1);
+      var shadeRgb = lerpRgb(topRgb, [70, 8, 48], 0.36);
+      var liteRgb = lerpRgb(topRgb, sear > 0.3 ? [250, 158, 78] : [255, 150, 132], 0.30);
+
+      // 厚度侧面
+      g.save();
+      g.translate(0, sideDepth);
+      traceAnatomicalCut(g, cutId, rx, ry);
+      g.fillStyle = rgbStr(lerpRgb(topRgb, [58, 6, 44], 0.58));
+      g.fill();
+      g.restore();
+
+      g.save();
+      traceAnatomicalCut(g, cutId, rx, ry);
+      g.fillStyle = rgbStr(shadeRgb);
+      g.fill();
+      g.clip();
+
+      // 受光面整体向左上错开，右下自然留出一道硬边暗部
+      g.save();
+      g.translate(-7 * unit, -9 * unit);
+      traceAnatomicalCut(g, cutId, rx, ry);
+      g.fillStyle = rgbStr(topRgb);
+      g.fill();
+      g.restore();
+      g.fillStyle = rgbStr(liteRgb);
+      traceBlob(g, -rx * 0.34, -ry * 0.36, ry * 0.52, 19, 0.16);
+      g.fill();
+      drawDryBrush(g, -rx, -ry, rx * 1.9, ry * 2, 0.35, 26, 143, rgbStr(liteRgb, 0.50), 4.5 * unit);
+
+      // 焦壳：深浅两层干刷，越焦越密
+      if (sear > 0) {
+        drawDryBrush(g, -rx, -ry, rx * 1.8, ry * 2, -0.42, Math.round(12 + sear * 26), 509, 'rgba(66,14,26,' + (0.20 + sear * 0.34).toFixed(2) + ')', 7 * unit);
+        drawDryBrush(g, -rx, -ry, rx * 1.8, ry * 2, -0.42, Math.round(sear * 14), 877, 'rgba(255,178,92,' + (0.16 + sear * 0.22).toFixed(2) + ')', 4 * unit);
     }
-    if (dryMatte) {
-      rawBase = lerpRgb(rawBase, [126, 42, 38], 0.30);
-    }
-
-    // 焦壳视觉色泽与六维雷达焦壳分共用 SI.crustColorFromState 单一数据源
-    var topRgb = SI.crustColorFromState(rawBase, crustVal, charVal);
-    var sideRgb = lerpRgb(topRgb, [72, 34, 24], 0.38);
-
-    // 厚度侧面
-    g.save();
-    g.translate(0, sideDepth);
-    traceAnatomicalCut(g, cutId, rx, ry);
-    g.fillStyle = rgbStr(sideRgb);
-    g.fill();
-    g.restore();
-
-    // 牛排顶面 + 解剖纹理裁剪层
-    g.save();
-    traceAnatomicalCut(g, cutId, rx, ry);
-    g.fillStyle = rgbStr(topRgb);
-    g.fill();
-    g.clip();
 
     drawGradeMarbling(g, cutId, rx, ry, imfPct, crustVal);
-    drawCutAnatomyFeatures(g, cutId, rx, ry, crustVal, !!opts.showFibers, opts.fatCapRendered || 0, opts.fatCapChar || 0);
+    drawCutAnatomyFeatures(g, cutId, rx, ry, crustVal, !!opts.showFibers, fatRendered, fatChar);
 
-    // 美拉德酥脆焦壳肌理斑点
-    if (crustVal > 18) {
-      var ca = clamp((crustVal - 18) / 82, 0, 1);
-      for (var c = 0; c < 28; c++) {
-        var cxp = (seededRand(c * 17 + 4) - 0.5) * rx * 1.6;
-        var cyp = (seededRand(c * 17 + 8) - 0.5) * ry * 1.3;
-        g.fillStyle = 'rgba(54,24,12,' + (ca * 0.36).toFixed(2) + ')';
-        g.beginPath();
-        g.ellipse(cxp, cyp, 6 + (c % 5) * 3, 3.2 + (c % 3) * 1.8, (c % 7) * 0.4, 0, TAU);
-        g.fill();
-      }
+    // 眼肉外缘一圈脂肪，煎过后转金黄
+    if (cutId === 'ribeye') {
+      traceAnatomicalCut(g, cutId, rx, ry);
+      g.strokeStyle = rgbStr(lerpRgb([255, 236, 212], [214, 134, 62], clamp(crustVal / 85, 0, 1)), 0.92);
+      g.lineWidth = 13 * unit;
+      g.stroke();
     }
 
-    if (butterGloss) {
-      var bg = g.createRadialGradient(-rx * 0.2, -ry * 0.25, 6, 0, 0, rx * 0.9);
-      bg.addColorStop(0, 'rgba(248,218,142,0.34)');
-      bg.addColorStop(1, 'rgba(248,218,142,0)');
-      g.fillStyle = bg;
-      g.fillRect(-rx, -ry, rx * 2, ry * 2);
-    }
-
-    if (wetLevel > 0.15 && !dryMatte) {
-      var wg = g.createLinearGradient(-rx, -ry, rx, ry);
-      wg.addColorStop(0, 'rgba(235,245,252,' + (wetLevel * 0.22).toFixed(2) + ')');
-      wg.addColorStop(0.5, 'rgba(255,255,255,0)');
-      wg.addColorStop(1, 'rgba(220,238,248,' + (wetLevel * 0.16).toFixed(2) + ')');
-      g.fillStyle = wg;
-      g.fillRect(-rx, -ry, rx * 2, ry * 2);
+    if (opts.butterGloss || (wetLevel > 0.15 && !dryMatte)) {
+      g.strokeStyle = opts.butterGloss ? 'rgba(255,232,160,0.82)' : 'rgba(240,246,255,' + (0.30 + wetLevel * 0.44).toFixed(2) + ')';
+      g.lineCap = 'round';
+      g.lineWidth = 6 * unit;
+      g.beginPath();
+      g.moveTo(-rx * 0.66, -ry * 0.26);
+      g.quadraticCurveTo(-rx * 0.50, -ry * 0.62, -rx * 0.10, -ry * 0.68);
+      g.moveTo(rx * 0.06, -ry * 0.68);
+      g.lineTo(rx * 0.14, -ry * 0.67);
+      g.moveTo(rx * 0.40, ry * 0.36);
+      g.quadraticCurveTo(rx * 0.58, ry * 0.26, rx * 0.66, ry * 0.08);
+      g.stroke();
     }
     g.restore();
 
-    // 备料湿表皮水珠（风干肉开启后立即消失）
+    g.restore();
+    }
+
+    if (flipScale === 1 && shadowLift === 0) {
+      var bw = rx * 1.22 + 14;
+      var bh = ry * 1.22 + 14;
+      var key = ['steak', cutId, imfPct, crustVal, charVal, thickMm, wetLevel, dryMatte, !!opts.butterGloss, !!opts.showFibers, fatRendered, fatChar].join('_');
+      drawSprite(g, key, -bw, -bh, bw * 2, bh * 2 + sideDepth + 10, function (sg) {
+        sg.translate(bw, bh);
+        paintBody(sg);
+      });
+    } else {
+      paintBody(g);
+    }
+
+    // 备料湿表皮水珠（风干后消失）
     if (opts.droplets && opts.droplets.length > 0 && !dryMatte) {
       for (var d = 0; d < opts.droplets.length; d++) {
         var dr = opts.droplets[d];
@@ -3790,13 +3848,17 @@ module.exports = { lossLine: lossLine };
         var dxp = dr.nx * rx * 0.76;
         var dyp = dr.ny * ry * 0.72;
         var rr = dr.r * dr.alive * (opts.dropletScale || 1);
-        g.fillStyle = 'rgba(182,212,232,0.80)';
+        g.fillStyle = 'rgba(70,40,130,0.34)';
         g.beginPath();
-        g.ellipse(dxp, dyp, rr * 1.15, rr * 0.88, 0.2, 0, TAU);
+        g.ellipse(dxp + 1.5, dyp + 3, rr * 1.15, rr * 0.92, 0.2, 0, TAU);
         g.fill();
-        g.fillStyle = 'rgba(255,255,255,0.88)';
+        g.fillStyle = '#BFD9FF';
         g.beginPath();
-        g.arc(dxp - rr * 0.3, dyp - rr * 0.25, rr * 0.28, 0, TAU);
+        g.ellipse(dxp, dyp, rr * 1.15, rr * 0.90, 0.2, 0, TAU);
+        g.fill();
+        g.fillStyle = '#FFFFFF';
+        g.beginPath();
+        g.arc(dxp - rr * 0.3, dyp - rr * 0.25, rr * 0.32, 0, TAU);
         g.fill();
       }
     }
@@ -3840,7 +3902,7 @@ module.exports = { lossLine: lossLine };
     // 上下两支拉丝不锈钢夹臂
     for (var arm = -1; arm <= 1; arm += 2) {
       g.save();
-      g.strokeStyle = 'rgba(43,42,41,0.16)';
+      g.strokeStyle = 'rgba(42,30,74,0.16)';
       g.lineWidth = 13;
       g.lineCap = 'round';
       g.beginPath();
@@ -3875,11 +3937,11 @@ module.exports = { lossLine: lossLine };
     }
 
     // 尾部U形弹性铆接环
-    g.fillStyle = '#9E9A93';
+    g.fillStyle = '#8D84C4';
     g.beginPath();
     g.arc(122, 0, 12, 0, TAU);
     g.fill();
-    g.fillStyle = PAL.bg;
+    g.fillStyle = PAL.ink;
     g.beginPath();
     g.arc(122, 0, 5, 0, TAU);
     g.fill();
@@ -3887,152 +3949,448 @@ module.exports = { lossLine: lossLine };
     g.restore();
   }
 
-  // 煎锅绘制 + 随旋钮功率 (0–2100W) 连续联动的炉底火苗光环
+  // 厚涂插画的公共笔触：提高饱和的上色、不规则色块、干刷纹
+  function vivid(c) {
+    var l = c[0] * 0.30 + c[1] * 0.59 + c[2] * 0.11;
+    return [
+      Math.round(clamp(l + (c[0] - l) * 1.38 + 12, 0, 255)),
+      Math.round(clamp(l + (c[1] - l) * 1.38 + 2, 0, 255)),
+      Math.round(clamp(l + (c[2] - l) * 1.30 + 4, 0, 255))
+    ];
+  }
+
+  function traceBlob(g, cx, cy, r, seed, amp) {
+    var n = 9;
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * TAU;
+      var rr = r * (1 - amp + seededRand(seed + i * 5) * amp * 2);
+      pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+    }
+    g.beginPath();
+    g.moveTo((pts[n - 1][0] + pts[0][0]) * 0.5, (pts[n - 1][1] + pts[0][1]) * 0.5);
+    for (var k = 0; k < n; k++) {
+      var q = pts[(k + 1) % n];
+      g.quadraticCurveTo(pts[k][0], pts[k][1], (pts[k][0] + q[0]) * 0.5, (pts[k][1] + q[1]) * 0.5);
+    }
+    g.closePath();
+  }
+
+  // 在矩形范围内刷一组同向干笔触；调用方先裁剪好轮廓
+  function drawDryBrush(g, x, y, w, h, ang, count, seed, col, maxW) {
+    g.strokeStyle = col;
+    g.lineCap = 'round';
+    for (var i = 0; i < count; i++) {
+      var s = seed + i * 7;
+      var bx = x + seededRand(s + 1) * w;
+      var by = y + seededRand(s + 2) * h;
+      var len = (0.10 + seededRand(s + 3) * 0.24) * w;
+      g.lineWidth = 1 + seededRand(s + 4) * maxW;
+      g.beginPath();
+      g.moveTo(bx, by);
+      g.quadraticCurveTo(
+        bx + Math.cos(ang) * len * 0.5, by + Math.sin(ang) * len * 0.5 + (seededRand(s + 5) - 0.5) * 8,
+        bx + Math.cos(ang) * len, by + Math.sin(ang) * len);
+      g.stroke();
+    }
+  }
+
+  // 笔触多、但长时间不变的图层画一次存成贴图，低端机每帧只贴图。
+  // key 必须包含所有会影响画面的量；画到主画布以外（导出缩略图）时直接画
+  var SPRITE_MAX = 14;
+  var spriteList = [];
+  function drawSprite(g, key, x, y, w, h, paint) {
+    if (g !== ctx) {
+      g.save();
+      g.translate(x, y);
+      paint(g);
+      g.restore();
+      return;
+    }
+    var sc = fitScale * dpr;
+    var full = key + '|' + w + 'x' + h + '@' + sc.toFixed(4);
+    var hit = null;
+    for (var i = 0; i < spriteList.length; i++) {
+      if (spriteList[i].key === full) {
+        hit = spriteList.splice(i, 1)[0];
+        break;
+      }
+    }
+    if (!hit) {
+      // 满了就复用最久没用的那张画布，避免反复申请内存
+      var old = spriteList.length >= SPRITE_MAX ? spriteList.shift() : null;
+      var cv = old ? old.cv : document.createElement('canvas');
+      cv.width = Math.ceil(w * sc);
+      cv.height = Math.ceil(h * sc);
+      var cg = cv.getContext('2d');
+      cg.setTransform(1, 0, 0, 1, 0, 0);
+      cg.clearRect(0, 0, cv.width, cv.height);
+      cg.save();
+      cg.scale(sc, sc);
+      paint(cg);
+      cg.restore();
+      hit = { key: full, cv: cv, w: cv.width / sc, h: cv.height / sc };
+    }
+    spriteList.push(hit);
+    g.drawImage(hit.cv, x, y, hit.w, hit.h);
+  }
+
+  // 砧板、备料盘、醒肉盘共用的色块台面
+  function drawTray(x, y, w, h, r, base, lip, hi) {
+    drawSprite(ctx, 'tray' + base, x, y, w, h + 10, function (g) {
+      paintTray(g, 0, 0, w, h, r, base, lip, hi);
+    });
+  }
+
+  function paintTray(ctx, x, y, w, h, r, base, lip, hi) {
+    roundRectPath(ctx, x, y + 9, w, h, r);
+    ctx.fillStyle = lip;
+    ctx.fill();
+    ctx.save();
+    roundRectPath(ctx, x, y, w, h, r);
+    ctx.fillStyle = base;
+    ctx.fill();
+    ctx.clip();
+    drawDryBrush(ctx, x - 40, y, w, h, -0.16, 46, 71, hi, 5);
+    ctx.fillStyle = 'rgba(255,240,205,0.13)';
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.52, y);
+    ctx.lineTo(x + w * 0.80, y);
+    ctx.lineTo(x + w * 0.44, y + h);
+    ctx.lineTo(x + w * 0.10, y + h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLeaf(g, x, y, len, ang, col, vein) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang);
+    g.fillStyle = col;
+    g.beginPath();
+    g.moveTo(-len * 0.5, 0);
+    g.quadraticCurveTo(-len * 0.05, -len * 0.36, len * 0.5, 0);
+    g.quadraticCurveTo(-len * 0.05, len * 0.36, -len * 0.5, 0);
+    g.fill();
+    g.strokeStyle = vein;
+    g.lineWidth = Math.max(1.4, len * 0.05);
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(-len * 0.62, 0);
+    g.lineTo(len * 0.34, 0);
+    g.stroke();
+    g.restore();
+  }
+
+  function drawPeppercorns(g, x, y, seed, count, spread) {
+    for (var i = 0; i < count; i++) {
+      g.fillStyle = i % 3 === 0 ? PAL.stamp : PAL.ink;
+      g.beginPath();
+      g.arc(x + (seededRand(seed + i * 3) - 0.5) * spread, y + (seededRand(seed + i * 3 + 1) - 0.5) * spread * 0.7, 4.5 + seededRand(seed + i) * 3.5, 0, TAU);
+      g.fill();
+    }
+  }
+
+  // 台面配料：盐碗、番茄、蒜头。纯装饰，不可点
+  function drawSaltBowl(g, x, y, s) {
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    g.fillStyle = 'rgba(122,30,70,0.26)';
+    g.beginPath(); g.ellipse(7, 12, 50, 47, 0, 0, TAU); g.fill();
+    g.fillStyle = '#4A3C9C';
+    g.beginPath(); g.arc(0, 0, 47, 0, TAU); g.fill();
+    g.fillStyle = '#7C6FD0';
+    g.beginPath(); g.arc(-2, -3, 40, 0, TAU); g.fill();
+    g.fillStyle = '#2F2468';
+    g.beginPath(); g.arc(0, 0, 35, 0, TAU); g.fill();
+    traceBlob(g, 0, 2, 30, 31, 0.12);
+    g.fillStyle = '#FFF4E3'; g.fill();
+    traceBlob(g, 6, 9, 17, 57, 0.2);
+    g.fillStyle = '#F4D3C6'; g.fill();
+    g.restore();
+  }
+
+  function drawTomato(g, x, y, s) {
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    g.fillStyle = 'rgba(122,30,70,0.26)';
+    g.beginPath(); g.ellipse(6, 10, 34, 31, 0, 0, TAU); g.fill();
+    g.fillStyle = '#A3152F';
+    g.beginPath(); g.arc(0, 0, 32, 0, TAU); g.fill();
+    g.fillStyle = '#DB2F3C';
+    g.beginPath(); g.arc(-3, -4, 27, 0, TAU); g.fill();
+    g.fillStyle = '#FF8E78';
+    g.beginPath(); g.ellipse(-13, -13, 8, 4.5, -0.7, 0, TAU); g.fill();
+    for (var i = 0; i < 5; i++) drawLeaf(g, Math.cos(i * 1.257) * 9, Math.sin(i * 1.257) * 9, 20, i * 1.257, '#1F6350', '#134436');
+    g.restore();
+  }
+
+  function drawGarlicBulb(g, x, y, s) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(-0.4);
+    g.scale(s, s);
+    g.fillStyle = 'rgba(122,30,70,0.26)';
+    g.beginPath(); g.ellipse(5, 11, 35, 30, 0, 0, TAU); g.fill();
+    g.fillStyle = '#FFF4E3';
+    g.beginPath();
+    g.moveTo(-4, -42);
+    g.quadraticCurveTo(-6, -24, -28, -12);
+    g.quadraticCurveTo(-44, 14, -18, 28);
+    g.quadraticCurveTo(0, 36, 18, 28);
+    g.quadraticCurveTo(44, 14, 28, -12);
+    g.quadraticCurveTo(8, -24, 7, -42);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = '#D58AA6';
+    g.lineWidth = 3;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(-3, -26); g.quadraticCurveTo(-24, 0, -9, 27);
+    g.moveTo(4, -26); g.quadraticCurveTo(24, 0, 9, 27);
+    g.stroke();
+    g.restore();
+  }
+
+  function drawButterDish(g, x, y, s) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(-0.22);
+    g.scale(s, s);
+    roundRectPath(g, -58, -30, 124, 82, 20);
+    g.fillStyle = 'rgba(122,30,70,0.26)';
+    g.fill();
+    roundRectPath(g, -64, -42, 124, 82, 20);
+    g.fillStyle = '#2C8C86';
+    g.fill();
+    roundRectPath(g, -56, -36, 108, 68, 15);
+    g.fillStyle = '#6CC2B2';
+    g.fill();
+    roundRectPath(g, -40, -14, 72, 36, 5);
+    g.fillStyle = '#D98A22';
+    g.fill();
+    roundRectPath(g, -40, -24, 72, 36, 5);
+    g.fillStyle = '#FFD15C';
+    g.fill();
+    g.fillStyle = '#FFE9A8';
+    g.fillRect(-34, -19, 40, 6);
+    g.strokeStyle = '#E8A636';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(12, -24);
+    g.lineTo(12, 21);
+    g.stroke();
+    g.restore();
+  }
+
+  // 灶边配料。minY / maxY 是上下文字与按钮的边界，放不下的那件不画，绝不压字
+  function drawTableProps(cx, cy, r, compact, minY, maxY) {
+    var top = cy - r * 1.22;
+    var bot = cy + r * 1.24;
+    var fit = [top - r * 0.17 > minY, bot + r * 0.12 < maxY, bot + r * 0.52 < maxY];
+    var ox0 = r * 1.6;
+    var oy0 = r * 1.6;
+    drawSprite(ctx, 'props' + r + (compact ? 'c' : 'w') + fit.join(), cx - ox0, cy - oy0, r * 3.6, r * 3.5, function (g) {
+      paintTableProps(g, ox0, oy0, r, compact, fit);
+    });
+  }
+
+  function paintTableProps(ctx, cx, cy, r, compact, fit) {
+    var top = cy - r * 1.22;
+    var bot = cy + r * 1.24;
+    if (fit[0]) {
+      drawSaltBowl(ctx, cx - r * 1.24, top + r * 0.10, r / 190);
+      drawLeaf(ctx, cx - r * 0.66, top - r * 0.03, r * 0.24, -0.5, '#1F6350', '#134436');
+      drawLeaf(ctx, cx - r * 0.44, top + r * 0.01, r * 0.18, 0.5, '#3B8A63', '#1F6350');
+      if (!compact) drawGarlicBulb(ctx, cx + r * 1.30, top + r * 0.20, r / 200);
+    }
+    if (!compact) {
+      drawTomato(ctx, cx + r * 1.36, cy + r * 0.12, r / 200);
+      drawTomato(ctx, cx + r * 1.50, cy + r * 0.40, r / 255);
+    }
+    if (fit[1]) {
+      drawPeppercorns(ctx, cx - r * 1.12, bot - r * 0.08, 11, 9, r * 0.42);
+      drawLeaf(ctx, cx - r * 0.66, bot, r * 0.22, 0.25, '#3B8A63', '#1F6350');
+    }
+    if (fit[2]) drawButterDish(ctx, cx + r * (compact ? 1.55 : 0.98), bot + r * 0.22, r / 200);
+  }
+
+  // 灶具 + 火焰 + 煎锅。火焰长度与颜色随旋钮功率 (0–2100W) 连续变化
   function drawSkilletArt(g, cx, cy, r, panId, opts) {
     opts = opts || {};
     var powerW = opts.stovePowerW !== undefined ? opts.stovePowerW : 0;
-    var hasOil = !!opts.hasOil;
-    var butterAdded = !!opts.butterAdded;
     var panTemp = opts.panTemp || 22;
+    var skin = panId === 'tri_ply_stainless'
+      ? { rim: '#A79FD6', side: '#7D74B4', base: '#D6D0F0', hi: '#F7F3FF', brush: 'rgba(141,132,196,0.34)', handle: '#8D84C4', handleHi: '#D6D0F0', oil: '#F3D39A', oilHi: '#FFF0C4' }
+      : (panId === 'non_stick'
+        ? { rim: '#2C7F84', side: '#154A54', base: '#1B5A63', hi: '#58B4B0', brush: 'rgba(88,180,176,0.20)', handle: '#154A54', handleHi: '#58B4B0', oil: '#4E7D5A', oilHi: '#F2C765' }
+        : { rim: '#5347AC', side: '#2B2163', base: '#352A78', hi: '#8A7EE0', brush: 'rgba(138,126,224,0.22)', handle: '#40348F', handleHi: '#8A7EE0', oil: '#6B4290', oilHi: '#F2A95C' });
 
     g.save();
     g.translate(cx, cy);
 
-    // 1. 随燃气旋钮功率连续联动的极简燃气环火（零廉价尖刺三角，蓝橙呼吸火珠 + 热辐射晕）
+    // 1. 灶具面板
+    var half = r * 1.10;
+    if (!opts.noHob) drawSprite(g, 'hob' + r, -half - 4, -half - 4, half * 2 + 16, half * 2 + 32, function (g) {
+      g.translate(half + 4, half + 4);
+      roundRectPath(g, -half + 6, -half + 22, half * 2, half * 2, r * 0.20);
+      g.fillStyle = 'rgba(122,30,70,0.28)';
+      g.fill();
+      roundRectPath(g, -half, -half + 11, half * 2, half * 2, r * 0.20);
+      g.fillStyle = '#3C1746';
+      g.fill();
+      g.save();
+      roundRectPath(g, -half, -half, half * 2, half * 2, r * 0.20);
+      g.fillStyle = '#6A2B63';
+      g.fill();
+      g.clip();
+      drawDryBrush(g, -half - 20, -half, half * 2, half * 2, -0.5, 30, 41, 'rgba(178,84,128,0.26)', 5);
+      g.restore();
+    });
+
+    // 2. 火焰
     if (powerW > 20) {
       var pRatio = clamp(powerW / SI.MAX_STOVE_W, 0, 1);
       var now = performance.now() * 0.009;
-      var pulse = 0.94 + 0.06 * Math.sin(now);
-      var glowR = r * (1.07 + pRatio * 0.19) * pulse;
-
-      var gr = g.createRadialGradient(0, 0, r * 0.80, 0, 0, glowR);
-      gr.addColorStop(0, 'rgba(200,90,50,0)');
-      gr.addColorStop(0.52, 'rgba(232,118,46,' + (0.12 + pRatio * 0.36).toFixed(2) + ')');
-      gr.addColorStop(0.80, 'rgba(72,146,220,' + (0.06 + pRatio * 0.16).toFixed(2) + ')');
-      gr.addColorStop(1, 'rgba(232,118,46,0)');
-      g.fillStyle = gr;
+      g.fillStyle = 'rgba(255,96,48,' + (0.22 + pRatio * 0.36).toFixed(2) + ')';
       g.beginPath();
-      g.arc(0, 0, glowR, 0, TAU);
+      g.arc(0, 0, r * (1.04 + pRatio * 0.11 + 0.008 * Math.sin(now)), 0, TAU);
       g.fill();
-
-      // 18 枚对称燃气微火珠，自然藏于锅底外缘并随功率向外呼吸舒展
-      var flameLen = 7 + pRatio * 18;
-      var flameW = 3.8 + pRatio * 3.6;
-      for (var f = 0; f < 18; f++) {
-        var fa = (f / 18) * TAU;
-        var jit = 0.86 + 0.14 * Math.sin(now * 1.4 + f * 1.7);
-        var fl = flameLen * jit;
+      var outer = '#FF7A34';
+      var inner = '#FFD666';
+      var len = r * (0.10 + pRatio * 0.17);
+      var wide = r * (0.055 + pRatio * 0.030);
+      for (var f = 0; f < 20; f++) {
+        var fl = len * (0.84 + 0.20 * Math.sin(now * 1.4 + f * 1.7));
+        var sway = Math.sin(now + f * 2.3) * wide * 0.6;
         g.save();
-        g.rotate(fa);
-        // 外橙热舌（紧贴锅底外沿探出）
-        g.fillStyle = 'rgba(236,122,48,' + (0.38 + pRatio * 0.48).toFixed(2) + ')';
-        g.beginPath();
-        g.ellipse(r + fl * 0.24, 0, fl * 0.62, flameW, 0, 0, TAU);
-        g.fill();
-        // 内蓝火芯
-        g.fillStyle = 'rgba(84,162,238,' + (0.48 + pRatio * 0.42).toFixed(2) + ')';
-        g.beginPath();
-        g.ellipse(r + fl * 0.08, 0, fl * 0.36, flameW * 0.62, 0, 0, TAU);
-        g.fill();
+        g.rotate((f / 20) * TAU);
+        for (var layer = 0; layer < 2; layer++) {
+          var k = layer === 0 ? 1 : 0.55;
+          g.fillStyle = layer === 0 ? outer : inner;
+          g.beginPath();
+          g.moveTo(r * 0.95, -wide * k);
+          g.quadraticCurveTo(r + fl * 0.4 * k, -wide * 1.2 * k, r + fl * k, sway * k);
+          g.quadraticCurveTo(r + fl * 0.4 * k, wide * 1.2 * k, r * 0.95, wide * k);
+          g.closePath();
+          g.fill();
+        }
         g.restore();
       }
     }
 
-    // 2. 锅底柔和接触阴影
-    g.save();
-    g.translate(4, 14);
-    g.fillStyle = 'rgba(43,42,41,0.13)';
-    g.beginPath();
-    g.arc(0, 0, r, 0, TAU);
-    g.fill();
-    g.restore();
-
-    // 3. 锅具材质配色（铸铁 / 不粘 / 不锈钢）
-    var rimCol = panId === 'tri_ply_stainless' ? '#B9B5AE' : (panId === 'non_stick' ? '#4C4A47' : '#262422');
-    var baseCol = panId === 'tri_ply_stainless' ? '#D5D1C9' : (panId === 'non_stick' ? '#3B3A38' : '#2D2B29');
-    var handleCol = panId === 'tri_ply_stainless' ? '#ABA7A0' : '#262422';
-
-    g.save();
-    g.rotate(0.78);
-    roundRectPath(g, r - 10, -14 + 8, 108, 30, 15);
-    g.fillStyle = 'rgba(43,42,41,0.12)';
-    g.fill();
-    roundRectPath(g, r - 14, -15, 110, 30, 15);
-    g.fillStyle = handleCol;
-    g.fill();
-    g.fillStyle = PAL.bg;
-    g.beginPath();
-    g.ellipse(r + 74, 0, 10, 6, 0, 0, TAU);
-    g.fill();
-    if (panId === 'cast_iron') {
-      roundRectPath(g, -r - 22, -26, 30, 52, 12);
-      g.fillStyle = rimCol;
+    // 3. 锅柄与锅耳
+    var plainOil = !!opts.hasOil && !opts.butterAdded && !((opts.renderedTallow || 0) > 0.05);
+    var ext = r * 1.62;
+    drawSprite(g, 'pan' + panId + r + plainOil, -r * 1.2, -r * 1.2, r * 1.2 + ext, r * 1.2 + ext, function (g) {
+      g.translate(r * 1.2, r * 1.2);
+      g.save();
+      g.rotate(0.78);
+      roundRectPath(g, r - 14, -10, r * 0.56, 36, 17);
+      g.fillStyle = 'rgba(30,10,50,0.34)';
       g.fill();
-      roundRectPath(g, -r - 14, -15, 14, 30, 6);
-      g.fillStyle = PAL.bg;
+      roundRectPath(g, r - 14, -18, r * 0.56, 36, 17);
+      g.fillStyle = skin.handle;
       g.fill();
-    }
-    g.restore();
-
-    g.fillStyle = rimCol;
-    g.beginPath();
-    g.arc(0, 0, r, 0, TAU);
-    g.fill();
-
-    if (panId === 'cast_iron') {
-      for (var sp = -1; sp <= 1; sp += 2) {
-        g.beginPath();
-        g.arc(sp * r * 0.96, 0, 17, 0, TAU);
-        g.fillStyle = rimCol;
+      g.strokeStyle = skin.handleHi;
+      g.lineWidth = 4;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(r + 10, -9);
+      g.lineTo(r + r * 0.28, -9);
+      g.stroke();
+      g.fillStyle = '#3C1746';
+      g.beginPath();
+      g.ellipse(r + r * 0.42, 0, 9, 6, 0, 0, TAU);
+      g.fill();
+      if (panId === 'cast_iron') {
+        roundRectPath(g, -r - 20, -28, 34, 56, 14);
+        g.fillStyle = skin.handle;
+        g.fill();
+        roundRectPath(g, -r - 11, -15, 14, 30, 7);
+        g.fillStyle = '#3C1746';
         g.fill();
       }
-    }
+      g.restore();
 
-    g.fillStyle = baseCol;
-    g.beginPath();
-    g.arc(0, 0, r * 0.87, 0, TAU);
-    g.fill();
+      // 4. 锅身：外壁、锅沿、锅底三层硬边色块
+      g.fillStyle = 'rgba(30,10,50,0.38)';
+      g.beginPath(); g.arc(5, 13, r, 0, TAU); g.fill();
+      g.fillStyle = skin.side;
+      g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+      g.fillStyle = skin.rim;
+      g.beginPath(); g.arc(-r * 0.012, -r * 0.018, r * 0.975, 0, TAU); g.fill();
+      g.fillStyle = skin.side;
+      g.beginPath(); g.arc(0, 0, r * 0.90, 0, TAU); g.fill();
 
-    if (hasOil && !butterAdded) {
-      var og = g.createRadialGradient(-r * 0.15, -r * 0.15, 10, 0, 0, r * 0.82);
-      og.addColorStop(0, 'rgba(232,198,112,0.22)');
-      og.addColorStop(1, 'rgba(218,180,92,0.06)');
-      g.fillStyle = og;
-      g.beginPath();
-      g.arc(0, 0, r * 0.82, 0, TAU);
+      g.save();
+      g.beginPath(); g.arc(r * 0.008, r * 0.020, r * 0.865, 0, TAU);
+      g.fillStyle = skin.base;
       g.fill();
-    }
+      g.clip();
+      // 锅底一圈圈的刷痕
+      g.strokeStyle = skin.brush;
+      g.lineCap = 'round';
+      for (var b = 0; b < 26; b++) {
+        var br = r * (0.24 + seededRand(b * 5 + 2) * 0.60);
+        var ba = seededRand(b * 5 + 3) * TAU;
+        g.lineWidth = 2 + seededRand(b * 5 + 4) * 5;
+        g.beginPath();
+        g.arc(0, 0, br, ba, ba + 0.25 + seededRand(b * 5 + 5) * 0.6);
+        g.stroke();
+      }
 
-    if (butterAdded) {
-      var bCol = panTemp > 160 ? 'rgba(104,58,24,0.78)' : (panTemp >= 120 ? 'rgba(222,168,52,0.68)' : 'rgba(248,226,136,0.62)');
-      g.fillStyle = bCol;
-      g.beginPath();
-      g.arc(0, 0, r * 0.78, 0, TAU);
+      if (plainOil) paintOilPool(g, r, skin, 0);
+      g.restore();
+
+      // 5. 锅沿高光
+      g.strokeStyle = skin.hi;
+      g.lineCap = 'round';
+      g.lineWidth = r * 0.034;
+      g.beginPath(); g.arc(0, 0, r * 0.935, 3.45, 4.35); g.stroke();
+      g.beginPath(); g.arc(0, 0, r * 0.935, 4.52, 4.68); g.stroke();
+    });
+
+    // 6. 会动的部分：黄油与现炼牛油
+    if (opts.butterAdded) {
+      var browned = panTemp > 160;
+      var foamy = panTemp >= 100 && panTemp <= 158;
+      traceBlob(g, 0, 4, r * 0.80, 17, 0.06);
+      g.fillStyle = browned ? '#6E3218' : (panTemp >= 120 ? '#E8962A' : '#FFC94F');
       g.fill();
-      if (panTemp >= 100 && panTemp <= 158) {
+      traceBlob(g, -r * 0.05, -r * 0.03, r * 0.68, 23, 0.08);
+      g.fillStyle = browned ? '#8F4A1E' : (panTemp >= 120 ? '#FFB93C' : '#FFE08A');
+      g.fill();
+      if (foamy) {
         var now2 = performance.now() * 0.004;
-        g.fillStyle = panTemp >= 120 ? 'rgba(248,224,158,0.58)' : 'rgba(255,250,234,0.64)';
-        for (var b = 0; b < 22; b++) {
-          var ba = (b / 22) * TAU + now2 * 0.2;
-          var br = r * (0.58 + 0.12 * Math.sin(b * 3 + now2));
+        for (var q = 0; q < 24; q++) {
+          var qa = (q / 24) * TAU + now2 * 0.2;
+          var qr = r * (0.63 + 0.11 * Math.sin(q * 3 + now2));
+          g.fillStyle = q % 3 === 0 ? '#FFF4E3' : '#FFE3A0';
           g.beginPath();
-          g.arc(Math.cos(ba) * br, Math.sin(ba) * br, 6 + (b % 4) * 2.5, 0, TAU);
+          g.arc(Math.cos(qa) * qr, Math.sin(qa) * qr, 4 + (q % 4) * 2.4, 0, TAU);
           g.fill();
         }
       }
-    } else if ((opts.renderedTallow || 0) > 0.05) {
-      // 西冷立煎现炼出的天然牛油在锅底形成暖金色亮油池
-      var tFrac = clamp(opts.renderedTallow, 0, 1);
-      var tg = g.createRadialGradient(-r * 0.08, 0, 12, 0, 0, r * (0.45 + tFrac * 0.36));
-      tg.addColorStop(0, 'rgba(224,174,78,' + (0.28 + tFrac * 0.28).toFixed(2) + ')');
-      tg.addColorStop(1, 'rgba(212,158,64,0)');
-      g.fillStyle = tg;
-      g.beginPath();
-      g.arc(0, 0, r * 0.82, 0, TAU);
-      g.fill();
+    } else {
+      var tallow = clamp(opts.renderedTallow || 0, 0, 1);
+      if (tallow > 0.05) paintOilPool(g, r, skin, tallow);
     }
-
     g.restore();
+  }
+
+  function paintOilPool(g, r, skin, tallow) {
+    g.fillStyle = tallow > 0.05 ? rgbStr(lerpRgb([190, 110, 70], [240, 160, 52], tallow)) : skin.oil;
+    traceBlob(g, -r * 0.04, r * 0.05, r * (0.70 + tallow * 0.08), 63, 0.09);
+    g.fill();
+    g.fillStyle = skin.oilHi;
+    traceBlob(g, -r * 0.56, r * 0.34, r * 0.10, 87, 0.2);
+    g.fill();
+    traceBlob(g, r * 0.52, -r * 0.42, r * 0.07, 93, 0.2);
+    g.fill();
   }
 
   // 西冷竖立煎油边专属视觉：厚脂肪帽压锅起泡化油 + 侧立红肉断面 + 不锈钢夹稳固夹持 + 极简金黄进度条
@@ -4048,10 +4406,11 @@ module.exports = { lossLine: lossLine };
     var rFrac = clamp(rendered / 90, 0, 1);
     var capRgb = lerpRgb([247, 238, 222], [192, 122, 46], rFrac);
     if (charAmt > 5) capRgb = lerpRgb(capRgb, [56, 32, 20], clamp(charAmt / 55, 0, 1));
-    var meatRgb = SI.crustColorFromState([186, 68, 66], crustVal * 0.45, 0);
+    var meatRgb = vivid(SI.crustColorFromState([184, 58, 62], crustVal * 0.45, 0));
 
     g.save();
     g.translate(cx, cy);
+    g.scale(1.36, 1.36);
 
     // 接触锅底的牛油热油晕
     if (rendered > 4 || panTemp > 120) {
@@ -4062,7 +4421,7 @@ module.exports = { lossLine: lossLine };
     }
 
     // 柔和阴影
-    g.fillStyle = 'rgba(43,42,41,0.18)';
+    g.fillStyle = 'rgba(42,30,74,0.18)';
     roundRectPath(g, -w * 0.5 + 3, 14, w, 16, 8);
     g.fill();
 
@@ -4130,7 +4489,7 @@ module.exports = { lossLine: lossLine };
     var barH = 56;
     var barY = 20 - barH;
     roundRectPath(g, barX, barY, 8, barH, 4);
-    g.fillStyle = 'rgba(43,42,41,0.16)';
+    g.fillStyle = 'rgba(42,30,74,0.16)';
     g.fill();
     var fillH = Math.max(8, barH * clamp(rendered / 100, 0, 1));
     roundRectPath(g, barX, barY + barH - fillH, 8, fillH, 4);
@@ -4161,8 +4520,8 @@ module.exports = { lossLine: lossLine };
   }
 
   function drawKnobTickIcon(g, cx, cy, lvl, active) {
-    var col = active ? (lvl === 0 ? PAL.ink : PAL.accent) : '#8D8982';
-    var core = active ? '#FCFBF7' : PAL.zone;
+    var col = active ? (lvl === 0 ? PAL.ink : PAL.accent) : '#9A5670';
+    var core = active ? '#FFF4E3' : PAL.zone;
     g.save();
     if (lvl === 0) {
       // 离火：极简电源断开图标（断口圆环 + 顶部短竖线）
@@ -4244,7 +4603,7 @@ module.exports = { lossLine: lossLine };
     // 实体旋钮 4px 硬底阴影
     ctx.beginPath();
     ctx.arc(cx, cy + 4, dialR, 0, TAU);
-    ctx.fillStyle = '#161514';
+    ctx.fillStyle = '#150D30';
     ctx.fill();
 
     // 干净哑光深炭灰旋钮主体（无中心文字）
@@ -4256,7 +4615,7 @@ module.exports = { lossLine: lossLine };
     // 内凹触觉圆面
     ctx.beginPath();
     ctx.arc(cx, cy, dialR - 10, 0, TAU);
-    ctx.fillStyle = '#363432';
+    ctx.fillStyle = '#463A92';
     ctx.fill();
 
     // 阻尼旋转橘红指示指针（干净利落无文字干扰）
@@ -4264,7 +4623,7 @@ module.exports = { lossLine: lossLine };
     var iy1 = cy + Math.sin(curRad) * 11;
     var ix2 = cx + Math.cos(curRad) * (dialR - 8);
     var iy2 = cy + Math.sin(curRad) * (dialR - 8);
-    ctx.strokeStyle = powerW > 20 ? PAL.accent : '#FCFBF7';
+    ctx.strokeStyle = powerW > 20 ? PAL.accent : '#FFF4E3';
     ctx.lineWidth = 7;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -4305,7 +4664,7 @@ module.exports = { lossLine: lossLine };
     // 柔和刀影
     g.save();
     g.translate(6, 12);
-    g.fillStyle = 'rgba(43,42,41,0.16)';
+    g.fillStyle = 'rgba(42,30,74,0.16)';
     g.beginPath();
     g.moveTo(0, 0);
     g.lineTo(-140, -14);
@@ -4336,7 +4695,7 @@ module.exports = { lossLine: lossLine };
 
     // 金属护手环
     roundRectPath(g, -148, -15, 14, 27, 4);
-    g.fillStyle = '#9D9890';
+    g.fillStyle = '#8D84C4';
     g.fill();
 
     // 胡桃木刀柄 + 底部立体深木边
@@ -4348,7 +4707,7 @@ module.exports = { lossLine: lossLine };
     g.fill();
 
     // 两枚黄铜铆钉
-    g.fillStyle = '#DCBA72';
+    g.fillStyle = '#FFC04D';
     g.beginPath();
     g.arc(-176, -3, 3.6, 0, TAU);
     g.arc(-216, -3, 3.6, 0, TAU);
@@ -4358,9 +4717,12 @@ module.exports = { lossLine: lossLine };
   }
 
   // 无边框 20 层热力竖条（支持备料页半透明微缩预览与煎制/醒肉实时温场）
-  function drawThermalStrip(x, y, w, h, alpha, showLabels, previewMode) {
+  function drawThermalStrip(x, y, w, h, alpha, showLabels, previewMode, onDark) {
     ctx.save();
-    if (previewMode) ctx.globalAlpha = 0.72;
+    roundRectPath(ctx, x - 6, y - 6, w + 12, h + 12, w * 0.5 + 6);
+    ctx.fillStyle = PAL.paper;
+    ctx.fill();
+    if (previewMode) ctx.globalAlpha = 0.86;
     roundRectPath(ctx, x, y, w, h, w * 0.5);
     ctx.clip();
 
@@ -4392,13 +4754,13 @@ module.exports = { lossLine: lossLine };
       var botT = lerp(st2.prevT[0], st2.T[0], alpha);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = PAL.inkMuted;
+      ctx.fillStyle = onDark ? '#D9CFF5' : PAL.inkMuted;
       ctx.font = 'bold 16px ' + FONT_FAMILY;
       ctx.fillText(Math.round(topT) + '℃', x + w + 10, y + 18);
-      ctx.fillStyle = PAL.ink;
+      ctx.fillStyle = onDark ? PAL.paper : PAL.ink;
       ctx.font = 'bold 18px ' + FONT_FAMILY;
       ctx.fillText(coreT.toFixed(1) + '℃', x + w + 10, y + h * 0.5);
-      ctx.fillStyle = PAL.inkMuted;
+      ctx.fillStyle = onDark ? '#D9CFF5' : PAL.inkMuted;
       ctx.font = 'bold 16px ' + FONT_FAMILY;
       ctx.fillText(Math.round(botT) + '℃', x + w + 10, y + h - 18);
     }
@@ -4429,7 +4791,7 @@ module.exports = { lossLine: lossLine };
     ctx.save();
     ctx.translate(0, 7);
     traceSlice(0);
-    ctx.fillStyle = 'rgba(43,42,41,0.14)';
+    ctx.fillStyle = 'rgba(20,6,40,0.45)';
     ctx.fill();
     ctx.restore();
 
@@ -4450,8 +4812,8 @@ module.exports = { lossLine: lossLine };
       var fy = y + 14 + seededRand(f * 13 + 7) * (h - 28);
       var flen = 22 + seededRand(f * 13 + 11) * 48;
       var fang = -0.35 + seededRand(f * 13 + 17) * 0.7;
-      ctx.strokeStyle = f % 2 === 0 ? 'rgba(92,24,26,0.12)' : 'rgba(255,232,220,0.16)';
-      ctx.lineWidth = 1.4 + seededRand(f * 7) * 1.8;
+      ctx.strokeStyle = f % 2 === 0 ? 'rgba(110,8,44,0.22)' : 'rgba(255,214,190,0.30)';
+      ctx.lineWidth = 2 + seededRand(f * 7) * 3.6;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(fx, fy);
@@ -4463,7 +4825,7 @@ module.exports = { lossLine: lossLine };
     for (var m = 0; m < flecks; m++) {
       var mx = x + 36 + seededRand(m * 29 + 4) * (w - 72);
       var my = y + 24 + seededRand(m * 29 + 8) * (h - 48);
-      ctx.fillStyle = 'rgba(252,240,218,0.34)';
+      ctx.fillStyle = 'rgba(255,236,212,0.74)';
       ctx.beginPath();
       ctx.ellipse(mx, my, 9 + (m % 4) * 3.5, 3.0 + (m % 2) * 1.4, (m % 5 - 2) * 0.25, 0, TAU);
       ctx.fill();
@@ -4471,11 +4833,18 @@ module.exports = { lossLine: lossLine };
     ctx.restore();
 
     var avgCrust = (st.crust[0] + st.crust[1]) * 0.5;
-    var crustCol = lerpRgb([118, 68, 42], [58, 28, 16], clamp(avgCrust / 80, 0, 1));
+    var crustCol = lerpRgb([214, 120, 58], [112, 40, 28], clamp(avgCrust / 80, 0, 1));
     traceSlice(3);
     ctx.strokeStyle = rgbStr(crustCol);
-    ctx.lineWidth = 9;
+    ctx.lineWidth = 11;
     ctx.stroke();
+    // 焦壳外缘的一道暖光
+    traceSlice(1);
+    ctx.strokeStyle = 'rgba(255,184,104,0.60)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([h * 0.9, h * 0.35, h * 0.2, h * 0.5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
 
     ctx.restore();
   }
@@ -4499,7 +4868,7 @@ module.exports = { lossLine: lossLine };
       }
       ctx.closePath();
       if (r === 2) {
-        ctx.fillStyle = 'rgba(236,232,223,0.52)';
+        ctx.fillStyle = 'rgba(255,230,206,0.60)';
         ctx.fill();
       }
       ctx.stroke();
@@ -4527,7 +4896,7 @@ module.exports = { lossLine: lossLine };
       else ctx.lineTo(kx, ky);
     }
     ctx.closePath();
-    ctx.fillStyle = 'rgba(200,90,50,0.28)';
+    ctx.fillStyle = 'rgba(184,28,60,0.28)';
     ctx.fill();
     ctx.strokeStyle = PAL.accent;
     ctx.lineWidth = 3;
@@ -4743,7 +5112,7 @@ module.exports = { lossLine: lossLine };
       }
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = active ? '#FCFBF7' : PAL.ink;
+      ctx.fillStyle = active ? '#FFF4E3' : PAL.ink;
       ctx.font = (active ? 'bold ' : '600 ') + '21px ' + FONT_FAMILY;
       ctx.fillText(items[i].label, ix + itemW * 0.5, y + th * 0.5 + 1);
 
@@ -4777,23 +5146,20 @@ module.exports = { lossLine: lossLine };
     var cardW = 624;
     var cardH = Math.min(Math.round(0.45 * usableH), (playBtnY - 24) - (headerBottom + 16));
     var cardY = Math.round(headerBottom + ((playBtnY - headerBottom) - cardH) * 0.46);
-    roundRectPath(ctx, cardX, cardY, cardW, cardH, 44);
-    ctx.fillStyle = PAL.zone;
-    ctx.fill();
-
-    var panR = Math.round(clamp(cardH * 0.305, 146, 176));
-    var skilletCx = 336;
+    var panR = Math.round(clamp(cardH * 0.40, 150, 246));
+    var skilletCx = 344;
     var skilletCy = Math.round(cardY + cardH * 0.46);
+    drawTableProps(skilletCx, skilletCy, panR, false, top + 92, playBtnY - 56);
     drawSkilletArt(ctx, skilletCx, skilletCy, panR, 'cast_iron', {
       stovePowerW: 900,
       hasOil: true,
       butterAdded: false,
       panTemp: 195
     });
-    drawSteakArt(ctx, skilletCx - 4, skilletCy - 4, Math.round(panR * 0.65), Math.round(panR * 0.42), {
+    drawSteakArt(ctx, skilletCx - 4, skilletCy - 4, Math.round(panR * 0.70), Math.round(panR * 0.47), {
       cutId: curCut().id,
       imfPct: 16,
-      crust: 54,
+      crust: 40,
       thickMm: 30,
       butterGloss: true
     });
@@ -4808,7 +5174,7 @@ module.exports = { lossLine: lossLine };
       var phaseS = (now + s * 0.9) % 1;
       var sy = (skilletCy - Math.round(panR * 0.34)) - phaseS * 44;
       var aS = Math.sin(phaseS * Math.PI) * 0.36;
-      ctx.strokeStyle = 'rgba(122,119,114,' + aS.toFixed(2) + ')';
+      ctx.strokeStyle = 'rgba(255,244,227,' + aS.toFixed(2) + ')';
       ctx.beginPath();
       ctx.moveTo(sx, sy);
       ctx.quadraticCurveTo(sx + 8, sy - 16, sx - 2, sy - 32);
@@ -4820,7 +5186,7 @@ module.exports = { lossLine: lossLine };
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PAL.inkSoft;
     ctx.font = 'bold 24px ' + FONT_FAMILY;
-    ctx.fillText([curCut().label, curThick().label, curPan().label].join(' · '), 360, cardY + cardH - 44);
+    ctx.fillText([curCut().label, curThick().label, curPan().label].join(' · '), 360, playBtnY - 38);
     regHit('menu_pan_setup', cardX, cardY, cardW, cardH, openFreeKitchen);
 
     drawKeycap('btn_menu_play', 34, playBtnY, 652, playBtnH, '开始游戏', {
@@ -4911,6 +5277,7 @@ module.exports = { lossLine: lossLine };
     var steakRy = Math.round(65 * (panR / 152));
 
     // 居中主角煎锅：仅展示当前选中的牛排部位解剖轮廓、分级霜降雪花与底油
+    drawTableProps(panCx, panCy, panR, false, headerBottom, listY - 8);
     drawSkilletArt(ctx, panCx, panCy, panR, curPan().id, {
       stovePowerW: 0,
       hasOil: curOil().id !== 'none',
@@ -4985,7 +5352,7 @@ module.exports = { lossLine: lossLine };
       }
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = activeT ? '#FCFBF7' : PAL.ink;
+      ctx.fillStyle = activeT ? '#FFF4E3' : PAL.ink;
       ctx.font = (activeT ? 'bold ' : '600 ') + '21px ' + FONT_FAMILY;
       ctx.fillText(GUIDE_TABS[ti], tx + tabW * 0.5, tabY + tabH * 0.5 + 1);
       regHit('guide_tab_' + ti, tx, tabY, tabW, tabH, (function (idx) {
@@ -5167,15 +5534,13 @@ module.exports = { lossLine: lossLine };
 
     var matH = Math.min(Math.round(0.54 * usableH), (swY - 24) - (headerBottom + 14));
     var matY = Math.round(headerBottom + ((swY - headerBottom) - matH) * 0.44);
-    roundRectPath(ctx, 34, matY, 652, matH, 32);
-    ctx.fillStyle = PAL.zone;
-    ctx.fill();
+    drawTray(34, matY, 652, matH, 36, PAL.teal, PAL.tealLip, 'rgba(120,206,190,0.22)');
 
     var steakCx = thermalMirrorOn ? 304 : 360;
     var steakCy = matY + matH * 0.5;
     var isWet = !overnightDryOn && prepWipedCount < 2;
 
-    drawSteakArt(ctx, steakCx, steakCy, 186, 120, {
+    drawSteakArt(ctx, steakCx, steakCy, 214, 138, {
       cutId: curCut().id,
       imfPct: curGrade().data.imf_pct.default,
       thickMm: curThick().mm,
@@ -5201,7 +5566,7 @@ module.exports = { lossLine: lossLine };
       ctx.rotate(rot);
       ctx.scale(1.15, 1.15);
       roundRectPath(ctx, -60, -42 + 8, 120, 88, 12);
-      ctx.fillStyle = 'rgba(43,42,41,0.10)';
+      ctx.fillStyle = 'rgba(42,30,74,0.10)';
       ctx.fill();
       roundRectPath(ctx, -60, -42, 120, 88, 12);
       ctx.fillStyle = PAL.paper;
@@ -5223,7 +5588,7 @@ module.exports = { lossLine: lossLine };
     drawKeycap('sw_mirror', 34, swY, 314, swH, '热力镜', {
       fill: thermalMirrorOn ? PAL.sage : PAL.zone,
       lip: thermalMirrorOn ? PAL.sageLip : PAL.zoneLip,
-      textCol: thermalMirrorOn ? '#FCFBF7' : PAL.ink,
+      textCol: thermalMirrorOn ? '#FFF4E3' : PAL.ink,
       fontSize: 26,
       radius: 22,
       onTap: function () {
@@ -5235,7 +5600,7 @@ module.exports = { lossLine: lossLine };
     drawKeycap('sw_dry', 372, swY, 314, swH, '风干肉', {
       fill: overnightDryOn ? PAL.sage : PAL.zone,
       lip: overnightDryOn ? PAL.sageLip : PAL.zoneLip,
-      textCol: overnightDryOn ? '#FCFBF7' : PAL.ink,
+      textCol: overnightDryOn ? '#FFF4E3' : PAL.ink,
       fontSize: 26,
       radius: 22,
       onTap: function () {
@@ -5264,7 +5629,7 @@ module.exports = { lossLine: lossLine };
     });
 
     tutAnchors.prepBannerY = matY + 14;
-    tutAnchors.prep_steak = { x: steakCx - 196, y: steakCy - 128, w: 392, h: 256, r: 44 };
+    tutAnchors.prep_steak = { x: steakCx - 224, y: steakCy - 146, w: 448, h: 292, r: 48 };
     tutAnchors.sw_mirror = { x: 34, y: swY, w: 314, h: swH, r: 22 };
     tutAnchors.btn_drop = { x: 34, y: btnY, w: 652, h: btnDropH, r: 22 };
   }
@@ -5278,6 +5643,8 @@ module.exports = { lossLine: lossLine };
     var panCy = L.panCy + shakeY;
     var panR = L.panR;
 
+    drawTableProps(L.panCx, L.panCy, panR, !firstOrder && thermalMirrorOn,
+      firstOrder ? L.guestY + L.guestH : safeTopY + 78, firstOrder ? L.coachY - 24 : L.ctrlY - 6);
     drawSkilletArt(ctx, panCx, panCy, panR, st.pan.id, {
       stovePowerW: st.stovePowerW,
       hasOil: !!st.oil,
@@ -5331,7 +5698,7 @@ module.exports = { lossLine: lossLine };
         panTemp: dispPan
       });
     } else {
-      drawSteakArt(ctx, panCx, panCy - 6 + liftY, Math.round(114 * L.panScale), Math.round(74 * L.panScale), {
+      drawSteakArt(ctx, panCx, panCy - 6 + liftY, Math.round(132 * L.panScale), Math.round(88 * L.panScale), {
         cutId: st.cut.id,
         imfPct: st.imfPct,
         crust: st.crust[1],
@@ -5361,14 +5728,14 @@ module.exports = { lossLine: lossLine };
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(-0.48);
-      ctx.strokeStyle = '#8F8A83';
+      ctx.strokeStyle = '#8D84C4';
       ctx.lineWidth = 8;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(16, 0);
       ctx.lineTo(106, -12);
       ctx.stroke();
-      ctx.fillStyle = '#D5D0C8';
+      ctx.fillStyle = '#E6E1FA';
       ctx.beginPath();
       ctx.ellipse(0, 0, 24, 15, 0, 0, TAU);
       ctx.fill();
@@ -5435,12 +5802,12 @@ module.exports = { lossLine: lossLine };
     ctx.fillText('现在起锅，切开会是 ' + Math.round(forecastShown) + '℃', 360, y - 34);
 
     roundRectPath(ctx, x0, y, w, 22, 11);
-    ctx.fillStyle = PAL.zoneDeep;
+    ctx.fillStyle = PAL.paper;
     ctx.fill();
     ctx.save();
     roundRectPath(ctx, x0, y, w, 22, 11);
     ctx.clip();
-    ctx.fillStyle = 'rgba(184,59,42,0.30)';
+    ctx.fillStyle = 'rgba(184,28,60,0.30)';
     ctx.fillRect(px(win[1]), y, x0 + w - px(win[1]), 22);
     ctx.fillStyle = PAL.sage;
     ctx.globalAlpha = 0.55;
@@ -5529,13 +5896,13 @@ module.exports = { lossLine: lossLine };
       var pulse = (Math.sin(performance.now() * 0.0065) + 1) * 0.5;
       var pad = 6 + pulse * 8;
       roundRectPath(ctx, 34 - pad, L.btnY - pad, 652 + pad * 2, L.btnH + 4 + pad * 2, 26 + pad);
-      ctx.strokeStyle = 'rgba(200,90,50,' + (0.5 - pulse * 0.36).toFixed(2) + ')';
+      ctx.strokeStyle = 'rgba(184,28,60,' + (0.5 - pulse * 0.36).toFixed(2) + ')';
       ctx.lineWidth = 5;
       ctx.stroke();
     }
     drawKeycap('btn_first_action', 34, L.btnY, 652, L.btnH, ui.btn, {
       fill: urgent ? PAL.accent : PAL.ink,
-      lip: urgent ? PAL.accentLip : '#151413',
+      lip: urgent ? PAL.accentLip : '#150D30',
       fontSize: 38,
       radius: 26,
       onTap: doFirstOrderAction
@@ -5586,9 +5953,9 @@ module.exports = { lossLine: lossLine };
 
     var isFast = activeScale > 1;
     drawKeycap('btn_speed', 546, L.speedBtnY, 140, 70, isFast ? ('快进' + activeScale + '倍') : '真实1倍', {
-      fill: isFast ? PAL.accent : PAL.zone,
-      lip: isFast ? PAL.accentLip : PAL.zoneLip,
-      textCol: isFast ? '#FCFBF7' : PAL.ink,
+      fill: isFast ? PAL.night : PAL.zone,
+      lip: isFast ? PAL.nightLip : PAL.zoneLip,
+      textCol: isFast ? '#FFF4E3' : PAL.ink,
       fontSize: 23,
       radius: 20,
       onTap: function () { /* pointerdown/up 处理 */ }
@@ -5607,9 +5974,9 @@ module.exports = { lossLine: lossLine };
     if (hasEdgeBtn) {
       var isEdge = st.posture === 'edge';
       drawKeycap('btn_edge', 34, ctrlY, bw, 74, isEdge ? '放平' : '立边', {
-        fill: isEdge ? PAL.accent : PAL.zone,
-        lip: isEdge ? PAL.accentLip : PAL.zoneLip,
-        textCol: isEdge ? '#FCFBF7' : PAL.ink,
+        fill: isEdge ? PAL.night : PAL.zone,
+        lip: isEdge ? PAL.nightLip : PAL.zoneLip,
+        textCol: isEdge ? '#FFF4E3' : PAL.ink,
         fontSize: btnFs,
         radius: 20,
         onTap: function () {
@@ -5642,7 +6009,7 @@ module.exports = { lossLine: lossLine };
     drawKeycap('btn_aromatics', xArom, ctrlY, bw, 74, '香料', {
       fill: (st.aromaticsAdded || herbsMenuOpen) ? PAL.sage : PAL.zone,
       lip: (st.aromaticsAdded || herbsMenuOpen) ? PAL.sageLip : PAL.zoneLip,
-      textCol: (st.aromaticsAdded || herbsMenuOpen) ? '#FCFBF7' : PAL.ink,
+      textCol: (st.aromaticsAdded || herbsMenuOpen) ? '#FFF4E3' : PAL.ink,
       fontSize: btnFs,
       radius: 20,
       onTap: function () {
@@ -5658,7 +6025,7 @@ module.exports = { lossLine: lossLine };
     var nearPull = dispCore >= st.targetCoreC - 7.0;
     drawKeycap('btn_rest', 368, knobCy - 44, 318, 88, '起锅', {
       fill: nearPull ? PAL.accent : PAL.ink,
-      lip: nearPull ? PAL.accentLip : '#151413',
+      lip: nearPull ? PAL.accentLip : '#150D30',
       fontSize: 30,
       radius: 22,
       onTap: startRestPhase
@@ -5672,7 +6039,7 @@ module.exports = { lossLine: lossLine };
       var popY = ctrlY - popH - 16;
 
       ctx.save();
-      ctx.shadowColor = 'rgba(43,42,41,0.16)';
+      ctx.shadowColor = 'rgba(42,30,74,0.16)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 6;
       roundRectPath(ctx, popX, popY, popW, popH, 24);
@@ -5690,7 +6057,7 @@ module.exports = { lossLine: lossLine };
         ctx.fill();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = activeH ? '#FCFBF7' : PAL.ink;
+        ctx.fillStyle = activeH ? '#FFF4E3' : PAL.ink;
         ctx.font = 'bold 21px ' + FONT_FAMILY;
         ctx.fillText(hItem.label, hx + chipW * 0.5, popY + popH * 0.5 + 1);
 
@@ -5741,9 +6108,7 @@ module.exports = { lossLine: lossLine };
     var L = getRestStageLayout();
     var matY = L.matY;
     var matH = L.matH;
-    roundRectPath(ctx, 34, matY, 652, matH, 32);
-    ctx.fillStyle = PAL.zone;
-    ctx.fill();
+    drawTray(34, matY, 652, matH, 36, PAL.night, PAL.nightLip, 'rgba(138,126,224,0.20)');
 
     var rackX = thermalMirrorOn ? 74 : 114;
     var rackW = thermalMirrorOn ? 416 : 492;
@@ -5763,7 +6128,7 @@ module.exports = { lossLine: lossLine };
     }
     ctx.restore();
 
-    drawSteakArt(ctx, rackX + rackW * 0.5, L.steakCy, 154, 98, {
+    drawSteakArt(ctx, rackX + rackW * 0.5, L.steakCy, 180, 116, {
       cutId: st.cut.id,
       imfPct: st.imfPct,
       crust: st.crust[1],
@@ -5778,7 +6143,7 @@ module.exports = { lossLine: lossLine };
 
     if (thermalMirrorOn) {
       var rStripH = Math.round(matH * 0.64);
-      drawThermalStrip(548, Math.round(matY + (matH - rStripH) * 0.5), 34, rStripH, alpha, true, false);
+      drawThermalStrip(548, Math.round(matY + (matH - rStripH) * 0.5), 34, rStripH, alpha, true, false, true);
     }
 
     var dispCore = (lerp(st.prevT[9], st.T[9], alpha) + lerp(st.prevT[10], st.T[10], alpha)) * 0.5;
@@ -5817,9 +6182,9 @@ module.exports = { lossLine: lossLine };
     }
     var isFast = activeScale > 1;
     drawKeycap('btn_speed', 34, btnY, 270, L.btnH, isFast ? '快进15倍' : '真实1倍', {
-      fill: isFast ? PAL.accent : PAL.zone,
-      lip: isFast ? PAL.accentLip : PAL.zoneLip,
-      textCol: isFast ? '#FCFBF7' : PAL.ink,
+      fill: isFast ? PAL.night : PAL.zone,
+      lip: isFast ? PAL.nightLip : PAL.zoneLip,
+      textCol: isFast ? '#FFF4E3' : PAL.ink,
       fontSize: 28,
       radius: 22,
       onTap: function () { /* pointerdown/up */ }
@@ -5827,7 +6192,7 @@ module.exports = { lossLine: lossLine };
 
     drawKeycap('btn_slice', 324, btnY, 362, L.btnH, '切开', {
       fill: st.restPeakReached ? PAL.accent : PAL.ink,
-      lip: st.restPeakReached ? PAL.accentLip : '#151413',
+      lip: st.restPeakReached ? PAL.accentLip : '#150D30',
       fontSize: 30,
       radius: 22,
       onTap: enterSlicePhase
@@ -5848,13 +6213,14 @@ module.exports = { lossLine: lossLine };
     var L = getSliceStageLayout();
     var matY = L.matY;
     var matH = L.matH;
-    roundRectPath(ctx, 34, matY, 652, matH, 32);
-    ctx.fillStyle = PAL.zone;
-    ctx.fill();
+    drawTray(34, matY, 652, matH, 36, PAL.teal, PAL.tealLip, 'rgba(120,206,190,0.22)');
+    drawLeaf(ctx, 116, matY + matH - 78, 74, -0.6, '#8FD6A0', '#1F6350');
+    drawLeaf(ctx, 168, matY + matH - 58, 54, 0.2, '#57B07A', '#134436');
+    drawPeppercorns(ctx, 590, matY + matH - 74, 5, 10, 90);
 
     var guide = getSliceGuideCoords();
     if (!sliced) {
-      drawSteakArt(ctx, guide.cx, guide.cy, 178, 114, {
+      drawSteakArt(ctx, guide.cx, guide.cy, 204, 130, {
         cutId: st.cut.id,
         imfPct: st.imfPct,
         crust: st.crust[1],
@@ -5869,7 +6235,7 @@ module.exports = { lossLine: lossLine };
       // 柔和「逆纹」下刀引导线（垂直于肌纤维）
       var pulse = 0.45 + 0.45 * ((Math.sin(performance.now() * 0.006) + 1) * 0.5);
       ctx.save();
-      ctx.strokeStyle = 'rgba(252,251,247,' + pulse.toFixed(2) + ')';
+      ctx.strokeStyle = 'rgba(255,244,227,' + pulse.toFixed(2) + ')';
       ctx.lineWidth = 4.5;
       ctx.setLineDash([12, 10]);
       ctx.beginPath();
@@ -5950,7 +6316,7 @@ module.exports = { lossLine: lossLine };
             else ctx.rect(-320, -320, 640, 320);
             ctx.clip();
             ctx.rotate(-guide.ang);
-            drawSteakArt(ctx, 0, 0, 178, 114, {
+            drawSteakArt(ctx, 0, 0, 204, 130, {
               cutId: st.cut.id,
               imfPct: st.imfPct,
               crust: st.crust[1],
@@ -6034,9 +6400,7 @@ module.exports = { lossLine: lossLine };
     var tutDoneGap = (!tutorial.active && tutorial.justFinished) ? 76 : 0;
     var zoneY = safeTopY + 92 + tutDoneGap;
     var zoneH = Math.round(clamp(btnY - zoneY - 280, 210, 660));
-    roundRectPath(ctx, 34, zoneY, 652, zoneH, 32);
-    ctx.fillStyle = PAL.zone;
-    ctx.fill();
+    drawTray(34, zoneY, 652, zoneH, 36, PAL.night, PAL.nightLip, 'rgba(138,126,224,0.20)');
     var csH = Math.round(Math.min(zoneH - 56, 340));
     drawOrganicCrossSection(66, Math.round(zoneY + (zoneH - csH) * 0.5), 588, csH);
 
@@ -6217,7 +6581,7 @@ module.exports = { lossLine: lossLine };
   function drawChefReviewModal() {
     if (!resultReport || !sim) return;
     hitRegions.length = 0;
-    ctx.fillStyle = 'rgba(43,42,41,0.44)';
+    ctx.fillStyle = 'rgba(42,30,74,0.44)';
     ctx.fillRect(0, 0, world.w, world.h);
     regHit('btn_review_scrim', 0, 0, world.w, world.h, function () {
       chefReviewOpen = false;
@@ -6241,7 +6605,7 @@ module.exports = { lossLine: lossLine };
     var cy = Math.round((world.h - cardH) * 0.5);
 
     ctx.save();
-    ctx.shadowColor = 'rgba(43,42,41,0.22)';
+    ctx.shadowColor = 'rgba(42,30,74,0.22)';
     ctx.shadowBlur = 28;
     ctx.shadowOffsetY = 10;
     roundRectPath(ctx, cx, cy, cardW, cardH, 28);
@@ -6575,19 +6939,19 @@ module.exports = { lossLine: lossLine };
       ctx.fill();
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#FCFBF7';
+      ctx.fillStyle = '#FFF4E3';
       ctx.font = 'bold 19px ' + FONT_FAMILY;
       ctx.fillText('学会了，接下来随你发挥', tx + 18, ty + 23);
 
-      ctx.fillStyle = 'rgba(252,251,247,0.92)';
+      ctx.fillStyle = 'rgba(255,244,227,0.92)';
       ctx.font = '600 16px ' + FONT_FAMILY;
       ctx.fillText('换部位、换厚度、换锅，火候都不一样', tx + 18, ty + 47);
 
       roundRectPath(ctx, tx + tw - 92, ty + 17, 78, 34, 17);
-      ctx.fillStyle = 'rgba(252,251,247,0.22)';
+      ctx.fillStyle = 'rgba(255,244,227,0.22)';
       ctx.fill();
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#FCFBF7';
+      ctx.fillStyle = '#FFF4E3';
       ctx.font = 'bold 16px ' + FONT_FAMILY;
       ctx.fillText('知道了', tx + tw - 53, ty + 34.5);
       regHit('btn_tut_done_ok', tx + tw - 98, ty + 10, 90, 48, function () {
@@ -6610,7 +6974,7 @@ module.exports = { lossLine: lossLine };
 
       ctx.save();
       roundRectPath(ctx, tgt.x - pad, tgt.y - pad, tgt.w + pad * 2, tgt.h + pad * 2, rad + 3);
-      ctx.strokeStyle = 'rgba(200,90,50,' + (0.20 + pulse * 0.24).toFixed(2) + ')';
+      ctx.strokeStyle = 'rgba(184,28,60,' + (0.20 + pulse * 0.24).toFixed(2) + ')';
       ctx.lineWidth = 6;
       ctx.stroke();
 
@@ -6633,7 +6997,7 @@ module.exports = { lossLine: lossLine };
         var swU = Math.sin(now * 0.0045);
         var sx = tgt.x + tgt.w * 0.5 + swU * 72;
         var sy = tgt.y + tgt.h * 0.5;
-        ctx.strokeStyle = 'rgba(252,251,247,0.72)';
+        ctx.strokeStyle = 'rgba(255,244,227,0.72)';
         ctx.lineWidth = 5;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -6644,7 +7008,7 @@ module.exports = { lossLine: lossLine };
         ctx.beginPath();
         ctx.arc(sx, sy, 12, 0, TAU);
         ctx.fill();
-        ctx.strokeStyle = '#FCFBF7';
+        ctx.strokeStyle = '#FFF4E3';
         ctx.lineWidth = 3;
         ctx.stroke();
       } else if (spec.gesture === 'knob_left' || spec.gesture === 'knob_right') {
@@ -6665,7 +7029,7 @@ module.exports = { lossLine: lossLine };
         ctx.beginPath();
         ctx.arc(kx, ky, 9, 0, TAU);
         ctx.fill();
-        ctx.strokeStyle = '#FCFBF7';
+        ctx.strokeStyle = '#FFF4E3';
         ctx.lineWidth = 2.5;
         ctx.stroke();
       }
@@ -6678,7 +7042,7 @@ module.exports = { lossLine: lossLine };
       var gx = lerp(gd.x1, gd.x2, sT);
       var gy = lerp(gd.y1, gd.y2, sT);
       ctx.save();
-      ctx.fillStyle = 'rgba(200,90,50,0.32)';
+      ctx.fillStyle = 'rgba(184,28,60,0.32)';
       ctx.beginPath();
       ctx.arc(gx, gy, 20, 0, TAU);
       ctx.fill();
@@ -6686,7 +7050,7 @@ module.exports = { lossLine: lossLine };
       ctx.beginPath();
       ctx.arc(gx, gy, 10, 0, TAU);
       ctx.fill();
-      ctx.strokeStyle = '#FCFBF7';
+      ctx.strokeStyle = '#FFF4E3';
       ctx.lineWidth = 3;
       ctx.stroke();
       ctx.restore();
@@ -6703,11 +7067,11 @@ module.exports = { lossLine: lossLine };
     var skipY = by + (bh - skipH) * 0.5;
 
     ctx.save();
-    ctx.shadowColor = 'rgba(43,42,41,0.18)';
+    ctx.shadowColor = 'rgba(42,30,74,0.18)';
     ctx.shadowBlur = 16;
     ctx.shadowOffsetY = 5;
     roundRectPath(ctx, bx, by, bw, bh, 18);
-    ctx.fillStyle = 'rgba(43,42,41,0.93)';
+    ctx.fillStyle = 'rgba(42,30,74,0.93)';
     ctx.fill();
     ctx.restore();
 
@@ -6721,7 +7085,7 @@ module.exports = { lossLine: lossLine };
     var maxTextW = skipX - (bx + 44) - 10;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#FCFBF7';
+    ctx.fillStyle = '#FFF4E3';
     var fs = 20;
     ctx.font = 'bold ' + fs + 'px ' + FONT_FAMILY;
     if (ctx.measureText(spec.text).width > maxTextW) {
@@ -6734,7 +7098,7 @@ module.exports = { lossLine: lossLine };
     for (var d = 1; d <= 8; d++) {
       var dx = bx + 46 + (d - 1) * 18;
       var dy = by + 46;
-      ctx.fillStyle = d <= spec.dot ? PAL.accent : 'rgba(252,251,247,0.26)';
+      ctx.fillStyle = d <= spec.dot ? PAL.accent : 'rgba(255,244,227,0.26)';
       ctx.beginPath();
       ctx.arc(dx, dy, d === spec.dot ? 4.0 : 3.0, 0, TAU);
       ctx.fill();
@@ -6742,11 +7106,11 @@ module.exports = { lossLine: lossLine };
 
     // 右侧「跳过」按钮（独立热区，扩大点击容错）
     roundRectPath(ctx, skipX, skipY, skipW, skipH, 16);
-    ctx.fillStyle = 'rgba(252,251,247,0.14)';
+    ctx.fillStyle = 'rgba(255,244,227,0.14)';
     ctx.fill();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#ECE8DF';
+    ctx.fillStyle = '#FFE6CE';
     ctx.font = 'bold 19px ' + FONT_FAMILY;
     ctx.fillText('跳过', skipX + skipW * 0.5, skipY + skipH * 0.5 + 1);
     regHit('btn_tut_skip', skipX - 6, skipY - 6, skipW + 12, skipH + 12, skipTutorial);
@@ -6759,7 +7123,7 @@ module.exports = { lossLine: lossLine };
       var a = (1 - t) * (p.kind === 'smoke' ? 0.34 : (p.kind === 'bubble' ? 0.65 : 0.28));
       ctx.save();
       if (p.kind === 'smoke') {
-        ctx.fillStyle = 'rgba(72,68,64,' + a.toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(74,40,92,' + a.toFixed(2) + ')';
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r * (0.7 + t * 0.9), 0, TAU);
         ctx.fill();
@@ -6787,7 +7151,7 @@ module.exports = { lossLine: lossLine };
       var tw = Math.ceil(ctx.measureText(u.text).width) + 34;
       var th = 38;
       roundRectPath(ctx, u.x - tw * 0.5, u.y - th * 0.5, tw, th, 19);
-      ctx.fillStyle = 'rgba(252,251,247,0.95)';
+      ctx.fillStyle = 'rgba(255,244,227,0.95)';
       ctx.fill();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -7113,7 +7477,7 @@ module.exports = { lossLine: lossLine };
       if (keys[i] === 'hero') {
         drawSteakArt(g, 128, 126, 92, 60, { cutId: 'ribeye', imfPct: 16, crust: 60, thickMm: 30, butterGloss: true });
       } else if (keys[i] === 'enemy') {
-        drawSkilletArt(g, 114, 118, 86, 'cast_iron', { stovePowerW: 1500, hasOil: true });
+        drawSkilletArt(g, 114, 118, 86, 'cast_iron', { stovePowerW: 1500, hasOil: true, noHob: true });
       } else {
         drawIndependentAromatics(g, 128, 134, { garlic: true, thyme: true, rosemary: true }, 1.45, false);
       }

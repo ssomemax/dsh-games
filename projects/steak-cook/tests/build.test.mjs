@@ -34,3 +34,13 @@ test('play/ 模块只用微信工程能直接运行的旧语法', () => {
     assert.equal(bad, null, `${m.file} 用了新语法「${bad && bad[0]}」，请改成 var / function 写法`);
   }
 });
+
+test('DESIGN.md 的配色表与 game.js 的 PAL 一致', () => {
+  const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+  const src = read('game.js');
+  const pal = src.slice(src.indexOf('var PAL = {'), src.indexOf('};', src.indexOf('var PAL = {')));
+  const doc = read('DESIGN.md');
+  const table = doc.slice(doc.indexOf('## 配色'), doc.indexOf('## 画法'));
+  const missing = table.match(/#[0-9A-F]{6}/g).filter((c) => !pal.includes(c));
+  assert.deepEqual(missing, [], '改颜色时 DESIGN.md 与 PAL 要一起改');
+});
