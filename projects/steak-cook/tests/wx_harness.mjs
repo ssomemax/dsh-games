@@ -15,6 +15,7 @@ function fakeContext(texts) {
     createLinearGradient: () => gradient,
     createRadialGradient: () => gradient,
     createPattern: () => ({}),
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
     getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
   };
   return new Proxy(own, {

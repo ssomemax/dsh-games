@@ -11,7 +11,8 @@ const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const PLAY_MODULES = [
   { name: 'SteakPace', file: 'play/pace.js' },
   { name: 'SteakFirstOrder', file: 'play/first_order.js' },
-  { name: 'SteakLossReason', file: 'play/loss_reason.js' }
+  { name: 'SteakLossReason', file: 'play/loss_reason.js' },
+  { name: 'SteakModel', file: 'play/steak_model.js' }
 ];
 
 const lf = (s) => s.replace(/\r\n/g, '\n');
